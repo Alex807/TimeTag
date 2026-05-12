@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { updateBusiness } from "../api/businessApi";
+import LogoUploader from "./LogoUploader";
 
 const BUSINESS_CATEGORIES = [
   "MEDICAL", "BEAUTY", "CONSULTING", "FITNESS", "LEGAL",
@@ -17,14 +18,15 @@ export default function EditBusinessForm({ business, ownerEmail, onSuccess }) {
   const [serverErrors, setServerErrors] = useState([]);
   const [successMessage, setSuccessMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [logoUrl, setLogoUrl] = useState("");
 
   useEffect(() => {
     if (business) {
+      setLogoUrl(business.businessLogo || "");
       setForm({
         businessName: business.businessName || "",
         legalName: business.legalName || "",
         businessCategory: business.businessCategory || "",
-        businessLogo: business.businessLogo || "",
         websiteUrl: business.websiteUrl || "",
         primaryEmail: business.primaryEmail || "",
         primaryPhoneNumber: business.primaryPhoneNumber || "",
@@ -55,7 +57,6 @@ export default function EditBusinessForm({ business, ownerEmail, onSuccess }) {
 
     if (form.legalName?.length > 150) errs.legalName = "Max 150 characters";
     if (!form.businessCategory) errs.businessCategory = "Required";
-    if (form.businessLogo?.length > 512) errs.businessLogo = "Max 512 characters";
     if (form.websiteUrl?.length > 512) errs.websiteUrl = "Max 512 characters";
 
     if (!form.primaryEmail?.trim()) errs.primaryEmail = "Required";
@@ -104,7 +105,7 @@ export default function EditBusinessForm({ business, ownerEmail, onSuccess }) {
       currency: form.currency,
     };
     if (form.legalName.trim()) payload.legalName = form.legalName;
-    if (form.businessLogo.trim()) payload.businessLogo = form.businessLogo;
+    payload.businessLogo = logoUrl || null;
     if (form.websiteUrl.trim()) payload.websiteUrl = form.websiteUrl;
     if (form.taxVatId.trim()) payload.taxVatId = form.taxVatId;
 
@@ -172,9 +173,12 @@ export default function EditBusinessForm({ business, ownerEmail, onSuccess }) {
             {errors.businessCategory && <p className="text-red-500 text-xs mt-1">{errors.businessCategory}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Business Logo URL</label>
-            <input type="text" name="businessLogo" value={form.businessLogo || ""} onChange={handleChange} className={inputClass("businessLogo")} />
-            {errors.businessLogo && <p className="text-red-500 text-xs mt-1">{errors.businessLogo}</p>}
+            <label className="block text-sm font-medium text-gray-700 mb-1">Business Logo</label>
+            <LogoUploader
+              currentLogoUrl={business.businessLogo || null}
+              onUploadSuccess={(url) => setLogoUrl(url)}
+              onUploadError={(msg) => setServerErrors((prev) => [...prev, msg])}
+            />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Website URL</label>
