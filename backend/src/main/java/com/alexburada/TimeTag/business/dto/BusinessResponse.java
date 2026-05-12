@@ -8,6 +8,7 @@ import java.util.UUID;
 
 public record BusinessResponse(
         UUID id,
+        String ownerEmail,
         String businessName,
         String legalName,
         BusinessCategory businessCategory,

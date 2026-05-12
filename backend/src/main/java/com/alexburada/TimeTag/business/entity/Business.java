@@ -87,6 +87,12 @@ public class Business {
 
     // ── Audit ─────────────────────────────────────────────────────────────────
 
+    /**
+     * Google email of the account that registered this business.
+     */
+    @Column(nullable = false, length = 254)
+    private String ownerEmail;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
