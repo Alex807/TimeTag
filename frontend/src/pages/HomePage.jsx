@@ -31,23 +31,24 @@ export default function HomePage() {
       <div className="orb4" />
 
       {/* ── Navbar — shares gradient, separated by thin border ── */}
-      <nav className="px-6 py-4 flex items-center justify-between border-b border-white/10" style={{ background: 'rgba(30,28,55,0.25)', backdropFilter: 'blur(2px)' }}>
+      <nav className="px-6 py-2 flex items-center justify-between border-b border-white/10" style={{ background: 'rgba(30,28,55,0.30)', isolation: 'isolate', zIndex: 10, position: 'relative' }}>
         <div className="flex items-center gap-3">
           <img
             src="/logo.svg"
             alt="TimeTag logo"
-            className="h-8 w-auto"
+            className="h-10 w-auto"
+            style={{ transform: 'translateZ(0)', willChange: 'transform' }}
           />
           <span className="text-white font-semibold text-lg tracking-tight drop-shadow">TimeTag</span>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowLoginModal(true)}
-            className="px-4 py-1.5 rounded-md border border-white/30 text-white text-sm font-medium hover:bg-white/10 transition-colors cursor-pointer backdrop-blur-sm"
+            className="px-4 py-1.5 rounded-md border border-white/30 text-white text-sm font-medium hover:bg-white/15 transition-colors cursor-pointer"
           >
             Log In
           </button>
-          <button className="px-4 py-1.5 rounded-md bg-white/20 border border-white/25 text-white text-sm font-medium hover:bg-white/30 transition-colors cursor-pointer backdrop-blur-sm">
+          <button className="px-4 py-1.5 rounded-md bg-white/20 border border-white/25 text-white text-sm font-medium hover:bg-white/30 transition-colors cursor-pointer">
             For business
           </button>
         </div>
@@ -56,9 +57,9 @@ export default function HomePage() {
       {/* ── Hero — text directly on gradient ── */}
       <main className="max-w-3xl mx-auto px-6 pt-10 pb-6">
         <div className="mb-12">
-          <h1 className="text-3xl font-semibold text-white leading-10 drop-shadow">
-            Time your day,<br />
-            Tag the spot.
+          <h1 className="text-5xl md:text-6xl font-bold text-white leading-[1.05] drop-shadow">
+            <span className="brand-shine brand-word-time">Time</span> your day,<br />
+            <span className="brand-shine brand-word-tag">Tag</span> the spot.
           </h1>
           <p className="mt-3 text-white/70 text-base font-normal">
             Find the service. Tag the spot. Free up your day.
