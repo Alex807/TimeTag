@@ -1,0 +1,23 @@
+# Tectonic output directory
+--outdir/
+
+# LaTeX auxiliary files
+*.aux
+*.log
+*.toc
+*.lof
+*.lot
+*.out
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+.claude/
+CLAUDE.md
+*.xdv
+
+# Tectonic V2 build directory
+_build/
+build/

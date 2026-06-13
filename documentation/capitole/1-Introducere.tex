@@ -1,0 +1,75 @@
+\chapter{Introducere}\label{cap:introducere}
+\thispagestyle{pagestyle}
+
+\section{Context, motivație și soluția propusă}
+
+În prezent, o mare parte din activitățile noastre de zi cu zi se desfășoară prin
+intermediul aplicațiilor web și mobile. Comandăm mâncare, rezervăm camere de hotel sau
+cumpărăm bilete de avion fără să mai fie nevoie să sunăm pe cineva sau să ne deplasăm
+fizic la un ghișeu. Cu toate acestea, numeroase afaceri mici bazate pe servicii –
+saloane de coafură și înfrumusețare, cabinete stomatologice, ateliere de reparații auto,
+centre de masaj sau studiouri foto – își gestionează în continuare programările într-un
+mod tradițional, prin apeluri telefonice, mesaje sau o agendă fizică.
+
+Această abordare are mai multe neajunsuri. Programările notate în grabă pe hârtie se pot
+suprapune sau pot fi uitate, iar o agendă fizică nu poate fi consultată decât de la fața
+locului. Proprietarul afacerii este nevoit să întrerupă frecvent lucrul pentru a răspunde
+la telefon, iar un client nu poate face o rezervare decât în intervalul de timp în care
+afacerea este deschisă. În plus, nici proprietarul, nici angajații nu au la îndemână o
+imagine de ansamblu, clară, asupra programului zilei sau al săptămânii.
+
+Pe de altă parte, clienții s-au obișnuit deja cu confortul oferit de serviciile online și
+se așteaptă să poată rezerva o ședință la fel de simplu cum rezervă o masă la restaurant:
+oricând, de pe telefon, în doar câteva atingeri. Pentru o afacere mică, lipsa unei
+asemenea opțiuni înseamnă clienți pierduți și o imagine mai puțin profesionistă în raport
+cu concurența.
+
+Problema centrală pe care o tratează această lucrare este, așadar, lipsa unui instrument
+\textbf{simplu și accesibil} prin care o afacere mică, bazată pe servicii, să își poată
+prezenta oferta în mediul online și să primească programări de la clienți, fără a apela
+la metode manuale. Soluțiile software existente pe piață sunt adesea fie prea scumpe, fie
+prea complexe și încărcate cu funcționalități de care o afacere mică nu are nevoie, ceea
+ce le face greu de adoptat.
+
+Ca răspuns la această problemă, lucrarea de față propune \textbf{TimeTag}, o platformă web
+pentru managementul programărilor în cadrul afacerilor bazate pe servicii. Ideea de bază
+este de a oferi, într-un singur loc, un spațiu în care proprietarul își înregistrează
+afacerea și echipa de angajați, iar clienții pot vedea serviciile disponibile și își pot
+face singuri programări online. În acest fel, programările sunt centralizate, vizibile
+pentru toate părțile implicate și accesibile non-stop, fără efortul manual presupus de
+metoda clasică.
+
+Din punct de vedere tehnic, soluția este construită ca o aplicație de tip
+\textbf{client-server}, împărțită în două componente independente. Partea de server
+(\textit{backend}) este o interfață de programare (API) de tip REST, realizată cu
+platforma Spring Boot și o bază de date PostgreSQL, care păstrează datele și aplică
+regulile afacerii. Partea de client (\textit{frontend}) este o aplicație web de tip
+pagină unică (\textit{single-page application}), construită cu biblioteca React, prin care
+utilizatorii interacționează cu sistemul direct din browser. Autentificarea utilizatorilor
+se realizează prin contul de Google, pentru a evita gestionarea separată a parolelor.
+Tehnologiile și conceptele pe care se sprijină aceste două componente sunt prezentate pe
+larg în capitolul următor.
+
+\section{Structura lucrării}
+
+Lucrarea este organizată în cinci capitole, după cum urmează.
+
+\textbf{Capitolul 1}, de față, introduce contextul în care a apărut nevoia pentru o
+asemenea aplicație, problema concretă pe care urmărește să o rezolve și, la nivel general,
+soluția propusă.
+
+\textbf{Capitolul 2}, \enquote{Elemente teoretice}, prezintă, pornind de la un scenariu
+ipotetic simplu, tehnologiile și conceptele folosite în dezvoltarea aplicației, explicând
+pentru fiecare ce rol joacă și de ce a fost ales.
+
+\textbf{Capitolul 3}, \enquote{Aplicația TimeTag}, descrie aplicația propriu-zisă: cazurile
+de utilizare, arhitectura de ansamblu, fiecare subsistem în parte (însoțit de diagrame de
+clase și de secvență) și modul în care utilizatorul interacționează cu interfața grafică.
+
+\textbf{Capitolul 4}, \enquote{Evaluare}, prezintă felul în care a fost verificată
+funcționarea corectă a aplicației, în special prin testele automate, și modul în care a
+fost evaluată soluția obținută.
+
+\textbf{Capitolul 5}, \enquote{Concluzii}, reia obiectivele propuse la început și arată în
+ce măsură au fost atinse, pe baza rezultatelor descrise în capitolele anterioare,
+încheind cu câteva direcții posibile de dezvoltare ulterioară.

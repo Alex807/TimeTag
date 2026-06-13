@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { updateBusiness } from "../api/businessApi";
+import { useNavigate } from "react-router-dom";
+import { updateBusiness, uploadBusinessLogo } from "../api/businessApi";
 import LogoUploader from "./LogoUploader";
 
 const BUSINESS_CATEGORIES = [
@@ -18,11 +19,14 @@ export default function EditBusinessForm({ business, ownerEmail, onSuccess }) {
   const [serverErrors, setServerErrors] = useState([]);
   const [successMessage, setSuccessMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const [logoUrl, setLogoUrl] = useState("");
+  const [logoFile, setLogoFile] = useState(null);
+  const [logoUploaderKey, setLogoUploaderKey] = useState(0);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (business) {
-      setLogoUrl(business.businessLogo || "");
+      setLogoFile(null);
+      setLogoUploaderKey((prev) => prev + 1);
       setForm({
         businessName: business.businessName || "",
         legalName: business.legalName || "",
@@ -105,15 +109,25 @@ export default function EditBusinessForm({ business, ownerEmail, onSuccess }) {
       currency: form.currency,
     };
     if (form.legalName.trim()) payload.legalName = form.legalName;
-    payload.businessLogo = logoUrl || null;
     if (form.websiteUrl.trim()) payload.websiteUrl = form.websiteUrl;
     if (form.taxVatId.trim()) payload.taxVatId = form.taxVatId;
 
     setLoading(true);
     try {
+      if (logoFile) {
+        const uploadedLogoUrl = await uploadBusinessLogo(logoFile);
+        payload.businessLogo = uploadedLogoUrl;
+      } else if (business.businessLogo) {
+        payload.businessLogo = business.businessLogo;
+      }
+
       const updated = await updateBusiness(business.id, ownerEmail, payload);
       setSuccessMessage("Business updated successfully!");
       onSuccess(updated);
+      navigate("/menu?view=list", {
+        replace: true,
+        state: { flashMessage: "Business updated successfully!" },
+      });
     } catch (err) {
       const status = err.response?.status;
       const data = err.response?.data;
@@ -138,112 +152,117 @@ export default function EditBusinessForm({ business, ownerEmail, onSuccess }) {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <h2 className="text-2xl font-bold text-gray-800 mb-6">Edit Business</h2>
+      <div className="mb-6 rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-5">
+        <h2 className="text-2xl font-bold text-slate-900">Edit Business</h2>
+        <p className="text-sm text-slate-600 mt-1">Update your office profile and keep the branding polished.</p>
+      </div>
 
       {successMessage && (
-        <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-lg text-sm">{successMessage}</div>
+        <div className="mb-4 p-3 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-sm shadow-sm">{successMessage}</div>
       )}
       {serverErrors.length > 0 && (
-        <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-lg text-sm">
+        <div className="mb-4 p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm shadow-sm">
           <ul className="list-disc list-inside">
             {serverErrors.map((err, i) => <li key={i}>{err}</li>)}
           </ul>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6 rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-6">
         <fieldset className="space-y-4">
-          <legend className="text-lg font-semibold text-gray-700">Business Identity</legend>
+          <legend className="text-lg font-semibold text-slate-800">Business Identity</legend>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Business Name *</label>
-            <input type="text" name="businessName" value={form.businessName || ""} onChange={handleChange} className={inputClass("businessName")} />
+            <label className="block text-sm font-medium text-slate-700 mb-1">Business Name *</label>
+            <input type="text" name="businessName" value={form.businessName || ""} onChange={handleChange} className={`${inputClass("businessName")} bg-white`} />
             {errors.businessName && <p className="text-red-500 text-xs mt-1">{errors.businessName}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Legal Name</label>
-            <input type="text" name="legalName" value={form.legalName || ""} onChange={handleChange} className={inputClass("legalName")} />
+            <label className="block text-sm font-medium text-slate-700 mb-1">Legal Name</label>
+            <input type="text" name="legalName" value={form.legalName || ""} onChange={handleChange} className={`${inputClass("legalName")} bg-white`} />
             {errors.legalName && <p className="text-red-500 text-xs mt-1">{errors.legalName}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Business Category *</label>
-            <select name="businessCategory" value={form.businessCategory || ""} onChange={handleChange} className={inputClass("businessCategory")}>
+            <label className="block text-sm font-medium text-slate-700 mb-1">Business Category *</label>
+            <select name="businessCategory" value={form.businessCategory || ""} onChange={handleChange} className={`${inputClass("businessCategory")} bg-white`}>
               <option value="">Select category</option>
               {BUSINESS_CATEGORIES.map((cat) => <option key={cat} value={cat}>{cat.replace("_", " ")}</option>)}
             </select>
             {errors.businessCategory && <p className="text-red-500 text-xs mt-1">{errors.businessCategory}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Business Logo</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1">Business Logo</label>
             <LogoUploader
+              key={logoUploaderKey}
               currentLogoUrl={business.businessLogo || null}
-              onUploadSuccess={(url) => setLogoUrl(url)}
+              showUploadButton={false}
+              onFileSelected={(file) => setLogoFile(file)}
               onUploadError={(msg) => setServerErrors((prev) => [...prev, msg])}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Website URL</label>
-            <input type="text" name="websiteUrl" value={form.websiteUrl || ""} onChange={handleChange} className={inputClass("websiteUrl")} />
+            <label className="block text-sm font-medium text-slate-700 mb-1">Website URL</label>
+            <input type="text" name="websiteUrl" value={form.websiteUrl || ""} onChange={handleChange} className={`${inputClass("websiteUrl")} bg-white`} />
             {errors.websiteUrl && <p className="text-red-500 text-xs mt-1">{errors.websiteUrl}</p>}
           </div>
         </fieldset>
 
         <fieldset className="space-y-4">
-          <legend className="text-lg font-semibold text-gray-700">Contact Information</legend>
+          <legend className="text-lg font-semibold text-slate-800">Contact Information</legend>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Primary Email *</label>
-            <input type="email" name="primaryEmail" value={form.primaryEmail || ""} onChange={handleChange} className={inputClass("primaryEmail")} />
+            <label className="block text-sm font-medium text-slate-700 mb-1">Primary Email *</label>
+            <input type="email" name="primaryEmail" value={form.primaryEmail || ""} onChange={handleChange} className={`${inputClass("primaryEmail")} bg-white`} />
             {errors.primaryEmail && <p className="text-red-500 text-xs mt-1">{errors.primaryEmail}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Primary Phone Number *</label>
-            <input type="tel" name="primaryPhoneNumber" value={form.primaryPhoneNumber || ""} onChange={handleChange} className={inputClass("primaryPhoneNumber")} />
+            <label className="block text-sm font-medium text-slate-700 mb-1">Primary Phone Number *</label>
+            <input type="tel" name="primaryPhoneNumber" value={form.primaryPhoneNumber || ""} onChange={handleChange} className={`${inputClass("primaryPhoneNumber")} bg-white`} />
             {errors.primaryPhoneNumber && <p className="text-red-500 text-xs mt-1">{errors.primaryPhoneNumber}</p>}
           </div>
         </fieldset>
 
         <fieldset className="space-y-4">
-          <legend className="text-lg font-semibold text-gray-700">Physical Address</legend>
+          <legend className="text-lg font-semibold text-slate-800">Physical Address</legend>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Street Name *</label>
-              <input type="text" name="streetName" value={form.streetName || ""} onChange={handleChange} className={inputClass("streetName")} />
+              <label className="block text-sm font-medium text-slate-700 mb-1">Street Name *</label>
+              <input type="text" name="streetName" value={form.streetName || ""} onChange={handleChange} className={`${inputClass("streetName")} bg-white`} />
               {errors.streetName && <p className="text-red-500 text-xs mt-1">{errors.streetName}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Street Number *</label>
-              <input type="number" name="streetNumber" value={form.streetNumber || ""} onChange={handleChange} className={inputClass("streetNumber")} min="1" max="500" />
+              <label className="block text-sm font-medium text-slate-700 mb-1">Street Number *</label>
+              <input type="number" name="streetNumber" value={form.streetNumber || ""} onChange={handleChange} className={`${inputClass("streetNumber")} bg-white`} min="1" max="500" />
               {errors.streetNumber && <p className="text-red-500 text-xs mt-1">{errors.streetNumber}</p>}
             </div>
           </div>
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">City *</label>
-              <input type="text" name="city" value={form.city || ""} onChange={handleChange} className={inputClass("city")} />
+              <label className="block text-sm font-medium text-slate-700 mb-1">City *</label>
+              <input type="text" name="city" value={form.city || ""} onChange={handleChange} className={`${inputClass("city")} bg-white`} />
               {errors.city && <p className="text-red-500 text-xs mt-1">{errors.city}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Zip Code *</label>
-              <input type="text" name="zipCode" value={form.zipCode || ""} onChange={handleChange} className={inputClass("zipCode")} />
+              <label className="block text-sm font-medium text-slate-700 mb-1">Zip Code *</label>
+              <input type="text" name="zipCode" value={form.zipCode || ""} onChange={handleChange} className={`${inputClass("zipCode")} bg-white`} />
               {errors.zipCode && <p className="text-red-500 text-xs mt-1">{errors.zipCode}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Country *</label>
-              <input type="text" name="country" value={form.country || ""} onChange={handleChange} className={inputClass("country")} />
+              <label className="block text-sm font-medium text-slate-700 mb-1">Country *</label>
+              <input type="text" name="country" value={form.country || ""} onChange={handleChange} className={`${inputClass("country")} bg-white`} />
               {errors.country && <p className="text-red-500 text-xs mt-1">{errors.country}</p>}
             </div>
           </div>
         </fieldset>
 
         <fieldset className="space-y-4">
-          <legend className="text-lg font-semibold text-gray-700">Financial</legend>
+          <legend className="text-lg font-semibold text-slate-800">Financial</legend>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Tax/VAT ID</label>
-            <input type="text" name="taxVatId" value={form.taxVatId || ""} onChange={handleChange} className={inputClass("taxVatId")} />
+            <label className="block text-sm font-medium text-slate-700 mb-1">Tax/VAT ID</label>
+            <input type="text" name="taxVatId" value={form.taxVatId || ""} onChange={handleChange} className={`${inputClass("taxVatId")} bg-white`} />
             {errors.taxVatId && <p className="text-red-500 text-xs mt-1">{errors.taxVatId}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Currency *</label>
-            <select name="currency" value={form.currency || ""} onChange={handleChange} className={inputClass("currency")}>
+            <label className="block text-sm font-medium text-slate-700 mb-1">Currency *</label>
+            <select name="currency" value={form.currency || ""} onChange={handleChange} className={`${inputClass("currency")} bg-white`}>
               <option value="">Select currency</option>
               {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
@@ -254,7 +273,7 @@ export default function EditBusinessForm({ business, ownerEmail, onSuccess }) {
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full py-2 px-4 bg-slate-900 hover:bg-slate-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-slate-900/10"
         >
           {loading ? "Updating..." : "Update Business"}
         </button>

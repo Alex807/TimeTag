@@ -49,49 +49,52 @@ export default function BusinessList({ ownerEmail, onSelectBusiness, onDeleteSuc
   };
 
   if (loading) {
-    return <p className="text-gray-500">Loading businesses...</p>;
+    return <p className="text-slate-600">Loading businesses...</p>;
   }
 
   return (
     <div className="max-w-3xl mx-auto">
-      <h2 className="text-2xl font-bold text-gray-800 mb-6">My Businesses</h2>
+      <div className="mb-6 rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-5">
+        <h2 className="text-2xl font-bold text-slate-900">My Businesses</h2>
+        <p className="text-sm text-slate-600 mt-1">Manage each business from a polished office-style panel.</p>
+      </div>
 
       {error && (
-        <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-lg text-sm">{error}</div>
+        <div className="mb-4 p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm shadow-sm">{error}</div>
       )}
       {successMsg && (
-        <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-lg text-sm">{successMsg}</div>
+        <div className="mb-4 p-3 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-sm shadow-sm">{successMsg}</div>
       )}
 
       {businesses.length === 0 ? (
-        <p className="text-gray-500">You have no businesses registered yet.</p>
+        <p className="text-slate-600">You have no businesses registered yet.</p>
       ) : (
         <div className="space-y-4">
           {businesses.map((biz) => (
             <div
               key={biz.id}
-              className="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-lg"
+              className="flex items-center justify-between gap-4 p-4 bg-white/85 backdrop-blur border border-blue-200/60 rounded-2xl shadow-md shadow-blue-950/5"
             >
               <div>
-                <p className="font-bold text-gray-800">{biz.businessName}</p>
-                <p className="text-sm text-gray-600">
+                <p className="font-bold text-slate-900">{biz.businessName}</p>
+                <p className="text-sm text-slate-600">
                   {biz.businessCategory} · {biz.primaryEmail} · {biz.currency}
                 </p>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-slate-500">
                   Created: {new Date(biz.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
                 </p>
               </div>
               <div className="flex gap-2">
                 <button
                   onClick={() => onSelectBusiness(biz)}
-                  className="px-3 py-1 text-sm bg-blue-100 text-blue-700 hover:bg-blue-200 rounded transition-colors"
+                  className="px-3 py-1 text-sm bg-blue-50 text-blue-800 hover:bg-blue-100 rounded-md transition-colors"
                 >
                   Edit
                 </button>
                 <button
                   onClick={() => handleDelete(biz)}
                   disabled={deletingId === biz.id}
-                  className="px-3 py-1 text-sm bg-red-100 text-red-700 hover:bg-red-200 rounded transition-colors disabled:opacity-50"
+                  className="px-3 py-1 text-sm bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-md transition-colors disabled:opacity-50"
                 >
                   {deletingId === biz.id ? "Deleting..." : "Delete"}
                 </button>
