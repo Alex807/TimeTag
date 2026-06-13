@@ -15,7 +15,6 @@
 *.synctex.gz
 *.synctex(busy)
 .claude/
-*.pdf
 *.md
 *.xdv
 
