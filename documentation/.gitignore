@@ -15,7 +15,7 @@
 *.synctex.gz
 *.synctex(busy)
 .claude/
-CLAUDE.md
+*.md
 *.xdv
 
 # Tectonic V2 build directory
