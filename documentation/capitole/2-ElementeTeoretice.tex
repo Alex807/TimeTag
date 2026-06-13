@@ -1,4 +1,4 @@
-\chapter{Elemente teoretice}\label{cap:elemente-teoretice}
+\chapter{Analiza soluțiilor existente și tehnologii utilizate}\label{cap:solutii_existente}
 \thispagestyle{pagestyle}
 
 Acest capitol prezintă tehnologiile și conceptele teoretice pe care se sprijină aplicația
@@ -99,21 +99,8 @@ adnotări precum \texttt{@PostMapping} sau \texttt{@GetMapping}. \Cref{code:cont
 arată, simplificat, componenta prin care salonul Mariei este înscris în sistem.
 
 \begin{code}[H]
-	\begin{lstlisting}[language=Java]
-@RestController
-@RequestMapping("/api/v1/business")
-public class BusinessController {
-
-    private final BusinessService businessService;
-
-    @PostMapping
-    public ResponseEntity<BusinessResponse> register(
-            @Valid @RequestBody BusinessRegistrationRequest request) {
-        BusinessResponse created = businessService.register(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
-    }
-}
-	\end{lstlisting}
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/controller-business.png}
 	\caption{Componentă de tip controller pentru înscrierea unei afaceri}
 	\label{code:controller}
 \end{code}
@@ -200,23 +187,8 @@ o listă, un buton). \Cref{code:react} arată, simplificat, o componentă care a
 afacerilor unui utilizator.
 
 \begin{code}[H]
-	\begin{lstlisting}
-function BusinessList() {
-  const [businesses, setBusinesses] = useState([]);
-
-  useEffect(() => {
-    getBusinesses().then(setBusinesses);
-  }, []);
-
-  return (
-    <ul>
-      {businesses.map((b) => (
-        <li key={b.id}>{b.name}</li>
-      ))}
-    </ul>
-  );
-}
-	\end{lstlisting}
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/react-business-list.png}
 	\caption{Componentă React care afișează o listă de afaceri}
 	\label{code:react}
 \end{code}
