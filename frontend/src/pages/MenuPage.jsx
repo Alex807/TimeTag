@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import RegisterBusinessForm from "../components/RegisterBusinessForm";
 import BusinessList from "../components/BusinessList";
 import EditBusinessForm from "../components/EditBusinessForm";
+import ManageEmployeesForm from "../components/ManageEmployeesForm";
+import PendingEmployeeApprovals from "../components/PendingEmployeeApprovals";
 
 export default function MenuPage() {
   const { user, token, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [activeView, setActiveView] = useState(null);
   const [selectedBusiness, setSelectedBusiness] = useState(null);
 
@@ -17,6 +21,16 @@ export default function MenuPage() {
     }
   }, [token, navigate]);
 
+  useEffect(() => {
+    const requestedView = searchParams.get("view");
+    if (!requestedView) return;
+
+    if (["register", "list", "employees", "approvals"].includes(requestedView)) {
+      setActiveView(requestedView);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
   const handleLogout = () => {
     logout();
     navigate("/");
@@ -25,33 +39,43 @@ export default function MenuPage() {
   if (!token) return null;
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-[radial-gradient(circle_at_top_left,_#f4f8ff_0%,_#e8efff_42%,_#dce7fb_100%)] text-slate-800">
       {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-gray-200 p-4 flex flex-col">
-        <h2 className="text-xl font-bold text-gray-800 mb-6">TimeTag</h2>
+      <aside className="w-64 bg-slate-950/95 border-r border-blue-200/30 p-4 flex flex-col shadow-2xl shadow-slate-900/10">
+        <button
+          type="button"
+          onClick={() => navigate("/")}
+          className="text-left mb-6"
+        >
+          <h2 className="text-xl font-bold text-white tracking-tight">
+            Time<span className="text-blue-300">Tag</span>
+          </h2>
+          <p className="text-xs text-slate-300 mt-1">Owner workspace</p>
+        </button>
         <nav className="flex flex-col gap-2">
           <button
             onClick={() => setActiveView("register")}
-            className="text-left px-4 py-2 rounded-lg hover:bg-blue-50 text-gray-700 hover:text-blue-700 font-medium transition-colors"
+            className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
           >
             Register Business
           </button>
           <button
             onClick={() => setActiveView("list")}
-            className="text-left px-4 py-2 rounded-lg hover:bg-blue-50 text-gray-700 hover:text-blue-700 font-medium transition-colors"
+            className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
           >
             My Businesses
           </button>
           <button
-            onClick={() => setActiveView("edit")}
-            disabled={!selectedBusiness}
-            className={`text-left px-4 py-2 rounded-lg font-medium transition-colors ${
-              selectedBusiness
-                ? "hover:bg-blue-50 text-gray-700 hover:text-blue-700"
-                : "text-gray-400 cursor-not-allowed"
-            }`}
+            onClick={() => setActiveView("employees")}
+            className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
           >
-            Edit Business
+            Manage Employees
+          </button>
+          <button
+            onClick={() => setActiveView("approvals")}
+            className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
+          >
+            Pending Approvals
           </button>
         </nav>
       </aside>
@@ -59,7 +83,7 @@ export default function MenuPage() {
       {/* Main content */}
       <div className="flex-1 flex flex-col">
         {/* Top bar */}
-        <header className="flex items-center justify-end gap-3 px-6 py-3 bg-white border-b border-gray-200">
+        <header className="flex items-center justify-end gap-3 px-6 py-3 bg-white/80 backdrop-blur border-b border-blue-200/50 shadow-sm">
           {user && (
             <>
               <img
@@ -68,12 +92,18 @@ export default function MenuPage() {
                 className="w-8 h-8 rounded-full"
                 referrerPolicy="no-referrer"
               />
-              <span className="text-sm text-gray-700">{user.name}</span>
+              <span className="text-sm text-slate-700 font-medium">{user.name}</span>
             </>
           )}
           <button
+            onClick={() => navigate("/")}
+            className="ml-2 px-3 py-1 text-sm border border-slate-300 text-slate-700 hover:bg-slate-100 rounded-md transition-colors"
+          >
+            For Client
+          </button>
+          <button
             onClick={handleLogout}
-            className="ml-2 px-3 py-1 text-sm bg-gray-200 hover:bg-gray-300 rounded transition-colors"
+            className="px-3 py-1 text-sm bg-slate-900 text-white hover:bg-slate-700 rounded-md transition-colors"
           >
             Logout
           </button>
@@ -81,6 +111,11 @@ export default function MenuPage() {
 
         {/* Content area */}
         <main className="flex-1 p-6">
+          {activeView === "list" && location.state?.flashMessage && (
+            <div className="mb-4 p-3 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-sm shadow-sm">
+              {location.state.flashMessage}
+            </div>
+          )}
           {activeView === "register" && <RegisterBusinessForm />}
           {activeView === "list" && (
             <BusinessList
@@ -102,6 +137,8 @@ export default function MenuPage() {
               onSuccess={(updated) => setSelectedBusiness(updated)}
             />
           )}
+          {activeView === "employees" && <ManageEmployeesForm ownerEmail={user.email} />}
+          {activeView === "approvals" && <PendingEmployeeApprovals ownerEmail={user.email} />}
           {!activeView && (
             <p className="text-gray-500">Select an option from the sidebar.</p>
           )}

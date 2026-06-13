@@ -4,7 +4,13 @@ import { uploadBusinessLogo } from "../api/businessApi";
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const MAX_SIZE = 15 * 1024 * 1024; // 15 MB
 
-export default function LogoUploader({ currentLogoUrl, onUploadSuccess, onUploadError }) {
+export default function LogoUploader({
+  currentLogoUrl,
+  onUploadSuccess,
+  onUploadError,
+  onFileSelected,
+  showUploadButton = true,
+}) {
   const [file, setFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -49,6 +55,7 @@ export default function LogoUploader({ currentLogoUrl, onUploadSuccess, onUpload
     objectUrlRef.current = objectUrl;
     setPreviewUrl(objectUrl);
     setFile(selected);
+    if (onFileSelected) onFileSelected(selected);
   };
 
   const handleUpload = async () => {
@@ -72,15 +79,15 @@ export default function LogoUploader({ currentLogoUrl, onUploadSuccess, onUpload
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 rounded-xl border border-blue-100 bg-white/70 p-4 shadow-sm">
       {/* Current logo thumbnail shown only in edit mode when no new file is selected */}
       {currentLogoUrl && !previewUrl && (
         <div>
-          <p className="text-xs text-gray-500 mb-1">Current logo</p>
+          <p className="text-xs text-slate-500 mb-1">Current logo</p>
           <img
             src={currentLogoUrl}
             alt="Current logo"
-            className="h-16 w-16 object-contain border border-gray-200 rounded-lg bg-gray-50"
+            className="h-16 w-16 object-contain border border-blue-100 rounded-lg bg-white"
           />
         </div>
       )}
@@ -88,11 +95,11 @@ export default function LogoUploader({ currentLogoUrl, onUploadSuccess, onUpload
       {/* Preview of the newly selected file */}
       {previewUrl && (
         <div>
-          <p className="text-xs text-gray-500 mb-1">Preview</p>
+          <p className="text-xs text-slate-500 mb-1">Preview</p>
           <img
             src={previewUrl}
             alt="Selected logo preview"
-            className="h-16 w-16 object-contain border border-gray-200 rounded-lg bg-gray-50"
+            className="h-16 w-16 object-contain border border-blue-100 rounded-lg bg-white"
           />
         </div>
       )}
@@ -101,29 +108,29 @@ export default function LogoUploader({ currentLogoUrl, onUploadSuccess, onUpload
         type="file"
         accept="image/jpeg,image/png,image/webp,image/gif"
         onChange={handleFileChange}
-        className="block w-full text-sm text-gray-500
+        className="block w-full text-sm text-slate-600
           file:mr-3 file:py-1.5 file:px-3
           file:rounded-lg file:border-0
           file:text-sm file:font-medium
-          file:bg-blue-50 file:text-blue-700
+          file:bg-blue-50 file:text-blue-800
           hover:file:bg-blue-100 cursor-pointer"
       />
 
-      {error && <p className="text-red-500 text-xs">{error}</p>}
+      {error && <p className="text-rose-500 text-xs">{error}</p>}
 
-      {file && (
+      {showUploadButton && file && (
         <button
           type="button"
           onClick={handleUpload}
           disabled={uploading}
-          className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-4 py-1.5 bg-slate-900 hover:bg-slate-700 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
         >
           {uploading ? "Uploading..." : "Upload Logo"}
         </button>
       )}
 
       {successMsg && (
-        <p className="text-green-600 text-xs font-medium">{successMsg}</p>
+        <p className="text-emerald-600 text-xs font-medium">{successMsg}</p>
       )}
     </div>
   );

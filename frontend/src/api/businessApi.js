@@ -33,3 +33,66 @@ export const updateBusiness = async (id, requesterEmail, data) => {
 export const deleteBusiness = async (id, requesterEmail) => {
   await api.delete(`/business/${id}`, { params: { requesterEmail } });
 };
+
+// --- Employee Registration Token ---
+
+export const generateRegistrationToken = async (businessId, ownerEmail, maxUses) => {
+  const response = await api.post("/registration-tokens", { businessId, ownerEmail, maxUses });
+  return response.data; // { id, businessId, tokenValue, maxUses, usedCount, active, createdAt }
+};
+
+// --- Employee Registration (public, no auth) ---
+
+export const submitEmployeeRegistration = async ({ tokenValue, employeeName, employeeImage, employeeEmail }) => {
+  const response = await api.post("/employee-registrations", {
+    tokenValue,
+    employeeName,
+    employeeImage,
+    employeeEmail,
+  });
+  return response.data;
+};
+
+// --- Pending Approvals (owner-only) ---
+
+export const getPendingRegistrations = async (businessId, ownerEmail) => {
+  const response = await api.get(`/businesses/${businessId}/pending-employee-registrations`, {
+    params: { ownerEmail },
+  });
+  return response.data;
+};
+
+export const approveRegistration = async (registrationId, ownerEmail) => {
+  // ownerEmail is a @RequestParam on the backend, so it must go in the query string, not the body.
+  const response = await api.patch(`/employee-registrations/${registrationId}/approve`, null, {
+    params: { ownerEmail },
+  });
+  return response.data;
+};
+
+export const rejectRegistration = async (registrationId, ownerEmail) => {
+  const response = await api.patch(`/employee-registrations/${registrationId}/reject`, null, {
+    params: { ownerEmail },
+  });
+  return response.data;
+};
+
+export const bulkApproveRegistrations = async (businessId, registrationIds, ownerEmail) => {
+  const response = await api.patch("/employee-registrations/bulk-approve", {
+    businessId,
+    registrationIds,
+    ownerEmail,
+  });
+  // { totalRequested, approved, skipped, results: [{ id, success, message }] }
+  return response.data;
+};
+
+export const bulkRejectRegistrations = async (businessId, registrationIds, ownerEmail) => {
+  const response = await api.patch("/employee-registrations/bulk-reject", {
+    businessId,
+    registrationIds,
+    ownerEmail,
+  });
+  // { totalRequested, rejected, skipped, results: [{ id, success, message }] }
+  return response.data;
+};

@@ -1,0 +1,42 @@
+package com.alexburada.TimeTag.registration.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+
+import java.time.Instant;
+import java.util.UUID;
+
+@Entity
+@Table(name = "employee")
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Employee {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(updatable = false, nullable = false)
+    private UUID id;
+
+    @Column(nullable = false)
+    private UUID businessId;
+
+    @Column(nullable = false)
+    private UUID pendingRegistrationId;
+
+    @Column(nullable = false, length = 200)
+    private String name;
+
+    @Column(length = 512)
+    private String imageUrl;
+
+    @Column(length = 254)
+    private String email;
+
+    @CreationTimestamp
+    @Column(nullable = false, updatable = false)
+    private Instant createdAt;
+}
+

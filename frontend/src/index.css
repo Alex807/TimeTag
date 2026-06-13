@@ -134,3 +134,66 @@
     filter: brightness(1);
   }
 }
+
+.business-gradient {
+  position: relative;
+  background: #e7f2ff;
+  overflow: hidden;
+}
+
+.business-gradient::before,
+.business-gradient::after,
+.business-gradient .office-orb1,
+.business-gradient .office-orb2 {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(95px);
+}
+
+.business-gradient::before {
+  width: 62vw;
+  height: 62vw;
+  top: -20%;
+  left: -12%;
+  background: radial-gradient(circle, #3a6df0aa 0%, #2a4fb17a 45%, transparent 75%);
+  animation: orb1 20s ease-in-out infinite;
+}
+
+.business-gradient::after {
+  width: 55vw;
+  height: 55vw;
+  right: -14%;
+  top: 8%;
+  background: radial-gradient(circle, #5d9bfca0 0%, #264dbb66 45%, transparent 75%);
+  animation: orb2 24s ease-in-out infinite;
+}
+
+.office-orb1 {
+  width: 50vw;
+  height: 50vw;
+  left: 18%;
+  bottom: -18%;
+  background: radial-gradient(circle, #7fb6ff90 0%, #4975df55 50%, transparent 78%);
+  animation: orb3 28s ease-in-out infinite;
+}
+
+.office-orb2 {
+  width: 34vw;
+  height: 34vw;
+  right: 8%;
+  bottom: -8%;
+  background: radial-gradient(circle, #ffffff5f 0%, #a4c5ff5a 45%, transparent 80%);
+  animation: orb4 22s ease-in-out infinite;
+}
+
+.business-gradient > * {
+  position: relative;
+  z-index: 1;
+}
+
+.office-card {
+  background: linear-gradient(145deg, rgba(24, 56, 130, 0.54), rgba(44, 95, 186, 0.42));
+  backdrop-filter: blur(8px);
+}

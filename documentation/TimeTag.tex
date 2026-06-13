@@ -1,0 +1,83 @@
+\documentclass[12pt, a4paper, twoside]{report}
+\usepackage[main=romanian, english]{babel}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{geometry}
+\usepackage{abstract}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{multirow}
+\usepackage{listings}
+\usepackage{csquotes}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{pdfpages}
+\usepackage{nimbusmono}
+\usepackage{nimbussans}
+\usepackage[T1]{fontenc}
+\usepackage{newunicodechar}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{cleveref}
+
+% Map Romanian Unicode letters to TeX accent macros compatible with T1 fonts.
+\newunicodechar{ă}{{\u{a}}}
+\newunicodechar{Ă}{{\u{A}}}
+\newunicodechar{â}{{\^{a}}}
+\newunicodechar{Â}{{\^{A}}}
+\newunicodechar{î}{{\^{\i}}}
+\newunicodechar{Î}{{\^{I}}}
+\newunicodechar{ș}{{\c{s}}}
+\newunicodechar{Ș}{{\c{S}}}
+\newunicodechar{ț}{{\c{t}}}
+\newunicodechar{Ț}{{\c{T}}}
+\newunicodechar{ş}{{\c{s}}}
+\newunicodechar{Ş}{{\c{S}}}
+\newunicodechar{ţ}{{\c{t}}}
+\newunicodechar{Ţ}{{\c{T}}}
+\newunicodechar{„}{{,,}}
+\newunicodechar{”}{{''}}
+\newunicodechar{–}{{--}}
+
+
+%generates filler text
+\usepackage{lipsum}
+
+\usepackage[style=ieee,backend=bibtex,language=english,autolang=other, sorting=none]{biblatex}
+
+\addbibresource{Bibliografie.bib}
+
+\input{Customs}
+\input{componente/Formatare}
+\input{componente/Stil}
+
+\begin{document}
+\pagestyle{pagestyle}
+\include{capitole/Titlu}
+\tableofcontents
+% Lista de figuri și lista de tabele sunt dezactivate temporar: lucrarea nu conține
+% încă nicio figură sau tabel, așa că generau doar titluri goale (rândurile bold
+% „orfane” de pe pagina 3). Decomentează-le când adaugi prima figură / primul tabel.
+%\listoffigures
+%\vspace{24pt}
+\begingroup
+	\let\clearpage\relax
+	%\listoftables
+	%\vspace{24pt}
+	\listof{code}{Listă de fragmente}
+\endgroup
+\include{capitole/1-Introducere}
+\include{capitole/2-ElementeTeoretice}
+\include{capitole/4-Evaluare}
+\include{capitole/5-Concluzii}
+
+% Look for building the .bib file on Overleaf documentation
+\printbibliography[heading=bibnumbered]
+
+\IfFileExists{\declarationPath}{\includepdf[pages={1}]{\declarationPath}}{}
+
+\end{document}
