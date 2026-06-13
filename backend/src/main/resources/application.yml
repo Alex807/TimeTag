@@ -18,5 +18,16 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
     open-in-view: false
 
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 15MB
+      max-request-size: 16MB
+
 server:
   port: 8080
+
+cloudinary:
+  cloud-name: dapa9o4yw
+  api-key: 315598916587773
+  api-secret: XttO0nzWTtf0D41MndH76Wc5l6k
