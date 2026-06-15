@@ -32,7 +32,7 @@ export default function BusinessList({ ownerEmail, onSelectBusiness, onDeleteSuc
     if (!confirmed) return;
 
     setDeletingId(business.id);
-    setSuccessMsg("");
+    setSuccessMsg("");  
     try {
       await deleteBusiness(business.id, ownerEmail);
       setSuccessMsg(`"${business.businessName}" deleted successfully.`);

@@ -1,17 +1,17 @@
-\chapter{Analiza soluțiilor existente și tehnologii utilizate}\label{cap:solutii_existente}
+\chapter{Soluții existente și tehnologii utilizate}\label{cap:solutii_existente}
 \thispagestyle{pagestyle}
 
-Acest capitol prezintă tehnologiile și conceptele teoretice pe care se sprijină aplicația
-TimeTag. Pentru ca explicațiile să fie cât mai concrete, ele sunt construite în jurul unui
+Acest capitol prezintă tehnologiile și conceptele teoretice pe care a fost dezvoltată aplicația
+\enquote{TimeTag}. Pentru ca explicațiile să fie cât mai concrete, ele sunt construite în jurul unui
 scenariu ipotetic simplu, introdus în prima secțiune. Pe parcursul capitolului, fiecare
 tehnologie este descrisă pe scurt, împreună cu motivul pentru care a fost aleasă și cu
 felul în care ar fi folosită în cadrul acestui scenariu.
 
-\section{Un scenariu de referință}\label{sec:scenariu}
+\section{Scenariu de referință}\label{sec:scenariu}
 
-Pentru a urmări mai ușor rolul fiecărei tehnologii, ne imaginăm un exemplu pe care îl vom
+Pentru a urmări mai ușor rolul fiecărei tehnologii, am creat un scenariu ipotetic simplu, care va servi drept exemplu pe care îl vom
 relua de-a lungul întregului capitol. Maria deține un salon de înfrumusețare numit
-\enquote{Eleganza}, cu trei angajate. Ea își dorește o aplicație web prin care: să își
+\enquote{Eleganza}, cu trei angajate. Ea își dorește o aplicație prin care: să își
 înscrie salonul, împreună cu adresa și o siglă reprezentativă; să își adauge angajatele în
 sistem; iar clientele să poată vedea serviciile oferite și să își facă singure programări,
 direct din browser, la orice oră.
@@ -23,7 +23,65 @@ informațiilor, un mecanism de autentificare și un loc unde să fie ținute fi�
 încărcate (sigla salonului). În continuare, vom vedea cum acoperă fiecare tehnologie una
 sau mai multe dintre aceste nevoi.
 
-\section{Arhitectura client-server și stilul REST}
+\section{Analizarea soluțiilor existente}
+
+Ideea unei aplicații de programări pentru domeniul beauty nu este nouă: pe piață există
+deja platforme consacrate, iar înțelegerea lor ajută la conturarea funcționalităților pe
+care TimeTag trebuie să le acopere. Au fost analizate trei astfel de soluții, alese pentru
+relevanța lor: MERO \cite{mero}, cea mai folosită aplicație de acest fel din România;
+Fresha \cite{fresha}, o platformă internațională cu o gamă foarte largă de funcții; și
+Planfy \cite{planfy}, un sistem de programări oferit pe bază de abonament lunar.
+
+MERO funcționează ca un intermediar între cliente și saloane: pe lângă agenda online,
+reamintirile prin SMS și posibilitatea plății în avans, oferă profesioniștilor o pagină
+proprie optimizată pentru Google și acces la un public de peste 100.000 de vizitatori
+lunari, ceea ce o transformă într-un canal de atragere a clientelor, nu doar de gestiune a
+programărilor. Fresha se află la cealaltă extremă a complexității: include casă de marcat,
+gestiunea stocurilor, abonamente, carduri-cadou și instrumente de marketing, fiind gratuită
+la intrare, dar monetizată prin comisioane pe tranzacții și pe clientele noi. Planfy
+păstrează un domeniu mai restrâns – calendare individuale pentru fiecare angajat, plăți și
+avansuri, reamintiri automate și rapoarte – în schimbul unui abonament lunar.
+
+\Cref{tab:comparatie} rezumă felul în care aceste platforme se raportează la TimeTag pe
+câteva criterii relevante.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{lcccc}
+		\hline
+		\textbf{Criteriu} & \textbf{MERO} & \textbf{Fresha} & \textbf{Planfy} & \textbf{TimeTag} \\
+		\hline
+		Programări online & Da & Da & Da & Da \\
+		Înscrierea afacerii și a angajaților & Da & Da & Da & Da \\
+		Autentificare prin contul de Google & Nu & Nu & Nu & Da \\
+		Reamintiri prin SMS sau e-mail & Da & Da & Da & Nu \\
+		Plată în avans / online & Da & Da & Da & Nu \\
+		Recenzii și evaluări & Da & Da & Nu & Nu \\
+		Rapoarte și statistici & Da & Da & Da & Nu \\
+		Descoperirea clientelor (marketplace) & Da & Nu & Nu & Nu \\
+		Cost pentru afacere & Comision & Comision & Abonament & Gratuit \\
+		\hline
+	\end{tabular}
+	\caption{Comparație între soluțiile existente și TimeTag}
+	\label{tab:comparatie}
+\end{table}
+
+Comparația arată că TimeTag acoperă deja nucleul comun tuturor acestor soluții – înscrierea
+afacerii, gestiunea angajaților și programarea online – și aduce, în plus, autentificarea
+prin contul de Google, care scutește utilizatorul de gestionarea unei parole separate.
+Diferențele apar la funcțiile dezvoltate de-a lungul anilor de către produsele comerciale:
+reamintirile automate, plata în avans, recenziile și rapoartele de activitate. Acestea nu
+țin de esența unui proiect de licență și pot fi privite ca direcții de dezvoltare
+ulterioară. În același timp, TimeTag are avantajul de a fi o soluție proprie, fără
+comisioane pe tranzacții și complet adaptabilă nevoilor unei singure afaceri, spre deosebire
+de platformele care impun propriul model de funcționare și propriile costuri. Pornind de la
+aceste observații, lista de funcționalități vizate pentru o dezvoltare ulterioară include,
+în ordinea utilității: reamintirile prin e-mail sau SMS, gestionarea anulărilor și a
+reprogramărilor, recenziile clientelor și plata unui avans la momentul programării.
+
+\section{Principiile arhitecturale folosite}
+
+\subsection{Arhitectura client-server}
 
 Aplicațiile web moderne sunt, de regulă, împărțite în două părți care rulează separat și
 comunică între ele prin rețea. \textbf{Clientul} este partea cu care interacționează direct
@@ -34,7 +92,7 @@ exact același interval la aceeași angajată). Această separare se numește ar
 \textbf{client-server} și are avantajul că cele două părți pot fi dezvoltate, testate și
 înlocuite independent.
 
-Comunicarea dintre client și server se face peste protocolul HTTP, în stilul
+Comunicarea dintre client și server se face peste protocolul HTTP, în stilul arhitectural
 \textbf{REST} (\textit{Representational State Transfer}), un set de convenții propus de
 Roy Fielding pentru proiectarea interfețelor web \cite{fielding}. Ideea principală este
 că fiecare informație importantă din sistem (o afacere, un angajat, o programare) este
@@ -52,7 +110,7 @@ cheie–valoare. JSON a fost ales pentru că este formatul standard în comunica
 aplicațiile web și este înțeles în mod natural atât de partea de server (Java), cât și de
 partea de client (JavaScript).
 
-\section{Tehnologii folosite pentru partea de server (backend)}
+\subsection{Tehnologii folosite pentru partea de server}
 
 Partea de server a aplicației TimeTag este responsabilă de păstrarea datelor și de logica
 afacerii. Ea este scrisă în limbajul Java, folosind platforma Spring Boot, și expune un
@@ -73,9 +131,9 @@ construcții moderne ce fac codul mai scurt și mai clar. Un exemplu este tipul
 și server (de exemplu, datele de înscriere ale salonului \enquote{Eleganza}): cu o singură
 linie de cod se obține o clasă imutabilă, cu metodele uzuale generate automat.
 
-\subsection{Platforma Spring Boot}
+\subsection{Framework-ul Spring Boot}
 
-Spring Boot este o platformă (\textit{framework}) construită peste binecunoscutul Spring
+Spring Boot este un framework construit peste binecunoscutul Spring
 Framework, al cărei scop este să simplifice considerabil crearea aplicațiilor Java de tip
 server \cite{springboot}. În locul unei configurări manuale laborioase, Spring Boot oferă
 o configurare implicită rezonabilă și un set de \enquote{starters} – pachete de
@@ -170,7 +228,7 @@ Toate aceste dependențe și instrucțiuni sunt descrise într-un singur fișier
 \texttt{pom.xml}, ceea ce face ca proiectul să poată fi reconstruit identic pe orice
 calculator.
 
-\section{Tehnologii folosite pentru partea de client (frontend)}
+\section{Tehnologii folosite pentru partea de client}
 
 Partea de client este aplicația web cu care utilizatorii interacționează direct în browser.
 Ea preia datele de la utilizator, le trimite serverului prin API-ul REST și afișează
