@@ -197,3 +197,24 @@
   background: linear-gradient(145deg, rgba(24, 56, 130, 0.54), rgba(44, 95, 186, 0.42));
   backdrop-filter: blur(8px);
 }
+
+/* ── Phone-verification success: pop the green badge, then draw the check ── */
+@keyframes successPop {
+  0%   { transform: scale(0.4); opacity: 0; }
+  60%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.success-pop {
+  animation: successPop 0.45s ease-out both;
+}
+
+@keyframes checkDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+.check-draw {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: checkDraw 0.4s 0.2s ease-out forwards;
+}

@@ -1,6 +1,6 @@
 package com.alexburada.TimeTag.phoneverification.entity;
 
-import com.alexburada.TimeTag.registration.entity.Employee;
+import com.alexburada.TimeTag.account.entity.UserAccount;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -13,7 +13,7 @@ import java.util.UUID;
  * number. Mirrors the throwaway {@code RegistrationToken} pattern (raw
  * {@code UUID} reference, hard-deletable) rather than a JPA association, since
  * this record carries no history worth keeping once it is consumed or expires.
- * The link to the owning employee is a real lazy {@code @ManyToOne} FK.
+ * The link to the owning account is a real lazy {@code @ManyToOne} FK.
  */
 @Entity
 @Table(name = "phone_verification_code")
@@ -29,12 +29,12 @@ public class PhoneVerificationCode {
     private UUID id;
 
     /**
-     * The employee whose phone number this code verifies. Lazy-loaded; never
+     * The account whose phone number this code verifies. Lazy-loaded; never
      * dereferenced outside a transaction (open-in-view is off).
      */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "employee_id", nullable = false)
-    private Employee employee;
+    @JoinColumn(name = "account_id", nullable = false)
+    private UserAccount account;
 
     /**
      * The number this code was sent to, in E.164 form (e.g. +407XXXXXXXX).

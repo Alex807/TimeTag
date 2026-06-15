@@ -4,9 +4,10 @@ import { GoogleLogin } from "@react-oauth/google";
 import { useAuth } from "../context/AuthContext";
 
 export default function ClientPage() {
-  const { token, login } = useAuth();
+  const { token, user, login, logout } = useAuth();
   const navigate = useNavigate();
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const handleSuccess = (credentialResponse) => {
     login(credentialResponse);
@@ -34,18 +35,89 @@ export default function ClientPage() {
           <span className="text-white font-semibold text-lg tracking-tight drop-shadow">TimeTag</span>
         </div>
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => setShowLoginModal(true)}
-            className="px-4 py-1.5 rounded-md border border-white/30 text-white text-sm font-medium hover:bg-white/15 transition-colors cursor-pointer"
-          >
-            Log In
-          </button>
-          <button
-            onClick={() => navigate(token ? "/menu" : "/business")}
-            className="px-4 py-1.5 rounded-md bg-white/20 border border-white/25 text-white text-sm font-medium hover:bg-white/30 transition-colors cursor-pointer"
-          >
-            For business
-          </button>
+          {token ? (
+            <>
+              <button
+                onClick={() => navigate("/menu")}
+                className="px-4 py-1.5 rounded-md bg-white/20 border border-white/25 text-white text-sm font-medium hover:bg-white/30 transition-colors cursor-pointer"
+              >
+                For business
+              </button>
+
+              <div className="relative">
+                <div className="flex items-center gap-2">
+                  {user?.picture && (
+                    <img
+                      src={user.picture}
+                      alt={user.name || "Profile"}
+                      referrerPolicy="no-referrer"
+                      className="h-8 w-8 rounded-full border border-white/30 object-cover"
+                    />
+                  )}
+                  <button
+                    onClick={() => setMenuOpen((open) => !open)}
+                    aria-label="Open account menu"
+                    aria-expanded={menuOpen}
+                    className="p-1.5 rounded-md border border-white/30 text-white hover:bg-white/15 transition-colors cursor-pointer"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                  </button>
+                </div>
+
+                {menuOpen && (
+                  <>
+                    {/* Click-away catcher closes the menu when clicking elsewhere. */}
+                    <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
+                    <div
+                      className="absolute right-0 mt-2 w-60 rounded-lg border border-white/15 shadow-2xl z-50 overflow-hidden"
+                      style={{ background: "rgba(30,28,55,0.95)", backdropFilter: "blur(12px)" }}
+                    >
+                      <div className="flex items-center gap-3 px-4 py-3 border-b border-white/10">
+                        {user?.picture && (
+                          <img
+                            src={user.picture}
+                            alt={user.name || "Profile"}
+                            referrerPolicy="no-referrer"
+                            className="h-10 w-10 rounded-full border border-white/30 object-cover"
+                          />
+                        )}
+                        <div className="min-w-0">
+                          <p className="text-white text-sm font-medium truncate">{user?.name}</p>
+                          <p className="text-white/60 text-xs truncate">{user?.email}</p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => {
+                          setMenuOpen(false);
+                          logout();
+                        }}
+                        className="w-full text-left px-4 py-2.5 text-sm text-white hover:bg-white/10 transition-colors cursor-pointer"
+                      >
+                        Log out
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <button
+                onClick={() => setShowLoginModal(true)}
+                className="px-4 py-1.5 rounded-md border border-white/30 text-white text-sm font-medium hover:bg-white/15 transition-colors cursor-pointer"
+              >
+                Log In
+              </button>
+              <button
+                onClick={() => navigate("/business")}
+                className="px-4 py-1.5 rounded-md bg-white/20 border border-white/25 text-white text-sm font-medium hover:bg-white/30 transition-colors cursor-pointer"
+              >
+                For business
+              </button>
+            </>
+          )}
         </div>
       </nav>
 

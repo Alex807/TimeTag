@@ -6,9 +6,10 @@ import BusinessList from "../components/BusinessList";
 import EditBusinessForm from "../components/EditBusinessForm";
 import ManageEmployeesForm from "../components/ManageEmployeesForm";
 import PendingEmployeeApprovals from "../components/PendingEmployeeApprovals";
+import PhoneVerificationModal from "../components/PhoneVerificationModal";
 
 export default function MenuPage() {
-  const { user, token, logout } = useAuth();
+  const { user, token, account, logout, markPhoneVerified } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -37,6 +38,9 @@ export default function MenuPage() {
   };
 
   if (!token) return null;
+
+  // Clients and employees must verify a phone; owners come back phoneRequired=false.
+  const needsPhoneVerification = account?.phoneRequired && !account.phoneVerified;
 
   return (
     <div className="flex min-h-screen bg-[radial-gradient(circle_at_top_left,_#f4f8ff_0%,_#e8efff_42%,_#dce7fb_100%)] text-slate-800">
@@ -144,6 +148,13 @@ export default function MenuPage() {
           )}
         </main>
       </div>
+
+      {needsPhoneVerification && (
+        <PhoneVerificationModal
+          accountId={account.id}
+          onVerified={markPhoneVerified}
+        />
+      )}
     </div>
   );
 }

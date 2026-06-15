@@ -13,5 +13,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
     List<Employee> findByBusinessId(UUID businessId);
 
     boolean existsByBusinessIdAndEmailIgnoreCase(UUID businessId, String email);
+
+    boolean existsByEmailIgnoreCase(String email);
 }
 

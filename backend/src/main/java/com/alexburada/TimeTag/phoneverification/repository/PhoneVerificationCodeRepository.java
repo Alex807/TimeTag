@@ -14,5 +14,12 @@ public interface PhoneVerificationCodeRepository extends JpaRepository<PhoneVeri
      * The employee's most recent unconsumed code — the one a submitted code is
      * checked against, and the one the resend cooldown is measured from.
      */
-    Optional<PhoneVerificationCode> findFirstByEmployee_IdAndConsumedFalseOrderByCreatedAtDesc(UUID employeeId);
+    Optional<PhoneVerificationCode> findFirstByAccount_IdAndConsumedFalseOrderByCreatedAtDesc(UUID accountId);
+
+    /**
+     * Removes all codes for an account, used to keep a single active code when
+     * a new one is requested. Safe to hard-delete: these records carry no
+     * history worth keeping.
+     */
+    void deleteByAccount_Id(UUID accountId);
 }

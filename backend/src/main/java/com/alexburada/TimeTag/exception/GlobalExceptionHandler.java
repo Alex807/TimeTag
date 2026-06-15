@@ -76,6 +76,55 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(HttpStatus.FORBIDDEN.value(), "Forbidden", ex.getMessage()));
     }
 
+    @ExceptionHandler(AccountNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleAccountNotFound(AccountNotFoundException ex) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ErrorResponse.of(HttpStatus.NOT_FOUND.value(), "Not Found", ex.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidPhoneNumberException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidPhoneNumber(InvalidPhoneNumberException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), "Bad Request", ex.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidPhoneCodeException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidPhoneCode(InvalidPhoneCodeException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), "Bad Request", ex.getMessage()));
+    }
+
+    @ExceptionHandler(PhoneCodeExpiredException.class)
+    public ResponseEntity<ErrorResponse> handlePhoneCodeExpired(PhoneCodeExpiredException ex) {
+        return ResponseEntity
+                .status(HttpStatus.GONE)
+                .body(ErrorResponse.of(HttpStatus.GONE.value(), "Code Expired", ex.getMessage()));
+    }
+
+    @ExceptionHandler(PhoneCodeAttemptsExceededException.class)
+    public ResponseEntity<ErrorResponse> handlePhoneCodeAttemptsExceeded(PhoneCodeAttemptsExceededException ex) {
+        return ResponseEntity
+                .status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(ErrorResponse.of(HttpStatus.TOO_MANY_REQUESTS.value(), "Too Many Requests", ex.getMessage()));
+    }
+
+    @ExceptionHandler(PhoneVerificationCooldownException.class)
+    public ResponseEntity<ErrorResponse> handlePhoneVerificationCooldown(PhoneVerificationCooldownException ex) {
+        return ResponseEntity
+                .status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(ErrorResponse.of(HttpStatus.TOO_MANY_REQUESTS.value(), "Too Many Requests", ex.getMessage()));
+    }
+
+    @ExceptionHandler(SmsDeliveryException.class)
+    public ResponseEntity<ErrorResponse> handleSmsDelivery(SmsDeliveryException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_GATEWAY)
+                .body(ErrorResponse.of(HttpStatus.BAD_GATEWAY.value(), "SMS Delivery Failed", ex.getMessage()));
+    }
+
     @ExceptionHandler(CloudinaryUploadException.class)
     public ResponseEntity<ErrorResponse> handleCloudinaryUpload(CloudinaryUploadException ex) {
         return ResponseEntity

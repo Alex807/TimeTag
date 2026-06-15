@@ -18,6 +18,28 @@ export const registerBusiness = async (data) => {
   return response.data;
 };
 
+// --- Account / role (called right after Google login) ---
+
+export const resolveAccount = async (email) => {
+  const response = await api.post("/accounts/resolve", { email });
+  // { id, email, role, phoneVerified, phoneRequired }
+  return response.data;
+};
+
+// --- Phone verification ---
+
+export const requestPhoneCode = async (accountId, phoneNumber) => {
+  const response = await api.post(`/accounts/${accountId}/phone/verification`, { phoneNumber });
+  // { status, maskedPhoneNumber, expiresAt }
+  return response.data;
+};
+
+export const confirmPhoneCode = async (accountId, code) => {
+  const response = await api.post(`/accounts/${accountId}/phone/verification/confirm`, { code });
+  // { status, maskedPhoneNumber, expiresAt }
+  return response.data;
+};
+
 export const getMyBusinesses = async (ownerEmail) => {
   const response = await api.get("/business", { params: { ownerEmail } });
   return response.data;

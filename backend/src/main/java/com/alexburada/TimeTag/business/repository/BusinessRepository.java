@@ -12,5 +12,7 @@ public interface BusinessRepository extends JpaRepository<Business, UUID> {
 
     boolean existsByPrimaryEmail(String primaryEmail);
 
+    boolean existsByOwnerEmailIgnoreCase(String ownerEmail);
+
     List<Business> findByOwnerEmail(String ownerEmail);
 }

@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { jwtDecode } from "jwt-decode";
+import { resolveAccount } from "../api/businessApi";
 
 const AuthContext = createContext(null);
 
@@ -11,6 +12,8 @@ export function useAuth() {
 function AuthProviderInner({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem("google_token"));
   const [user, setUser] = useState(null);
+  // The backend account: { id, email, role, phoneVerified, phoneRequired }.
+  const [account, setAccount] = useState(null);
 
   useEffect(() => {
     if (token) {
@@ -26,6 +29,24 @@ function AuthProviderInner({ children }) {
     }
   }, [token]);
 
+  // Resolve the role + phone-verification state whenever the logged-in email
+  // changes. Owners come back with phoneRequired=false, so no prompt for them.
+  // Clearing on logout is handled in logout(); here we only fetch when present.
+  useEffect(() => {
+    const email = user?.email;
+    if (!email) return;
+    let cancelled = false;
+    resolveAccount(email)
+      .then((data) => { if (!cancelled) setAccount(data); })
+      .catch(() => { if (!cancelled) setAccount(null); });
+    return () => { cancelled = true; };
+  }, [user?.email]);
+
+  // Called after a successful verification so the prompt closes and won't reappear.
+  const markPhoneVerified = () => {
+    setAccount((prev) => (prev ? { ...prev, phoneVerified: true } : prev));
+  };
+
   const login = (credentialResponse) => {
     const credential = credentialResponse.credential;
     localStorage.setItem("google_token", credential);
@@ -36,10 +57,11 @@ function AuthProviderInner({ children }) {
     localStorage.removeItem("google_token");
     setToken(null);
     setUser(null);
+    setAccount(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout }}>
+    <AuthContext.Provider value={{ user, token, account, login, logout, markPhoneVerified }}>
       {children}
     </AuthContext.Provider>
   );

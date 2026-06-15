@@ -31,3 +31,19 @@ cloudinary:
   cloud-name: dapa9o4yw
   api-key: 315598916587773
   api-secret: XttO0nzWTtf0D41MndH76Wc5l6k
+
+timetag:
+  account:
+    # Bootstrap ADMIN accounts: any email here resolves to ADMIN on login.
+    # The role is then stored and sticky (never demoted even if removed here).
+    admin-emails: [andreiburada@gmail.com]
+  sms:
+    provider: log            # "log" or "twilio"
+    code-length: 6
+    code-ttl-seconds: 300
+    max-attempts: 5
+    resend-cooldown-seconds: 60
+    twilio:                   # only used when provider=twilio
+      account-sid: AC0becdae1ca73ad3f32f9ff0b777e5267
+      auth-token: 2699d05a133811b2286ad6e3a8d40c36
+      from-number: +40763544184
