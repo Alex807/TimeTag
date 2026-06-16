@@ -108,11 +108,18 @@ adresa \texttt{/api/v1/business}, iar pentru a obține lista afacerilor ei, o ce
 \texttt{GET} către aceeași zonă de adrese.
 
 Datele schimbate între client și server sunt transmise în formatul \textbf{JSON}
-(\textit{JavaScript Object Notation}), o reprezentare text ușor de citit atât de oameni,
+(\textit{JavaScript Object Notation}) \cite{json}, o reprezentare text ușor de citit atât de oameni,
 cât și de programe, în care informațiile sunt organizate sub formă de perechi
 cheie–valoare. JSON a fost ales pentru că este formatul standard în comunicarea dintre
 aplicațiile web și este înțeles în mod natural atât de partea de server (Java), cât și de
 partea de client (JavaScript).
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/json-business-registration.png}
+	\caption{Exemplu de cerere JSON pentru înscrierea salonului \enquote{Eleganza}}
+	\label{code:json}
+\end{code}
 
 \subsection{Tehnologii folosite pentru partea de server}
 
@@ -129,11 +136,20 @@ pe orice sistem ce dispune de o mașină virtuală Java (JVM), indiferent de sis
 operare. Acest lucru îl face foarte potrivit pentru aplicații care trebuie să ruleze pe
 diferite servere.
 
-În cadrul aplicației se folosește \textbf{Java 21}, o versiune recentă care aduce
-construcții moderne ce fac codul mai scurt și mai clar. Un exemplu este tipul
-\texttt{record}, folosit în TimeTag pentru obiectele care transportă datele între client
+În cadrul aplicației se folosește \textbf{Java 21}, fiind o versiune LTS (Long-Term Support). 
+De asemenea, limbajul de programare dispune de construcții moderne ce fac codul mai scurt și mai clar. 
+Un exemplu este tipul
+\texttt{record}, folosit în aplicația \enquote{TimeTag} pentru obiectele care transportă datele între client
 și server (de exemplu, datele de înscriere ale salonului \enquote{Eleganza}): cu o singură
-linie de cod se obține o clasă imutabilă, cu metodele uzuale generate automat.
+linie de cod se obține o clasă imutabilă, cu metodele de tip \texttt{getter} și \texttt{constructor} generate automat.
+Acest tip de obiecte este folosit în mod extensiv în aplicație, purtând denumirea și de \textit{DTO-uri}.
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/record-business-registration.png}
+	\caption{DTO de tip \texttt{record} pentru datele de înscriere ale salonului \enquote{Eleganza}}
+	\label{code:record}
+\end{code}
 
 \subsection{Framework-ul Spring Boot}
 
@@ -154,8 +170,34 @@ dintre componente și ușurează testarea, fiind detaliat în \cref{sec:concepte
 
 \subsection{Expunerea datelor prin Spring MVC și API-ul REST}
 
-Modulul Spring MVC din cadrul Spring Boot permite definirea ușoară a punctelor de acces ale
-API-ului REST. O clasă marcată cu adnotarea \texttt{@RestController} grupează metodele care
+Numele modulului face trimitere la \textbf{MVC} (\textit{Model–View–Controller}), un tipar
+arhitectural care propune împărțirea unei aplicații în trei responsabilități distincte
+\cite{gof}. \emph{Modelul} cuprinde datele aplicației și regulile după care acestea se
+modifică, fără să știe nimic despre felul în care sunt afișate. \emph{View}-ul (vederea) este
+responsabil exclusiv de prezentarea datelor către utilizator, adică de interfața vizibilă.
+\emph{Controller}-ul mediază între cele două: primește acțiunile venite din partea
+utilizatorului, decide ce operație trebuie executată și actualizează modelul, iar modificările
+modelului se reflectă apoi în vedere. Avantajul acestei separări este că fiecare parte poate
+fi modificată independent – aspectul interfeței se poate schimba fără a atinge regulile
+afacerii, iar logica internă poate evolua fără a rescrie interfața.
+
+Aplicat la scenariul salonului \enquote{Eleganza}, tiparul se citește direct. Vederea este
+pagina pe care o deschide Maria în browser și prin care completează datele salonului.
+Controller-ul este componenta \texttt{BusinessController} de pe server, care preia cererea de
+înscriere și o dirijează mai departe. Modelul reunește datele salonului și regulile asociate
+lor – de pildă, faptul că un nume de afacere nu poate lipsi. Când Maria trimite formularul,
+acțiunea ei ajunge la controller, acesta cere modelului să salveze noul salon, iar rezultatul
+operației este întors paginii din browser.
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/mvc-eleganza.png}
+	\caption{Tiparul Model–View–Controller aplicat înscrierii salonului \enquote{Eleganza}}
+	\label{code:mvc}
+\end{code}
+
+Modulul Spring MVC din cadrul Spring Boot transpune acest tipar în practică și permite
+definirea ușoară a punctelor de acces ale API-ului REST. O clasă marcată cu adnotarea \texttt{@RestController} grupează metodele care
 răspund la cererile HTTP, fiecare metodă fiind legată de o adresă și de un verb HTTP prin
 adnotări precum \texttt{@PostMapping} sau \texttt{@GetMapping}. \Cref{code:controller}
 arată, simplificat, componenta prin care salonul Mariei este înscris în sistem.
