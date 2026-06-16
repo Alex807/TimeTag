@@ -1,29 +1,15 @@
 \chapter{Soluții existente și tehnologii utilizate}\label{cap:solutii_existente}
 \thispagestyle{pagestyle}
 
-Acest capitol prezintă tehnologiile și conceptele teoretice pe care a fost dezvoltată aplicația
-\enquote{TimeTag}. Pentru ca explicațiile să fie cât mai concrete, ele sunt construite în jurul unui
-scenariu ipotetic simplu, introdus în prima secțiune. Pe parcursul capitolului, fiecare
-tehnologie este descrisă pe scurt, împreună cu motivul pentru care a fost aleasă și cu
-felul în care ar fi folosită în cadrul acestui scenariu.
+Acest capitol începe cu o privire asupra aplicațiilor de programări deja existente pe piață,
+pentru a contura mai clar funcționalitățile pe care TimeTag trebuie să le acopere, și continuă
+cu tehnologiile și conceptele teoretice pe care a fost dezvoltată aplicația \enquote{TimeTag}.
+Pentru ca prezentarea tehnologiilor să fie cât mai concretă, ea se sprijină pe un scenariu
+ipotetic simplu, reluat pe tot parcursul ei: fiecare tehnologie este descrisă pe scurt,
+împreună cu motivul pentru care a fost aleasă și cu felul în care ar fi folosită în cadrul
+acestui scenariu.
 
-\section{Scenariu de referință}\label{sec:scenariu}
-
-Pentru a urmări mai ușor rolul fiecărei tehnologii, am creat un scenariu ipotetic simplu, care va servi drept exemplu pe care îl vom
-relua de-a lungul întregului capitol. Maria deține un salon de înfrumusețare numit
-\enquote{Eleganza}, cu trei angajate. Ea își dorește o aplicație prin care: să își
-înscrie salonul, împreună cu adresa și o siglă reprezentativă; să își adauge angajatele în
-sistem; iar clientele să poată vedea serviciile oferite și să își facă singure programări,
-direct din browser, la orice oră.
-
-Acest scenariu, deși simplu, atinge toate elementele importante ale unei aplicații web
-moderne: o interfață grafică prin care utilizatorul interacționează cu sistemul, un server
-care păstrează datele și aplică regulile afacerii, o bază de date pentru stocarea
-informațiilor, un mecanism de autentificare și un loc unde să fie ținute fișierele
-încărcate (sigla salonului). În continuare, vom vedea cum acoperă fiecare tehnologie una
-sau mai multe dintre aceste nevoi.
-
-\section{Analizarea soluțiilor existente}
+\section{Analiza soluțiilor existente}\label{sec:analiza_sisteme_existente}
 
 Ideea unei aplicații de programări pentru domeniul beauty nu este nouă: pe piață există
 deja platforme consacrate, iar înțelegerea lor ajută la conturarea funcționalităților pe
@@ -35,7 +21,7 @@ Planfy \cite{planfy}, un sistem de programări oferit pe bază de abonament luna
 MERO funcționează ca un intermediar între cliente și saloane: pe lângă agenda online,
 reamintirile prin SMS și posibilitatea plății în avans, oferă profesioniștilor o pagină
 proprie optimizată pentru Google și acces la un public de peste 100.000 de vizitatori
-lunari, ceea ce o transformă într-un canal de atragere a clientelor, nu doar de gestiune a
+lunari, ceea ce o transformă într-un canal de atragere a clienților, nu doar de gestiune a
 programărilor. Fresha se află la cealaltă extremă a complexității: include casă de marcat,
 gestiunea stocurilor, abonamente, carduri-cadou și instrumente de marketing, fiind gratuită
 la intrare, dar monetizată prin comisioane pe tranzacții și pe clientele noi. Planfy
@@ -58,7 +44,7 @@ câteva criterii relevante.
 		Plată în avans / online & Da & Da & Da & Nu \\
 		Recenzii și evaluări & Da & Da & Nu & Nu \\
 		Rapoarte și statistici & Da & Da & Da & Nu \\
-		Descoperirea clientelor (marketplace) & Da & Nu & Nu & Nu \\
+		Descoperirea clienților & Da & Nu & Nu & Nu \\
 		Cost pentru afacere & Comision & Comision & Abonament & Gratuit \\
 		\hline
 	\end{tabular}
@@ -77,22 +63,40 @@ comisioane pe tranzacții și complet adaptabilă nevoilor unei singure afaceri,
 de platformele care impun propriul model de funcționare și propriile costuri. Pornind de la
 aceste observații, lista de funcționalități vizate pentru o dezvoltare ulterioară include,
 în ordinea utilității: reamintirile prin e-mail sau SMS, gestionarea anulărilor și a
-reprogramărilor, recenziile clientelor și plata unui avans la momentul programării.
+reprogramărilor, recenziile clienților și plata unui avans la momentul programării.
 
-\section{Principiile arhitecturale folosite}
+\section{Tehnologii folosite}\label{sec:tehnologii_folosite}
+
+\subsection{Scenariul de referință}\label{sec:scenariu_referinta}
+
+Pentru a urmări mai ușor rolul fiecărei tehnologii, am creat un scenariu ipotetic simplu, care va servi drept exemplu pe care îl vom
+relua de-a lungul întregului capitol. Maria deține un salon de înfrumusețare numit
+\enquote{Eleganza}, cu trei angajate. Ea își dorește o aplicație prin care: să își
+înscrie salonul, împreună cu adresa și o siglă reprezentativă; să își adauge angajatele în
+sistem; iar clientele să poată vedea serviciile oferite și să își facă singure programări,
+direct din browser, la orice oră.
+
+Acest scenariu, deși simplu, atinge toate elementele importante ale unei aplicații web
+moderne: o interfață grafică prin care utilizatorul interacționează cu sistemul, un server
+care păstrează datele și aplică regulile afacerii, o bază de date pentru stocarea
+informațiilor, un mecanism de autentificare și un loc unde să fie ținute fișierele
+încărcate (sigla salonului). În continuare, vom vedea cum acoperă fiecare tehnologie una
+sau mai multe dintre aceste nevoi.
+
+\section{Tehnologii utilizate în dezvoltarea aplicației}
 
 \subsection{Arhitectura client-server}
 
 Aplicațiile web moderne sunt, de regulă, împărțite în două părți care rulează separat și
 comunică între ele prin rețea. \textbf{Clientul} este partea cu care interacționează direct
-utilizatorul – în cazul nostru, pagina pe care o deschide Maria sau o clientă în browser.
+utilizatorul – în cazul nostru, pagina pe care o deschide Maria sau un alt client în browser.
 \textbf{Serverul} este programul care rulează \enquote{în spate}, păstrează datele și se
 asigură că regulile afacerii sunt respectate (de exemplu, că două cliente nu pot rezerva
 exact același interval la aceeași angajată). Această separare se numește arhitectură
 \textbf{client-server} și are avantajul că cele două părți pot fi dezvoltate, testate și
-înlocuite independent.
+înlocuite independent \cite[cap.~12]{sommerville}.
 
-Comunicarea dintre client și server se face peste protocolul HTTP, în stilul arhitectural
+Comunicarea dintre client și server se face peste protocolul HTTP \cite[cap.~2]{kurose}, în stilul arhitectural
 \textbf{REST} (\textit{Representational State Transfer}), un set de convenții propus de
 Roy Fielding pentru proiectarea interfețelor web \cite{fielding}. Ideea principală este
 că fiecare informație importantă din sistem (o afacere, un angajat, o programare) este
