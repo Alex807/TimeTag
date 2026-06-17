@@ -281,10 +281,15 @@ sau schimbarea unei constrângeri – se reflectă direct în structura tabelulu
 
 \subsection{Reducerea codului repetitiv cu Lombok}
 
-În Java, clasele care doar păstrează date ajung să conțină mult cod repetitiv: constructori,
-metode de acces (\textit{getters} și \textit{setters}), metode pentru comparare și afișare.
-Biblioteca \textbf{Lombok} generează automat acest cod, pe baza unor adnotări precum
+În Java, clasele care doar păstrează date – precum clasa ce descrie o afacere – ajung
+să conțină mult cod repetitiv, lipsit de logică propriu-zisă: un constructor pentru
+inițializarea câmpurilor, câte o pereche de metode de acces (\textit{getters} și
+\textit{setters}) pentru fiecare câmp, etc. Acest cod crește
+proporțional cu numărul de câmpuri, astfel încât o clasă cu multe atribute devine lungă și
+greu de parcurs, deși nu face decât să țină laolaltă niște date. Biblioteca \textbf{Lombok}
+generează automat acest cod, pe baza unor adnotări precum
 \texttt{@Getter} sau \texttt{@Setter}, plasate deasupra clasei \cite{lombok}. 
+
 Astfel, clasa care descrie o afacere rămâne scurtă și ușor de citit, întrucât metodele
 auxiliare sunt produse de Lombok la compilare, fără a încărca fișierul sursă. În timpul
 compilării, un procesor de adnotări citește aceste marcaje și inserează metodele generate
@@ -316,18 +321,66 @@ de exemplu, să se înscrie un salon fără nume sau cu o adresă de e-mail inva
 aceasta se folosește \textbf{Jakarta Bean Validation}, un standard care permite exprimarea
 regulilor de validare în mod declarativ, prin adnotări scrise direct pe câmpurile obiectului
 de intrare: \texttt{@NotBlank} cere ca un text să nu fie gol, \texttt{@Email} verifică
-formatul unei adrese de e-mail, iar \texttt{@Size} impune o lungime minimă sau maximă. Dacă
-o regulă nu este respectată, cererea este respinsă automat înainte să ajungă la logica
-afacerii, iar clientul primește un mesaj de eroare clar.
+formatul unei adrese de e-mail, iar \texttt{@Size} impune o lungime minimă sau maximă.
+
+Verificarea este declanșată chiar la intrarea în controller, prin adnotarea \texttt{@Valid}
+pusă pe obiectul primit, astfel încât regulile sunt aplicate înainte ca datele să fie
+folosite mai departe. Dacă o regulă nu este respectată, prelucrarea cererii este oprită
+înainte de a ajunge la logica afacerii, erorile constatate sunt strânse laolaltă, iar
+clientului i se întoarce un răspuns cu codul HTTP \texttt{400 Bad Request} și mesajele
+asociate fiecărei reguli încălcate, astfel încât utilizatorul să știe exact ce câmp trebuie
+corectat.
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/dto-validation.png}
+	\caption{Obiect de transfer (DTO) cu regulile de validare pentru înscrierea salonului \enquote{Eleganza}}
+	\label{code:validation}
+\end{code}
 
 \subsection{Stocarea imaginilor cu Cloudinary}
 
 Sigla salonului \enquote{Eleganza} este un fișier imagine. Stocarea fișierelor de acest fel
 direct în baza de date relațională ar fi ineficientă; de aceea, ele sunt trimise către un
 serviciu extern specializat, \textbf{Cloudinary}, care găzduiește imaginile și le pune la
-dispoziție printr-o rețea rapidă de distribuție a conținutului (CDN). În urma încărcării,
-Cloudinary returnează o adresă (URL) către imagine, iar în baza de date a aplicației se
-păstrează doar acest text scurt, nu și conținutul propriu-zis al imaginii.
+dispoziție printr-o rețea rapidă de distribuție a conținutului (CDN).
+
+Pe partea de server, încărcarea este tratată de un punct de acces dedicat, care primește
+fișierul imagine trimis de client sub forma unei cereri \textit{multipart}. Pentru a putea
+comunica cu serviciul, aplicația păstrează în configurare datele de autentificare oferite de
+Cloudinary – numele contului, o cheie și un secret –, pe baza cărora construiește la pornire
+un client reutilizabil. O componentă de serviciu preia apoi conținutul brut al fișierului și
+îl trimite către Cloudinary, indicând folderul în care să fie organizate siglele și formatele
+de imagine acceptate (\texttt{jpg}, \texttt{png}, \texttt{webp} etc.).
+
+În urma încărcării, Cloudinary returnează un set de informații despre imaginea salvată, din
+care serverul reține doar adresa securizată (URL-ul \texttt{https}) către aceasta. Această
+adresă este întoarsă clientului și, la înscrierea sau actualizarea afacerii, este păstrată în
+câmpul rezervat siglei din baza de date. Astfel, în baza de date a aplicației se păstrează doar acest text scurt, nu și conținutul
+
+\begin{code}[H]
+	\centering
+	\begin{minipage}[b]{0.12\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{code-snipets/eleganza-logo.png}
+	\end{minipage}%
+	\hspace{0.18\textwidth}%
+	\begin{minipage}[b]{0.7\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{code-snipets/business-logo-db.png}
+	\end{minipage}
+
+	\vspace{0.5em}
+	{\Huge $\searrow$\hspace{0.70\textwidth}$\nearrow$}
+	\vspace{0.5em}
+
+	\begin{minipage}{0.7\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{code-snipets/cloudinary-upload.png}
+	\end{minipage}
+	\caption{De la sigla salonului, prin serviciul extern Cloudinary, ajunge la acest URL}
+	\label{code:cloudinary}
+\end{code}
 
 \subsection{Gestionarea proiectului cu Maven}
 
@@ -354,6 +407,29 @@ trece construirea aplicației – compilarea codului sursă, rularea testelor ș
 rezultatului. La final, întregul server TimeTag, împreună cu serverul web încorporat și cu
 toate bibliotecile folosite, este strâns într-un singur fișier executabil de tip JAR, care
 poate fi pornit direct, fără a fi nevoie de un program separat de instalare a serverului.
+
+În cazul aplicației TimeTag, fișierul \texttt{pom.xml} pornește de la un proiect-părinte,
+\texttt{spring-boot-starter-parent}, din care moștenește configurarea standard Spring Boot.
+Rolul lui este de a fixa versiuni compatibile pentru toate bibliotecile din ecosistem,
+astfel încât, pentru cele mai multe dependențe, este suficient să fie trecut doar numele,
+fără a mai preciza și versiunea.
+
+Lista de dependențe reflectă direct tehnologiile descrise mai sus: \texttt{spring-boot-starter-web}
+pentru expunerea API-ului REST, \texttt{spring-boot-starter-data-jpa} pentru persistență,
+\texttt{spring-boot-starter-validation} pentru validarea datelor de intrare, driverul de
+\texttt{postgresql} pentru conectarea la baza de date, \texttt{lombok} pentru reducerea
+codului repetitiv și biblioteca \texttt{cloudinary} pentru încărcarea imaginilor – singura
+pentru care este precizată explicit o versiune, întrucât nu face parte din ecosistemul
+gestionat de proiectul-părinte. Unele dependențe își declară și un domeniu de utilizare
+(\textit{scope}): driverul de PostgreSQL este marcat ca necesar doar la rulare, iar Lombok
+doar la compilare.
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/pom-dependencies.png}
+	\caption{Extras din fișierul \texttt{pom.xml} al serverului TimeTag, cu proiectul-părinte și dependențele principale}
+	\label{code:pom}
+\end{code}
 
 \section{Tehnologii folosite pentru partea de client}
 
@@ -472,21 +548,3 @@ Acest tipar, numit \textbf{injecție de dependențe}, reduce legăturile rigide 
 componente: o componentă declară doar de ce are nevoie, fără să se ocupe de modul în care
 acel obiect este creat. Beneficiul cel mai important apare la testare, unde dependențele
 reale pot fi înlocuite cu unele simulate.
-
-\subsection{Tipul Optional}
-
-În Java, lipsa unei valori a fost reprezentată în mod tradițional prin \texttt{null}, ceea
-ce a dus adesea la erori. Tipul \textbf{Optional} oferă o alternativă mai sigură: el
-reprezintă în mod explicit o valoare \emph{care poate să existe sau nu}. De exemplu, atunci
-când se caută o afacere după identificatorul ei, rezultatul este un \texttt{Optional}, care
-forțează codul apelant să trateze explicit și cazul în care afacerea nu există, evitând
-astfel erorile cauzate de valori lipsă.
-
-\subsection{Tratarea centralizată a erorilor}
-
-În loc ca fiecare componentă să își construiască propriile mesaje de eroare, aplicația
-adună tratarea erorilor într-un singur loc. Pentru fiecare situație de eșec posibilă (de
-exemplu, o afacere care nu a fost găsită sau un e-mail deja folosit) există o excepție
-dedicată, iar o componentă specializată transformă fiecare astfel de excepție într-un
-răspuns HTTP cu codul potrivit și cu un mesaj uniform. Astfel, clientul primește mereu erori
-într-un format consecvent, iar regulile de tratare a erorilor rămân ușor de urmărit.
