@@ -199,8 +199,19 @@ operației este întors paginii din browser.
 Modulul Spring MVC din cadrul Spring Boot transpune acest tipar în practică și permite
 definirea ușoară a punctelor de acces ale API-ului REST. O clasă marcată cu adnotarea \texttt{@RestController} grupează metodele care
 răspund la cererile HTTP, fiecare metodă fiind legată de o adresă și de un verb HTTP prin
-adnotări precum \texttt{@PostMapping} sau \texttt{@GetMapping}. \Cref{code:controller}
-arată, simplificat, componenta prin care salonul Mariei este înscris în sistem.
+adnotări precum \texttt{@PostMapping} sau \texttt{@GetMapping}. Alegerea verbului nu este
+întâmplătoare: în stilul REST, fiecare verb HTTP corespunde unei intenții bine stabilite –
+\texttt{POST} pentru crearea unei resurse noi, \texttt{GET} pentru citirea datelor,
+\texttt{PUT} pentru actualizare și \texttt{DELETE} pentru ștergere. În felul acesta, aceeași
+adresă poate servi mai multe operații, fiecare deosebită prin verbul cererii.
+
+Pentru a evita repetarea aceleiași porțiuni de adresă în fiecare metodă, controller-ul
+declară o singură dată o cale de bază prin adnotarea \texttt{@RequestMapping} – de pildă
+\texttt{/api/businesses} pentru tot ce ține de afaceri –, iar fiecare metodă adaugă la aceasta
+doar partea care o particularizează. Atunci când adresa conține o porțiune variabilă, cum ar
+fi identificatorul unei anumite afaceri, valoarea respectivă este preluată din adresă și pusă
+la dispoziția metodei prin adnotarea \texttt{@PathVariable}, astfel încât serverul să știe
+exact asupra cărei înregistrări să acționeze.
 
 \begin{code}[H]
 	\centering
@@ -236,14 +247,67 @@ automat de platformă doar pe baza numelui lor. În scenariul nostru, atunci câ
 afacerile pe care le deține, o asemenea metodă găsește în baza de date toate înregistrările
 asociate adresei ei de e-mail.
 
+Pentru ca Hibernate să știe cum să lege o clasă Java de un tabel, clasa respectivă este
+marcată cu adnotări specifice, la fel cum un controller era marcat cu adnotările cererilor
+HTTP. Clasa care descrie o afacere, \texttt{Business}, primește deasupra ei adnotarea
+\texttt{@Entity}, prin care este declarată drept entitate persistentă: fiecare obiect de
+acest tip corespunde unui rând din tabel. Adnotarea \texttt{@Table} stabilește numele
+tabelului în care vor fi salvate aceste rânduri, în cazul de față \texttt{business}.
+
+În interiorul clasei, fiecare câmp devine o coloană a tabelului. Câmpul care identifică în
+mod unic o înregistrare este marcat cu \texttt{@Id} și joacă rolul de cheie primară, iar
+adnotarea \texttt{@GeneratedValue} cere ca valoarea lui să fie produsă automat la salvare –
+aici, sub forma unui identificator de tip UUID –, astfel încât programatorul nu trebuie să
+se ocupe de atribuirea unor valori unice. Celelalte câmpuri sunt configurate prin adnotarea
+\texttt{@Column}, care permite stabilirea unor constrângeri la nivelul coloanei: dacă
+valoarea poate lipsi (\texttt{nullable}), lungimea maximă a textului (\texttt{length}) sau
+faptul că o valoare trebuie să fie unică în tot tabelul (\texttt{unique}) – cum este cazul
+adresei de e-mail principale a afacerii, care nu poate fi împărțită de două saloane diferite.
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/entity-business.png}
+	\caption{Clasă de tip entitate pentru o afacere, cu adnotările de mapare obiect–tabel}
+	\label{code:entity}
+\end{code}
+
+Se observă cum o singură clasă Java, adnotată corespunzător, descrie în același timp
+structura obiectului folosit în cod și forma tabelului din baza de date. Aceste adnotări
+sunt citite de Hibernate la pornirea aplicației, care construiește pe baza lor corespondența
+dintre câmpurile clasei și coloanele tabelului și știe astfel cum să transforme fiecare
+salvare sau căutare în comenzile SQL potrivite. În felul acesta, clasa devine singurul loc
+în care este definită forma datelor: o modificare adusă unui câmp – adăugarea unei coloane
+sau schimbarea unei constrângeri – se reflectă direct în structura tabelului.
+
 \subsection{Reducerea codului repetitiv cu Lombok}
 
 În Java, clasele care doar păstrează date ajung să conțină mult cod repetitiv: constructori,
 metode de acces (\textit{getters} și \textit{setters}), metode pentru comparare și afișare.
 Biblioteca \textbf{Lombok} generează automat acest cod, pe baza unor adnotări precum
-\texttt{@Data} sau \texttt{@Builder}, plasate deasupra clasei \cite{lombok}. Astfel, clasa
-care descrie un angajat al salonului rămâne scurtă și ușor de citit, întrucât metodele
-auxiliare sunt produse de Lombok la compilare, fără a încărca fișierul sursă.
+\texttt{@Getter} sau \texttt{@Setter}, plasate deasupra clasei \cite{lombok}. 
+Astfel, clasa care descrie o afacere rămâne scurtă și ușor de citit, întrucât metodele
+auxiliare sunt produse de Lombok la compilare, fără a încărca fișierul sursă. În timpul
+compilării, un procesor de adnotări citește aceste marcaje și inserează metodele generate
+direct în bytecode (aflat în fișierul \texttt{.class}), nu în fișierul sursă scris de
+programator.
+
+\begin{code}[H]
+	\centering
+	\begin{minipage}[c]{0.46\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{code-snipets/business-no-lombok.png}
+	\end{minipage}%
+	\begin{minipage}[c]{0.08\textwidth}
+		\centering
+		$\Longrightarrow$
+	\end{minipage}%
+	\begin{minipage}[c]{0.46\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{code-snipets/business-lombok.png}
+	\end{minipage}
+	\caption{Aceeași clasă \texttt{Business} scrisă manual și apoi redusă cu adnotările Lombok}
+	\label{code:lombok}
+\end{code}
 
 \subsection{Validarea datelor de intrare}
 
@@ -273,6 +337,23 @@ Hibernate, driverul de PostgreSQL etc.), de compilarea codului și de rularea te
 Toate aceste dependențe și instrucțiuni sunt descrise într-un singur fișier de configurare,
 \texttt{pom.xml}, ceea ce face ca proiectul să poată fi reconstruit identic pe orice
 calculator.
+
+În loc ca fiecare bibliotecă să fie căutată și adăugată manual, în \texttt{pom.xml} se trec
+doar numele și versiunea dependenței, iar Maven o aduce împreună cu celelalte biblioteci de
+care aceasta are nevoie la rândul ei. Pentru proiectele Spring Boot acest mecanism este
+folosit prin așa-numitele dependențe de tip \enquote{starter}, care grupează sub un singur
+nume toate bibliotecile necesare unei funcționalități: de exemplu, includerea lui
+\texttt{spring-boot-starter-web} aduce dintr-o singură referință serverul web încorporat,
+componenta Spring MVC și biblioteca de prelucrare a datelor în format JSON. Maven se ocupă
+și de stabilirea unei singure versiuni compatibile atunci când două biblioteci au nevoie de
+aceeași dependență, eliminând conflictele care ar apărea dacă versiunile ar fi gestionate
+manual.
+
+Pe lângă rezolvarea dependențelor, Maven impune o succesiune ordonată de etape prin care
+trece construirea aplicației – compilarea codului sursă, rularea testelor și împachetarea
+rezultatului. La final, întregul server TimeTag, împreună cu serverul web încorporat și cu
+toate bibliotecile folosite, este strâns într-un singur fișier executabil de tip JAR, care
+poate fi pornit direct, fără a fi nevoie de un program separat de instalare a serverului.
 
 \section{Tehnologii folosite pentru partea de client}
 
