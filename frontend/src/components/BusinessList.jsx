@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { getMyBusinesses, deleteBusiness } from "../api/businessApi";
 
-export default function BusinessList({ ownerEmail, onSelectBusiness, onDeleteSuccess }) {
+export default function BusinessList({ 
+    ownerEmail, onSelectBusiness, onDeleteSuccess 
+  }) {
   const [businesses, setBusinesses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -24,6 +26,8 @@ export default function BusinessList({ ownerEmail, onSelectBusiness, onDeleteSuc
   useEffect(() => {
     fetchBusinesses();
   }, [ownerEmail]);
+
+
 
   const handleDelete = async (business) => {
     const confirmed = window.confirm(

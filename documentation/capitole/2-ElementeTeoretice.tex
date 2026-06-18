@@ -384,58 +384,46 @@ câmpul rezervat siglei din baza de date. Astfel, în baza de date a aplicației
 
 \subsection{Gestionarea proiectului cu Maven}
 
-\textbf{Maven} este instrumentul folosit pentru gestionarea proiectului de tip server. El se
-ocupă de descărcarea automată a bibliotecilor de care depinde aplicația (Spring Boot,
-Hibernate, driverul de PostgreSQL etc.), de compilarea codului și de rularea testelor.
-Toate aceste dependențe și instrucțiuni sunt descrise într-un singur fișier de configurare,
-\texttt{pom.xml}, ceea ce face ca proiectul să poată fi reconstruit identic pe orice
-calculator.
+\textbf{Maven} gestionează proiectul de tip server: pe baza unui singur fișier de
+configurare, \texttt{pom.xml}, descarcă automat bibliotecile necesare, compilează codul,
+rulează testele și împachetează rezultatul, ceea ce permite reconstruirea identică a
+proiectului pe orice calculator. Pentru fiecare dependență se trece numele și, eventual,
+versiunea, iar Maven aduce și bibliotecile de care aceasta depinde la rândul ei, alegând o
+singură versiune compatibilă atunci când două dependențe o cer pe aceeași. În proiectele
+Spring Boot se folosesc dependențele de tip \enquote{starter}, care adună sub un singur nume
+toate bibliotecile necesare unei funcționalități – de exemplu, \texttt{spring-boot-starter-web}
+aduce serverul web încorporat, Spring MVC și prelucrarea JSON.
 
-În loc ca fiecare bibliotecă să fie căutată și adăugată manual, în \texttt{pom.xml} se trec
-doar numele și versiunea dependenței, iar Maven o aduce împreună cu celelalte biblioteci de
-care aceasta are nevoie la rândul ei. Pentru proiectele Spring Boot acest mecanism este
-folosit prin așa-numitele dependențe de tip \enquote{starter}, care grupează sub un singur
-nume toate bibliotecile necesare unei funcționalități: de exemplu, includerea lui
-\texttt{spring-boot-starter-web} aduce dintr-o singură referință serverul web încorporat,
-componenta Spring MVC și biblioteca de prelucrare a datelor în format JSON. Maven se ocupă
-și de stabilirea unei singure versiuni compatibile atunci când două biblioteci au nevoie de
-aceeași dependență, eliminând conflictele care ar apărea dacă versiunile ar fi gestionate
-manual.
-
-Pe lângă rezolvarea dependențelor, Maven impune o succesiune ordonată de etape prin care
-trece construirea aplicației – compilarea codului sursă, rularea testelor și împachetarea
-rezultatului. La final, întregul server TimeTag, împreună cu serverul web încorporat și cu
-toate bibliotecile folosite, este strâns într-un singur fișier executabil de tip JAR, care
-poate fi pornit direct, fără a fi nevoie de un program separat de instalare a serverului.
-
-În cazul aplicației TimeTag, fișierul \texttt{pom.xml} pornește de la un proiect-părinte,
-\texttt{spring-boot-starter-parent}, din care moștenește configurarea standard Spring Boot.
-Rolul lui este de a fixa versiuni compatibile pentru toate bibliotecile din ecosistem,
-astfel încât, pentru cele mai multe dependențe, este suficient să fie trecut doar numele,
-fără a mai preciza și versiunea.
-
-Lista de dependențe reflectă direct tehnologiile descrise mai sus: \texttt{spring-boot-starter-web}
-pentru expunerea API-ului REST, \texttt{spring-boot-starter-data-jpa} pentru persistență,
-\texttt{spring-boot-starter-validation} pentru validarea datelor de intrare, driverul de
-\texttt{postgresql} pentru conectarea la baza de date, \texttt{lombok} pentru reducerea
-codului repetitiv și biblioteca \texttt{cloudinary} pentru încărcarea imaginilor – singura
-pentru care este precizată explicit o versiune, întrucât nu face parte din ecosistemul
-gestionat de proiectul-părinte. Unele dependențe își declară și un domeniu de utilizare
-(\textit{scope}): driverul de PostgreSQL este marcat ca necesar doar la rulare, iar Lombok
-doar la compilare.
+Fișierul \texttt{pom.xml} al aplicației TimeTag moștenește configurarea de bază dintr-un
+proiect-părinte oferit de platformă, numit \texttt{spring-boot-starter-parent}, care fixează
+versiuni compatibile pentru întreg ecosistemul; astfel, pentru majoritatea dependențelor nu
+mai trebuie precizată versiunea. Dependențele propriu-zise reflectă direct tehnologiile
+folosite: \texttt{spring-boot-starter-web} pentru API-ul REST, \texttt{spring-boot-starter-data-jpa}
+pentru persistență, \texttt{spring-boot-starter-validation} pentru validare, la care se adaugă
+driverul de \texttt{postgresql}, \texttt{lombok} și \texttt{cloudinary} – ultima fiind singura
+cu versiune explicită, întrucât nu face parte din ecosistemul gestionat de proiectul-părinte.
+Unele își declară și un domeniu de utilizare (\textit{scope}): PostgreSQL doar la rulare,
+Lombok doar la compilare. La final, întregul server este strâns într-un singur fișier
+executabil de tip JAR.
 
 \begin{code}[H]
 	\centering
 	\includegraphics[width=0.85\textwidth]{code-snipets/pom-dependencies.png}
-	\caption{Extras din fișierul \texttt{pom.xml} al serverului TimeTag, cu proiectul-părinte și dependențele principale}
+	\caption{Extras din \texttt{pom.xml} al \enquote{TimeTag}}
 	\label{code:pom}
 \end{code}
 
-\section{Tehnologii folosite pentru partea de client}
+\section{Tehnologii folosite pentru partea web}
 
 Partea de client este aplicația web cu care utilizatorii interacționează direct în browser.
-Ea preia datele de la utilizator, le trimite serverului prin API-ul REST și afișează
-răspunsurile primite.
+Ea nu păstrează ea însăși datele afacerii, ci se ocupă de tot ce ține de afișare și de
+preluarea acțiunilor utilizatorului: când Maria deschide pagina de administrare a salonului,
+aplicația web cere serverului informațiile de care are nevoie printr-o cerere de tip GET către API, primește răspunsul în format JSON și îl transformă în elementele vizuale de pe ecran.
+Invers, atunci când Maria completează un formular – de pildă datele unei noi angajate –,
+partea web strânge ce a introdus, trimite mai departe serverului printr-o cerere de tip POST, iar acesta validează,
+salvează în baza de date și returnează rezultatul. Astfel, serverul rămâne responsabil de
+date și de regulile afacerii, iar partea web doar le prezintă într-o formă ușor de folosit și
+preia interacțiunile, fără a ști cum sunt efectiv stocate datele dincolo de răspunsurile primite.
 
 \subsection{Limbajul JavaScript și biblioteca React}
 
@@ -449,8 +437,9 @@ afacerilor unui utilizator.
 
 \begin{code}[H]
 	\centering
-	\includegraphics[width=0.85\textwidth]{code-snipets/react-business-list.png}
-	\caption{Componentă React care afișează o listă de afaceri}
+	\includegraphics[width=\textwidth]{code-snipets/react-business-list.png}
+	\caption{Componentă React și interfața pe care o generează, cu legăturile dintre cod și
+	elementele afișate}
 	\label{code:react}
 \end{code}
 
