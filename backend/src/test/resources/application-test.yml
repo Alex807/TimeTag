@@ -17,3 +17,6 @@ cloudinary:
   cloud-name: test-cloud
   api-key: test-key
   api-secret: test-secret
+
+google:
+  client-id: test-client-id
