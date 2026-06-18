@@ -453,39 +453,106 @@ fără reîncărcarea paginii, stă la baza aplicațiilor de tip pagină unică
 
 \subsection{Instrumentul de build Vite}
 
-\textbf{Vite} este instrumentul care leagă laolaltă fișierele aplicației de client și care
-oferă un server de dezvoltare rapid \cite{vite}. În timpul dezvoltării, Vite reîncarcă
-aproape instantaneu pagina la fiecare modificare a codului, ceea ce scurtează mult timpul de
-lucru. Tot Vite se ocupă și de redirecționarea cererilor către server: apelurile către
-adresele care încep cu \texttt{/api} sunt transmise automat aplicației de server, astfel
-încât partea de client nu trebuie să cunoască adresa exactă a acestuia.
+Codul scris pentru React nu poate fi rulat direct de browser. Componentele folosesc sintaxa
+JSX – un amestec de JavaScript și marcaje asemănătoare HTML –, iar aplicația este împărțită
+în module care se importă unele pe altele și se sprijină pe biblioteci instalate separat.
+Browserul nu înțelege această formă brută; el are nevoie de JavaScript obișnuit, adunat și
+pregătit dinainte. Acest rol îl îndeplinește \textbf{Vite}, instrumentul de \textit{build}
+pe care se sprijină partea web a aplicației \cite{vite}.
+
+În timpul dezvoltării, Vite pornește un server local care transformă \enquote{din zbor}
+fișierele JSX în JavaScript executabil și le leagă laolaltă cu bibliotecile folosite. Cel
+mai vizibil avantaj este reîncărcarea aproape instantanee: la fiecare salvare a codului,
+Vite actualizează în browser doar partea modificată, fără a reîncărca toată pagina și fără a
+pierde starea curentă, ceea ce scurtează simțitor timpul de lucru. Tot prin serverul de
+dezvoltare trece și redirecționarea cererilor către server: apelurile către adresele care
+încep cu \texttt{/api} sunt transmise automat aplicației de server, astfel încât partea web
+nu trebuie să cunoască adresa exactă a acestuia.
+
+Pentru publicare, Vite îndeplinește un al doilea rol: strânge toate fișierele sursă într-un
+pachet optimizat de fișiere statice – JavaScript, CSS și resurse –, comprimat și pregătit
+să fie servit rapid utilizatorilor. Astfel, același instrument acoperă atât confortul din
+timpul dezvoltării, cât și forma finală, eficientă, livrată în producție.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/vite-schema.png}
+	\caption{Roluri Vite: oferă un server cu reîncărcare instantanee
+	și un pachet optimizat pentru producție, pornind de la aceleași fișiere sursă}
+	\label{fig:vite}
+\end{figure}
 
 \subsection{Navigarea cu React Router}
 
-O aplicație de tip pagină unică are totuși nevoie de mai multe \enquote{ecrane}: pagina
-salonului, pagina de meniu, pagina prin care o nouă angajată își completează datele.
-\textbf{React Router} este biblioteca prin care diferite adrese din browser sunt asociate
-cu diferite componente, fără ca pagina să fie efectiv reîncărcată de la server. Astfel,
-când Maria trece de la lista afacerilor la pagina de administrare a angajatelor, conținutul
-afișat se schimbă instantaneu, iar adresa din bara browserului se actualizează corespunzător.
+O aplicație de tip pagină unică încarcă o singură pagină HTML și apoi rescrie conținutul
+direct în browser, fără a mai cere serverului o pagină nouă la fiecare acțiune. Are însă
+nevoie de mai multe \enquote{ecrane} – pagina salonului, pagina de meniu, pagina prin care o
+nouă angajată își completează datele –, iar fiecare dintre ele trebuie să corespundă unei
+adrese distincte, astfel încât utilizatorul să o poată accesa direct sau salva la favorite.
+
+\textbf{React Router} este biblioteca care leagă fiecare adresă din browser de componenta
+ce trebuie afișată \cite{learningreact}. Ea ține evidența adresei curente și, atunci când
+aceasta se schimbă, înlocuiește componenta afișată cu cea potrivită, fără a reîncărca pagina
+de la server. Concret, când Maria apasă un buton care duce la administrarea angajatelor,
+React Router actualizează adresa din bara browserului și redă componenta corespunzătoare, în
+timp ce restul aplicației – și datele deja încărcate – rămân pe loc. Tot el se ocupă și de
+drumul invers: dacă utilizatorul scrie direct o adresă sau folosește butoanele de
+înainte/înapoi ale browserului, biblioteca recunoaște schimbarea și afișează ecranul potrivit.
+În felul acesta, aplicația păstrează senzația obișnuită de navigare între pagini, deși totul
+se petrece în browser, fără cereri suplimentare către server pentru încărcarea unei pagini noi.
 
 \subsection{Stilizarea cu Tailwind CSS}
 
 Pentru aspectul vizual al aplicației se folosește \textbf{Tailwind CSS}, o bibliotecă de
-stilizare bazată pe clase utilitare \cite{tailwind}. În loc să se scrie fișiere de stil
-separate, elementele primesc direct clase mici și precise (de exemplu, pentru culoare,
-spațiere sau dimensiunea textului), care se combină pentru a obține aspectul dorit. Acest
-mod de lucru permite construirea rapidă a unei interfețe îngrijite și coerente, păstrând
-stilul aproape de elementul pe care îl descrie.
+stilizare bazată pe clase utilitare \cite{tailwind}. Spre deosebire de abordarea clasică, cu
+stiluri scrise în fișiere separate și legate de elemente prin nume de clase inventate de
+programator, Tailwind oferă clase mici și predefinite, fiecare răspunzând de o singură
+proprietate vizuală – o culoare, o margine, o spațiere sau o dimensiune a textului –, care se
+combină direct pe element pentru a obține aspectul dorit. Avantajul este dublu: stilul stă
+lângă elementul pe care îl descrie, fără nume de clase inventate și întreținute separat, iar
+valorile provin dintr-o scară unitară de spațieri, culori și dimensiuni, ceea ce păstrează
+interfața coerentă fără efort suplimentar.
+
+Acest mod de lucru se vede pe cardul afișat în contul Mariei. Cardul salonului
+\enquote{Eleganza} capătă fundal alb, colțuri rotunjite și o umbră ușoară
+(\texttt{bg-white}, \texttt{rounded-2xl}, \texttt{shadow-md}), cu spațiere în interior și
+între elemente (\texttt{p-4}, \texttt{gap-4}); numele salonului este îngroșat și închis la
+culoare (\texttt{font-bold}, \texttt{text-slate-900}), iar detaliile secundare – categoria,
+e-mailul și moneda – apar într-un text mai mic și estompat (\texttt{text-sm},
+\texttt{text-slate-600}). Butoanele \enquote{Edit} și \enquote{Delete} adaugă spațiere, colț
+rotunjit și o culoare care se schimbă la trecerea cursorului (\texttt{hover}). Întregul
+aspect rezultă astfel din câteva clase utilitare combinate pe loc, fără fișier de stil
+separat.
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=\textwidth]{code-snipets/tailwind-card.png}
+	\caption{Clasele utilitare Tailwind care stilizează cardul salonului \enquote{Eleganza}}
+	\label{code:tailwind}
+\end{code}
 
 \subsection{Comunicarea cu serverul prin Axios}
 
 \textbf{Axios} este o bibliotecă care simplifică trimiterea cererilor HTTP din partea de
-client către server. Prin intermediul ei, componentele React pot apela ușor punctele de
-acces ale API-ului REST – pentru a înscrie un salon, a încărca o listă de angajați sau a
-trimite o programare – și pot prelua răspunsurile sub formă de obiecte JavaScript. În
-aplicație, toate apelurile către server sunt centralizate într-un singur modul construit
-peste Axios, astfel încât logica de comunicare să fie ținută într-un singur loc.
+client către server \cite{fullstackreact}. Ea ascunde detaliile de nivel jos ale
+protocolului – construirea cererii, transformarea datelor în JSON și interpretarea
+răspunsului – și oferă câte o metodă scurtă pentru fiecare tip de cerere. Astfel,
+componentele React pot apela punctele de acces ale API-ului REST și pot prelua răspunsurile
+direct sub formă de obiecte JavaScript, fără a se ocupa de transportul propriu-zis.
+
+Axios oferă câte o metodă pentru fiecare tip de cerere HTTP discutat anterior, așa că
+verbele \texttt{get}, \texttt{post}, \texttt{put} și \texttt{delete} devin direct apeluri
+către server. În aplicația Mariei, ele acoperă operațiile obișnuite asupra salonului
+\enquote{Eleganza} – înscrierea, afișarea listei de afaceri, modificarea și ștergerea –,
+fiecare trimisă către adresa resursei și întorcând răspunsul ca obiect JavaScript, gata de
+folosit în interfață.
+
+Pentru a nu repeta aceste detalii în fiecare componentă, toate apelurile către server sunt
+centralizate într-un singur modul construit peste Axios, configurat o singură dată cu adresa
+de bază a API-ului (\texttt{/api/v1}) și cu antetele comune. Componentele nu se adresează
+direct serverului, ci folosesc funcțiile acestui modul – de exemplu \texttt{registerBusiness}
+pentru înscriere sau \texttt{getMyBusinesses} pentru listare –, astfel încât logica de
+comunicare rămâne într-un singur loc, ușor de urmărit și de modificat.
 
 \subsection{Autentificarea cu Google OAuth și token-uri JWT}
 
