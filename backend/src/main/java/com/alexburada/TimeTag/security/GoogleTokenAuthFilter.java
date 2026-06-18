@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -37,12 +38,21 @@ public class GoogleTokenAuthFilter extends OncePerRequestFilter {
             String token = header.substring(BEARER_PREFIX.length());
             googleTokenVerifier.verify(token).ifPresent(user -> {
                 UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(
-                                user, null, List.of(new SimpleGrantedAuthority("ROLE_USER")));
+                        new UsernamePasswordAuthenticationToken(user, null, resolveAuthorities(user));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             });
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    /**
+     * Every verified user currently gets a single ROLE_USER; per-business ownership is enforced
+     * in the service layer. This is the extension point for the planned role model
+     * (OWNER / EMPLOYEE / CLIENT): resolve the verified email to roles here — e.g. via a
+     * UserAccount lookup — and return the matching authorities. Nothing else in the chain changes.
+     */
+    private List<GrantedAuthority> resolveAuthorities(AuthenticatedUser user) {
+        return List.of(new SimpleGrantedAuthority("ROLE_USER"));
     }
 }

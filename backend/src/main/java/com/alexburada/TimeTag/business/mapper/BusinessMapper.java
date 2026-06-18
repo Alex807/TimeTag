@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class BusinessMapper {
 
-    public Business toEntity(BusinessRegistrationRequest request) {
+    public Business toEntity(BusinessRegistrationRequest request, String ownerEmail) {
         Address address = Address.builder()
                 .streetName(request.physicalAddress().streetName())
                 .streetNumber(request.physicalAddress().streetNumber())
@@ -21,7 +21,7 @@ public class BusinessMapper {
                 .build();
 
         return Business.builder()
-                .ownerEmail(request.ownerEmail())
+                .ownerEmail(ownerEmail)
                 .businessName(request.businessName())
                 .legalName(request.legalName())
                 .businessCategory(request.businessCategory())

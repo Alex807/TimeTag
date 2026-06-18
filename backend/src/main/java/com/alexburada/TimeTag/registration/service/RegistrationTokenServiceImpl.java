@@ -24,12 +24,12 @@ public class RegistrationTokenServiceImpl implements RegistrationTokenService {
     private final RegistrationMapper registrationMapper;
 
     @Override
-    public RegistrationTokenResponse createToken(CreateRegistrationTokenRequest request) {
+    public RegistrationTokenResponse createToken(CreateRegistrationTokenRequest request, String ownerEmail) {
         Business business = businessRepository.findById(request.businessId())
                 .orElseThrow(() -> new BusinessNotFoundException(
                         "Business with id '" + request.businessId() + "' not found."));
 
-        if (!business.getOwnerEmail().equalsIgnoreCase(request.ownerEmail())) {
+        if (!business.getOwnerEmail().equalsIgnoreCase(ownerEmail)) {
             throw new BusinessOwnershipException("You do not have permission to create a token for this business.");
         }
 
@@ -42,14 +42,6 @@ public class RegistrationTokenServiceImpl implements RegistrationTokenService {
                 .build();
 
         return registrationMapper.toTokenResponse(tokenRepository.save(token));
-    }
-
-    @Override
-    public RegistrationTokenResponse getToken(UUID tokenId) {
-        RegistrationToken token = tokenRepository.findById(tokenId)
-                .orElseThrow(() -> new RegistrationTokenNotFoundException(
-                        "Registration token with id '" + tokenId + "' not found."));
-        return registrationMapper.toTokenResponse(token);
     }
 
     @Override

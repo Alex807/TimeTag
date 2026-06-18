@@ -10,9 +10,6 @@ public record BulkRejectRequest(
         @NotNull(message = "Business ID is required")
         UUID businessId,
 
-        @NotNull(message = "Owner email is required")
-        String ownerEmail,
-
         @NotEmpty(message = "At least one registration ID is required")
         List<UUID> registrationIds
 ) {}

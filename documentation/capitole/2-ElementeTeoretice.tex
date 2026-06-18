@@ -556,20 +556,45 @@ comunicare rămâne într-un singur loc, ușor de urmărit și de modificat.
 
 \subsection{Autentificarea cu Google OAuth și token-uri JWT}
 
-Pentru ca Maria să își administreze doar propriul salon, aplicația trebuie să știe cine este
-utilizatorul conectat. În loc să gestioneze parole proprii – cu tot riscul pe care îl
-presupune acest lucru – aplicația folosește autentificarea prin contul de Google, bazată pe
-protocolul \textbf{OAuth 2.0} \cite{oauth}. Acesta permite unei aplicații să confirme
-identitatea unui utilizator prin intermediul unui furnizor de încredere (aici, Google), fără
-ca aplicația să afle vreodată parola acestuia.
+Pentru ca Maria să își administreze doar propriul salon, aplicația trebuie să știe cu
+certitudine cine este utilizatorul conectat. În loc să gestioneze parole proprii – cu tot
+riscul pe care îl presupune păstrarea lor – aplicația deleagă autentificarea către Google,
+folosind protocolul \textbf{OAuth 2.0} \cite{oauth}. Acesta permite confirmarea identității
+unui utilizator prin intermediul unui furnizor de încredere, fără ca aplicația să afle
+vreodată parola acestuia.
 
-În urma conectării, Google emite un \textbf{token JWT} (\textit{JSON Web Token}), un mic
-text semnat digital care conține informații despre utilizator, de exemplu adresa lui de
-e-mail \cite{jwt}. Partea de client citește din acest token e-mailul și îl atașează
-cererilor către server, astfel încât serverul să poată stabili cui îi aparțin datele. Este
-de menționat că, în stadiul actual al aplicației, serverul se bazează pe e-mailul transmis
-fără a verifica încă semnătura token-ului; validarea criptografică a acestuia reprezintă o
-direcție de dezvoltare ulterioară.
+La conectare, după ce verifică utilizatorul, Google emite un \textbf{token JWT}
+(\textit{JSON Web Token}) \cite{jwt}. Un JWT este un text format din trei părți: un antet,
+un conținut și o semnătură, în care conținutul păstrează câteva informații despre
+utilizator (printre care adresa de e-mail și numele), iar semnătura este generată de Google
+cu cheia sa privată. Tocmai această semnătură face ca token-ul să nu poată fi falsificat:
+orice modificare a conținutului ar invalida-o.
+
+Partea web păstrează token-ul primit și îl atașează fiecărei cereri către server, în antetul
+HTTP \texttt{Authorization}, sub forma \texttt{Bearer <token>}. În felul acesta serverul
+primește, odată cu fiecare cerere, dovada identității celui care o trimite, fără a mai fi
+nevoie de o sesiune ținută pe server.
+
+La rândul său, serverul nu se încrede orbește în token. Înainte de a prelucra o cerere, un
+filtru de securitate construit peste \textbf{Spring Security} preia token-ul din antet și îl
+verifică folosind biblioteca oficială Google: se confirmă semnătura față de cheile publice
+ale Google, se verifică faptul că token-ul a fost emis pentru această aplicație și că nu a
+expirat. Abia după ce toate aceste verificări trec, serverul extrage adresa de e-mail din
+token și o folosește drept identitate a utilizatorului. Verificarea nu se petrece de la sine,
+ci este realizată explicit de aplicație; partea criptografică propriu-zisă – potrivirea
+semnăturii – este însă lăsată în seama bibliotecii Google, pentru a nu reimplementa un
+mecanism atât de sensibil. Esențial este că identitatea cu care lucrează serverul provine din
+token-ul verificat, nu dintr-o valoare trimisă liber de client.
+
+În scenariul salonului \enquote{Eleganza}, mecanismul se leagă astfel: Maria deschide
+aplicația și apasă butonul de conectare cu Google; acesta îi confirmă identitatea și predă
+browserului un token. De atunci, fiecare acțiune a ei – vizualizarea afacerilor proprii,
+adăugarea unei angajate – poartă token-ul în antet. Serverul îl verifică, recunoaște că
+cererea vine într-adevăr de la adresa Mariei și îi arată doar salonul ei, refuzând orice
+operație asupra unei afaceri care nu îi aparține. Același mecanism funcționează și pentru o
+angajată nouă: când Ana deschide linkul de înscriere, se conectează tot cu Google, iar numele
+și adresa ei sunt preluate din token-ul verificat, nu completate de mână – ceea ce împiedică
+pe cineva să se înscrie în numele altcuiva.
 
 \section{Concepte de proiectare software}\label{sec:concepte}
 

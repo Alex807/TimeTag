@@ -133,7 +133,6 @@ export default function MenuPage() {
           {activeView === "edit" && (
             <EditBusinessForm
               business={selectedBusiness}
-              ownerEmail={user.email}
               onSuccess={(updated) => setSelectedBusiness(updated)}
             />
           )}

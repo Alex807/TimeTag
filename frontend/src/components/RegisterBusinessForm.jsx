@@ -97,7 +97,6 @@ export default function RegisterBusinessForm() {
 
     // Build payload, omitting optional empty fields
     const payload = {
-      ownerEmail: user.email,
       businessName: form.businessName,
       businessCategory: form.businessCategory,
       primaryEmail: form.primaryEmail,

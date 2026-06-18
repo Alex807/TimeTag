@@ -14,7 +14,7 @@ export default function BusinessList({
     setLoading(true);
     setError("");
     try {
-      const data = await getMyBusinesses(ownerEmail);
+      const data = await getMyBusinesses();
       setBusinesses(data);
     } catch {
       setError("Failed to load businesses.");
@@ -38,7 +38,7 @@ export default function BusinessList({
     setDeletingId(business.id);
     setSuccessMsg("");  
     try {
-      await deleteBusiness(business.id, ownerEmail);
+      await deleteBusiness(business.id);
       setSuccessMsg(`"${business.businessName}" deleted successfully.`);
       onDeleteSuccess();
       fetchBusinesses();
