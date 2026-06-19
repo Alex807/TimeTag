@@ -27,7 +27,7 @@ export default function ClientPage() {
       <nav className="px-6 py-2 flex items-center justify-between border-b border-white/10" style={{ background: "rgba(30,28,55,0.30)", isolation: "isolate", zIndex: 10, position: "relative" }}>
         <div className="flex items-center gap-3">
           <img
-            src="/logo.svg"
+            src="/logo1.svg"
             alt="TimeTag logo"
             className="h-10 w-auto"
             style={{ transform: "translateZ(0)", willChange: "transform" }}

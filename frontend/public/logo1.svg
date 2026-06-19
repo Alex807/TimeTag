@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 985" width="1024" height="985" fill="none">
+  <defs>
+    <linearGradient id="frame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6175EE"/>
+      <stop offset="1" stop-color="#3F54D8"/>
+    </linearGradient>
+    <linearGradient id="cellGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5468E9"/>
+      <stop offset="1" stop-color="#4356DC"/>
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6276EE"/>
+      <stop offset="1" stop-color="#4256DC"/>
+    </linearGradient>
+    <linearGradient id="gearGrad" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#CDCFDB"/>
+      <stop offset="1" stop-color="#A7AABB"/>
+    </linearGradient>
+  </defs>
+  <path d="M984.55,801.50 L988.51,817.78 L1016.90,818.45 L1016.90,853.55 L988.51,854.22 L984.55,870.50 L978.11,886.22 L1000.68,903.45 L980.06,931.84 L956.70,915.69 L943.92,926.54 L929.47,935.47 L937.61,962.68 L904.23,973.52 L894.83,946.73 L878.11,948.00 L861.17,946.73 L851.77,973.52 L818.39,962.68 L826.53,935.47 L812.26,926.68 L799.30,915.69 L775.94,931.84 L755.32,903.45 L777.89,886.22 L771.52,870.72 L767.49,854.22 L739.10,853.55 L739.10,818.45 L767.49,817.78 L771.45,801.50 L777.89,785.78 L755.32,768.55 L775.94,740.16 L799.30,756.31 L812.08,745.46 L826.53,736.53 L818.39,709.32 L851.77,698.48 L861.17,725.27 L877.89,724.00 L894.83,725.27 L904.23,698.48 L937.61,709.32 L929.47,736.53 L943.74,745.32 L956.70,756.31 L980.06,740.16 L1000.68,768.55 L978.11,785.78 L984.48,801.28 Z" fill="url(#gearGrad)"/>
+  <circle cx="878" cy="836" r="46" fill="#BCBECC"/>
+  <rect x="215.0" y="10" width="80" height="188" rx="40" fill="url(#ringGrad)"/>
+  <rect x="237.0" y="32" width="36" height="144" rx="18" fill="#FFFFFF"/>
+  <rect x="560.0" y="10" width="80" height="188" rx="40" fill="url(#ringGrad)"/>
+  <rect x="582.0" y="32" width="36" height="144" rx="18" fill="#FFFFFF"/>
+  <rect x="14" y="88" width="832" height="862" rx="124" fill="url(#frame)"/>
+  <rect x="58" y="250" width="744" height="656" rx="70" fill="#FFFFFF"/>
+  <rect x="129" y="284" width="148" height="148" rx="36" fill="url(#cellGrad)"/>
+  <rect x="355" y="284" width="148" height="148" rx="36" fill="url(#cellGrad)"/>
+  <rect x="581" y="284" width="148" height="148" rx="36" fill="url(#cellGrad)"/>
+  <rect x="129" y="504" width="148" height="148" rx="36" fill="url(#cellGrad)"/>
+  <rect x="355" y="504" width="148" height="148" rx="36" fill="url(#cellGrad)"/>
+  <rect x="581" y="504" width="148" height="148" rx="36" fill="url(#cellGrad)"/>
+  <rect x="129" y="724" width="148" height="148" rx="36" fill="url(#cellGrad)"/>
+  <rect x="355" y="724" width="148" height="148" rx="36" fill="url(#cellGrad)"/>
+  <path d="M389,582 L415,608 L471,550" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

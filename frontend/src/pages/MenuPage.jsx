@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import RegisterBusinessForm from "../components/RegisterBusinessForm";
 import BusinessList from "../components/BusinessList";
 import EditBusinessForm from "../components/EditBusinessForm";
+import ManageServicesForm from "../components/ManageServicesForm";
 import ManageEmployeesForm from "../components/ManageEmployeesForm";
 import PendingEmployeeApprovals from "../components/PendingEmployeeApprovals";
 import PhoneVerificationModal from "../components/PhoneVerificationModal";
@@ -26,7 +27,7 @@ export default function MenuPage() {
     const requestedView = searchParams.get("view");
     if (!requestedView) return;
 
-    if (["register", "list", "employees", "approvals"].includes(requestedView)) {
+    if (["register", "list", "services", "employees", "approvals"].includes(requestedView)) {
       setActiveView(requestedView);
       setSearchParams({}, { replace: true });
     }
@@ -68,6 +69,12 @@ export default function MenuPage() {
             className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
           >
             My Businesses
+          </button>
+          <button
+            onClick={() => setActiveView("services")}
+            className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
+          >
+            Manage Services
           </button>
           <button
             onClick={() => setActiveView("employees")}
@@ -140,6 +147,7 @@ export default function MenuPage() {
               onSuccess={(updated) => setSelectedBusiness(updated)}
             />
           )}
+          {activeView === "services" && <ManageServicesForm ownerEmail={user.email} />}
           {activeView === "employees" && <ManageEmployeesForm ownerEmail={user.email} />}
           {activeView === "approvals" && <PendingEmployeeApprovals ownerEmail={user.email} />}
           {!activeView && (

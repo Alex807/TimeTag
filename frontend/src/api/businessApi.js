@@ -80,6 +80,51 @@ export const deleteBusiness = async (id) => {
   await api.delete(`/business/${id}`);
 };
 
+// --- Services (offerings a business provides) ---
+
+export const createService = async (data) => {
+  // data: { businessId, name, description, price, durationMinutes, category }
+  const response = await api.post("/services", data);
+  return response.data;
+};
+
+export const getServices = async (businessId) => {
+  const response = await api.get("/services", { params: { businessId } });
+  return response.data;
+};
+
+export const updateService = async (id, data) => {
+  const response = await api.put(`/services/${id}`, data);
+  return response.data;
+};
+
+export const deleteService = async (id) => {
+  await api.delete(`/services/${id}`);
+};
+
+// --- Staff assigned to a service ---
+
+export const getServiceEmployees = async (serviceId) => {
+  const response = await api.get(`/services/${serviceId}/employees`);
+  return response.data; // [{ employeeId, name, imageUrl }]
+};
+
+export const assignEmployeeToService = async (serviceId, employeeId) => {
+  const response = await api.post(`/services/${serviceId}/employees`, { employeeId });
+  return response.data;
+};
+
+export const unassignEmployeeFromService = async (serviceId, employeeId) => {
+  await api.delete(`/services/${serviceId}/employees/${employeeId}`);
+};
+
+// --- Employees of a business (owner-only listing) ---
+
+export const getEmployeesForBusiness = async (businessId) => {
+  const response = await api.get(`/businesses/${businessId}/employees`);
+  return response.data; // [{ id, businessId, name, imageUrl, email, createdAt }]
+};
+
 // --- Employee Registration Token ---
 
 export const generateRegistrationToken = async (businessId, maxUses) => {
