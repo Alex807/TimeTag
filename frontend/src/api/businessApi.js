@@ -1,15 +1,41 @@
 import axios from "axios";
 
+// No default Content-Type: Axios sets application/json for object bodies and the correct
+// multipart/form-data boundary for FormData uploads automatically.
 const api = axios.create({
   baseURL: "/api/v1",
-  headers: { "Content-Type": "application/json" },
-}); 
+});
+
+// Attach the Google ID token (saved at login) as a Bearer token on every request. The backend
+// verifies it and derives the caller's identity from it — emails are no longer sent by the client.
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("google_token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// Google ID tokens expire (~1h). A 401 means the token is missing/expired/invalid: drop it and
+// reload so the app falls back to the login screen. Guarded on a token having been present to
+// avoid reload loops on genuinely anonymous calls.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401 && localStorage.getItem("google_token")) {
+      localStorage.removeItem("google_token");
+      window.location.reload();
+    }
+    return Promise.reject(error);
+  }
+);
 
 export async function uploadBusinessLogo(file) {
   const formData = new FormData();
   formData.append("file", file);
-  // Do NOT set Content-Type manually — Axios auto-sets multipart/form-data with boundary
-  const response = await axios.post("/api/v1/upload/logo", formData);
+  // Go through the shared instance so the Bearer token is attached; Axios sets the multipart
+  // Content-Type (with boundary) itself because no default is forced.
+  const response = await api.post("/upload/logo", formData);
   return response.data.url;
 }
 
@@ -18,80 +44,64 @@ export const registerBusiness = async (data) => {
   return response.data;
 };
 
-export const getMyBusinesses = async (ownerEmail) => {
-  const response = await api.get("/business", { params: { ownerEmail } });
+export const getMyBusinesses = async () => {
+  const response = await api.get("/business");
   return response.data;
 };
 
-export const updateBusiness = async (id, requesterEmail, data) => {
-  const response = await api.put(`/business/${id}`, data, {
-    params: { requesterEmail },
-  });
+export const updateBusiness = async (id, data) => {
+  const response = await api.put(`/business/${id}`, data);
   return response.data;
 };
 
-export const deleteBusiness = async (id, requesterEmail) => {
-  await api.delete(`/business/${id}`, { params: { requesterEmail } });
+export const deleteBusiness = async (id) => {
+  await api.delete(`/business/${id}`);
 };
 
 // --- Employee Registration Token ---
 
-export const generateRegistrationToken = async (businessId, ownerEmail, maxUses) => {
-  const response = await api.post("/registration-tokens", { businessId, ownerEmail, maxUses });
+export const generateRegistrationToken = async (businessId, maxUses) => {
+  const response = await api.post("/registration-tokens", { businessId, maxUses });
   return response.data; // { id, businessId, tokenValue, maxUses, usedCount, active, createdAt }
 };
 
-// --- Employee Registration (public, no auth) ---
+// --- Employee Registration (authenticated; identity comes from the verified token) ---
 
-export const submitEmployeeRegistration = async ({ tokenValue, employeeName, employeeImage, employeeEmail }) => {
-  const response = await api.post("/employee-registrations", {
-    tokenValue,
-    employeeName,
-    employeeImage,
-    employeeEmail,
-  });
+export const submitEmployeeRegistration = async ({ tokenValue, employeeImage }) => {
+  const response = await api.post("/employee-registrations", { tokenValue, employeeImage });
   return response.data;
 };
 
 // --- Pending Approvals (owner-only) ---
 
-export const getPendingRegistrations = async (businessId, ownerEmail) => {
-  const response = await api.get(`/businesses/${businessId}/pending-employee-registrations`, {
-    params: { ownerEmail },
-  });
+export const getPendingRegistrations = async (businessId) => {
+  const response = await api.get(`/businesses/${businessId}/pending-employee-registrations`);
   return response.data;
 };
 
-export const approveRegistration = async (registrationId, ownerEmail) => {
-  // ownerEmail is a @RequestParam on the backend, so it must go in the query string, not the body.
-  const response = await api.patch(`/employee-registrations/${registrationId}/approve`, null, {
-    params: { ownerEmail },
-  });
+export const approveRegistration = async (registrationId) => {
+  const response = await api.patch(`/employee-registrations/${registrationId}/approve`);
   return response.data;
 };
 
-export const rejectRegistration = async (registrationId, ownerEmail) => {
-  const response = await api.patch(`/employee-registrations/${registrationId}/reject`, null, {
-    params: { ownerEmail },
-  });
+export const rejectRegistration = async (registrationId) => {
+  const response = await api.patch(`/employee-registrations/${registrationId}/reject`);
   return response.data;
 };
 
-export const bulkApproveRegistrations = async (businessId, registrationIds, ownerEmail) => {
+export const bulkApproveRegistrations = async (businessId, registrationIds) => {
   const response = await api.patch("/employee-registrations/bulk-approve", {
     businessId,
     registrationIds,
-    ownerEmail,
   });
   // { totalRequested, approved, skipped, results: [{ id, success, message }] }
   return response.data;
 };
 
-export const bulkRejectRegistrations = async (businessId, registrationIds, ownerEmail) => {
+export const bulkRejectRegistrations = async (businessId, registrationIds) => {
   const response = await api.patch("/employee-registrations/bulk-reject", {
     businessId,
     registrationIds,
-    ownerEmail,
   });
   // { totalRequested, rejected, skipped, results: [{ id, success, message }] }
   return response.data;

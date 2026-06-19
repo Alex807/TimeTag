@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface BusinessService {
 
-    BusinessResponse registerBusiness(BusinessRegistrationRequest request);
+    BusinessResponse registerBusiness(BusinessRegistrationRequest request, String ownerEmail);
 
     List<BusinessResponse> getBusinessesByOwner(String ownerEmail);
 

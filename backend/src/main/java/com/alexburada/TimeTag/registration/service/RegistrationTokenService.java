@@ -7,9 +7,7 @@ import java.util.UUID;
 
 public interface RegistrationTokenService {
 
-    RegistrationTokenResponse createToken(CreateRegistrationTokenRequest request);
-
-    RegistrationTokenResponse getToken(UUID tokenId);
+    RegistrationTokenResponse createToken(CreateRegistrationTokenRequest request, String ownerEmail);
 
     void deactivateToken(UUID tokenId, String requesterEmail);
 }

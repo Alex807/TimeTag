@@ -8,7 +8,8 @@ import java.util.UUID;
 
 public interface EmployeeRegistrationService {
 
-    PendingRegistrationResponse createPendingRegistration(CreatePendingRegistrationRequest request);
+    PendingRegistrationResponse createPendingRegistration(CreatePendingRegistrationRequest request,
+                                                          String employeeEmail, String employeeName);
 
     List<PendingRegistrationResponse> getPendingRegistrations(UUID businessId, String ownerEmail, RegistrationStatus statusFilter);
 
@@ -16,8 +17,8 @@ public interface EmployeeRegistrationService {
 
     void rejectRegistration(UUID registrationId, String ownerEmail);
 
-    BulkApproveResponse bulkApprove(BulkApproveRequest request);
+    BulkApproveResponse bulkApprove(BulkApproveRequest request, String ownerEmail);
 
-    BulkRejectResponse bulkReject(BulkRejectRequest request);
+    BulkRejectResponse bulkReject(BulkRejectRequest request, String ownerEmail);
 }
 

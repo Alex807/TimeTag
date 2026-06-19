@@ -11,11 +11,6 @@ import jakarta.validation.constraints.Size;
 
 public record BusinessRegistrationRequest(
 
-        @NotBlank(message = "Owner email is required")
-        @Email(message = "Owner email must be a valid email address")
-        @Size(max = 254, message = "Owner email must not exceed 254 characters")
-        String ownerEmail,
-
         @NotBlank(message = "Business name is required")
         @Size(max = 150, message = "Business name must not exceed 150 characters")
         String businessName,

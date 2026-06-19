@@ -37,8 +37,6 @@ export default function EmployeeLinkPage() {
 
       await submitEmployeeRegistration({
         tokenValue,
-        employeeName: user.name,
-        employeeEmail: user.email,
         employeeImage,
       });
 

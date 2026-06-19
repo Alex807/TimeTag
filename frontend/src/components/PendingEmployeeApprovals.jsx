@@ -28,7 +28,7 @@ export default function PendingEmployeeApprovals({ ownerEmail }) {
       setLoadingBusinesses(true);
       setBusinessError("");
       try {
-        const data = await getMyBusinesses(ownerEmail);
+        const data = await getMyBusinesses();
         setBusinesses(data);
         if (data.length > 0) {
           setSelectedBusinessId((current) => current || String(data[0].id));
@@ -55,14 +55,14 @@ export default function PendingEmployeeApprovals({ ownerEmail }) {
     setSelectedIds(new Set());
     setActionResult(null);
     try {
-      const data = await getPendingRegistrations(selectedBusinessId, ownerEmail);
+      const data = await getPendingRegistrations(selectedBusinessId);
       setRegistrations(data);
     } catch {
       setRegistrationsError("Failed to load pending registrations.");
     } finally {
       setLoadingRegistrations(false);
     }
-  }, [selectedBusinessId, ownerEmail]);
+  }, [selectedBusinessId]);
 
   useEffect(() => {
     loadRegistrations();
@@ -93,7 +93,7 @@ export default function PendingEmployeeApprovals({ ownerEmail }) {
     setActionLoading(id);
     setActionResult(null);
     try {
-      await approveRegistration(id, ownerEmail);
+      await approveRegistration(id);
       setRegistrations((prev) =>
         prev.map((r) => (r.id === id ? { ...r, status: "APPROVED" } : r))
       );
@@ -114,7 +114,7 @@ export default function PendingEmployeeApprovals({ ownerEmail }) {
     setActionLoading(id);
     setActionResult(null);
     try {
-      await rejectRegistration(id, ownerEmail);
+      await rejectRegistration(id);
       setRegistrations((prev) =>
         prev.map((r) => (r.id === id ? { ...r, status: "REJECTED" } : r))
       );
@@ -137,7 +137,7 @@ export default function PendingEmployeeApprovals({ ownerEmail }) {
     setActionLoading("bulk-approve");
     setActionResult(null);
     try {
-      const result = await bulkApproveRegistrations(selectedBusinessId, ids, ownerEmail);
+      const result = await bulkApproveRegistrations(selectedBusinessId, ids);
       const approvedIds = new Set(
         (result.results ?? []).filter((item) => item.success).map((item) => item.id)
       );
@@ -171,7 +171,7 @@ export default function PendingEmployeeApprovals({ ownerEmail }) {
     setActionLoading("bulk-reject");
     setActionResult(null);
     try {
-      const result = await bulkRejectRegistrations(selectedBusinessId, ids, ownerEmail);
+      const result = await bulkRejectRegistrations(selectedBusinessId, ids);
       const rejectedIds = new Set(
         (result.results ?? []).filter((item) => item.success).map((item) => item.id)
       );

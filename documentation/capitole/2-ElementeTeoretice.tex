@@ -1,17 +1,77 @@
-\chapter{Elemente teoretice}\label{cap:elemente-teoretice}
+\chapter{Soluții existente și tehnologii utilizate}\label{cap:solutii_existente}
 \thispagestyle{pagestyle}
 
-Acest capitol prezintă tehnologiile și conceptele teoretice pe care se sprijină aplicația
-TimeTag. Pentru ca explicațiile să fie cât mai concrete, ele sunt construite în jurul unui
-scenariu ipotetic simplu, introdus în prima secțiune. Pe parcursul capitolului, fiecare
-tehnologie este descrisă pe scurt, împreună cu motivul pentru care a fost aleasă și cu
-felul în care ar fi folosită în cadrul acestui scenariu.
+Acest capitol începe cu o privire asupra aplicațiilor de programări deja existente pe piață,
+pentru a contura mai clar funcționalitățile pe care TimeTag trebuie să le acopere, și continuă
+cu tehnologiile și conceptele teoretice pe care a fost dezvoltată aplicația \enquote{TimeTag}.
+Pentru ca prezentarea tehnologiilor să fie cât mai concretă, ea se sprijină pe un scenariu
+ipotetic simplu, reluat pe tot parcursul ei: fiecare tehnologie este descrisă pe scurt,
+împreună cu motivul pentru care a fost aleasă și cu felul în care ar fi folosită în cadrul
+acestui scenariu.
 
-\section{Un scenariu de referință}\label{sec:scenariu}
+\section{Analiza soluțiilor existente}\label{sec:analiza_sisteme_existente}
 
-Pentru a urmări mai ușor rolul fiecărei tehnologii, ne imaginăm un exemplu pe care îl vom
+Ideea unei aplicații de programări pentru domeniul beauty nu este nouă: pe piață există
+deja platforme consacrate, iar înțelegerea lor ajută la conturarea funcționalităților pe
+care TimeTag trebuie să le acopere. Au fost analizate trei astfel de soluții, alese pentru
+relevanța lor: MERO \cite{mero}, cea mai folosită aplicație de acest fel din România;
+Fresha \cite{fresha}, o platformă internațională cu o gamă foarte largă de funcții; și
+Planfy \cite{planfy}, un sistem de programări oferit pe bază de abonament lunar.
+
+MERO funcționează ca un intermediar între cliente și saloane: pe lângă agenda online,
+reamintirile prin SMS și posibilitatea plății în avans, oferă profesioniștilor o pagină
+proprie optimizată pentru Google și acces la un public de peste 100.000 de vizitatori
+lunari, ceea ce o transformă într-un canal de atragere a clienților, nu doar de gestiune a
+programărilor. Fresha se află la cealaltă extremă a complexității: include casă de marcat,
+gestiunea stocurilor, abonamente, carduri-cadou și instrumente de marketing, fiind gratuită
+la intrare, dar monetizată prin comisioane pe tranzacții și pe clientele noi. Planfy
+păstrează un domeniu mai restrâns – calendare individuale pentru fiecare angajat, plăți și
+avansuri, reamintiri automate și rapoarte – în schimbul unui abonament lunar.
+
+\Cref{tab:comparatie} rezumă felul în care aceste platforme se raportează la TimeTag pe
+câteva criterii relevante.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{lcccc}
+		\hline
+		\textbf{Criteriu} & \textbf{MERO} & \textbf{Fresha} & \textbf{Planfy} & \textbf{TimeTag} \\
+		\hline
+		Programări online & Da & Da & Da & Da \\
+		Înscrierea afacerii și a angajaților & Da & Da & Da & Da \\
+		Autentificare prin contul de Google & Nu & Nu & Nu & Da \\
+		Reamintiri prin SMS sau e-mail & Da & Da & Da & Nu \\
+		Plată în avans / online & Da & Da & Da & Nu \\
+		Recenzii și evaluări & Da & Da & Nu & Nu \\
+		Rapoarte și statistici & Da & Da & Da & Nu \\
+		Descoperirea clienților & Da & Nu & Nu & Nu \\
+		Cost pentru afacere & Comision & Comision & Abonament & Gratuit \\
+		\hline
+	\end{tabular}
+	\caption{Comparație între soluțiile existente și TimeTag}
+	\label{tab:comparatie}
+\end{table}
+
+Comparația arată că TimeTag acoperă deja nucleul comun tuturor acestor soluții – înscrierea
+afacerii, gestiunea angajaților și programarea online – și aduce, în plus, autentificarea
+prin contul de Google, care scutește utilizatorul de gestionarea unei parole separate.
+Diferențele apar la funcțiile dezvoltate de-a lungul anilor de către produsele comerciale:
+reamintirile automate, plata în avans, recenziile și rapoartele de activitate. Acestea nu
+țin de esența unui proiect de licență și pot fi privite ca direcții de dezvoltare
+ulterioară. În același timp, TimeTag are avantajul de a fi o soluție proprie, fără
+comisioane pe tranzacții și complet adaptabilă nevoilor unei singure afaceri, spre deosebire
+de platformele care impun propriul model de funcționare și propriile costuri. Pornind de la
+aceste observații, lista de funcționalități vizate pentru o dezvoltare ulterioară include,
+în ordinea utilității: reamintirile prin e-mail sau SMS, gestionarea anulărilor și a
+reprogramărilor, recenziile clienților și plata unui avans la momentul programării.
+
+\section{Tehnologii folosite}\label{sec:tehnologii_folosite}
+
+\subsection{Scenariul de referință}\label{sec:scenariu_referinta}
+
+Pentru a urmări mai ușor rolul fiecărei tehnologii, am creat un scenariu ipotetic simplu, care va servi drept exemplu pe care îl vom
 relua de-a lungul întregului capitol. Maria deține un salon de înfrumusețare numit
-\enquote{Eleganza}, cu trei angajate. Ea își dorește o aplicație web prin care: să își
+\enquote{Eleganza}, cu trei angajate. Ea își dorește o aplicație prin care: să își
 înscrie salonul, împreună cu adresa și o siglă reprezentativă; să își adauge angajatele în
 sistem; iar clientele să poată vedea serviciile oferite și să își facă singure programări,
 direct din browser, la orice oră.
@@ -23,18 +83,20 @@ informațiilor, un mecanism de autentificare și un loc unde să fie ținute fi�
 încărcate (sigla salonului). În continuare, vom vedea cum acoperă fiecare tehnologie una
 sau mai multe dintre aceste nevoi.
 
-\section{Arhitectura client-server și stilul REST}
+\section{Tehnologii utilizate în dezvoltarea aplicației}
+
+\subsection{Arhitectura client-server}
 
 Aplicațiile web moderne sunt, de regulă, împărțite în două părți care rulează separat și
 comunică între ele prin rețea. \textbf{Clientul} este partea cu care interacționează direct
-utilizatorul – în cazul nostru, pagina pe care o deschide Maria sau o clientă în browser.
+utilizatorul – în cazul nostru, pagina pe care o deschide Maria sau un alt client în browser.
 \textbf{Serverul} este programul care rulează \enquote{în spate}, păstrează datele și se
 asigură că regulile afacerii sunt respectate (de exemplu, că două cliente nu pot rezerva
 exact același interval la aceeași angajată). Această separare se numește arhitectură
 \textbf{client-server} și are avantajul că cele două părți pot fi dezvoltate, testate și
-înlocuite independent.
+înlocuite independent \cite[cap.~12]{sommerville}.
 
-Comunicarea dintre client și server se face peste protocolul HTTP, în stilul
+Comunicarea dintre client și server se face peste protocolul HTTP \cite[cap.~2]{kurose}, în stilul arhitectural
 \textbf{REST} (\textit{Representational State Transfer}), un set de convenții propus de
 Roy Fielding pentru proiectarea interfețelor web \cite{fielding}. Ideea principală este
 că fiecare informație importantă din sistem (o afacere, un angajat, o programare) este
@@ -46,13 +108,20 @@ adresa \texttt{/api/v1/business}, iar pentru a obține lista afacerilor ei, o ce
 \texttt{GET} către aceeași zonă de adrese.
 
 Datele schimbate între client și server sunt transmise în formatul \textbf{JSON}
-(\textit{JavaScript Object Notation}), o reprezentare text ușor de citit atât de oameni,
+(\textit{JavaScript Object Notation}) \cite{json}, o reprezentare text ușor de citit atât de oameni,
 cât și de programe, în care informațiile sunt organizate sub formă de perechi
 cheie–valoare. JSON a fost ales pentru că este formatul standard în comunicarea dintre
 aplicațiile web și este înțeles în mod natural atât de partea de server (Java), cât și de
 partea de client (JavaScript).
 
-\section{Tehnologii folosite pentru partea de server (backend)}
+\begin{code}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/json-business-registration.png}
+	\caption{Exemplu de cerere JSON pentru înscrierea salonului \enquote{Eleganza}}
+	\label{code:json}
+\end{code}
+
+\subsection{Tehnologii folosite pentru partea de server}
 
 Partea de server a aplicației TimeTag este responsabilă de păstrarea datelor și de logica
 afacerii. Ea este scrisă în limbajul Java, folosind platforma Spring Boot, și expune un
@@ -67,17 +136,26 @@ pe orice sistem ce dispune de o mașină virtuală Java (JVM), indiferent de sis
 operare. Acest lucru îl face foarte potrivit pentru aplicații care trebuie să ruleze pe
 diferite servere.
 
-În cadrul aplicației se folosește \textbf{Java 21}, o versiune recentă care aduce
-construcții moderne ce fac codul mai scurt și mai clar. Un exemplu este tipul
-\texttt{record}, folosit în TimeTag pentru obiectele care transportă datele între client
+În cadrul aplicației se folosește \textbf{Java 21}, fiind o versiune LTS (Long-Term Support). 
+De asemenea, limbajul de programare dispune de construcții moderne ce fac codul mai scurt și mai clar. 
+Un exemplu este tipul
+\texttt{record}, folosit în aplicația \enquote{TimeTag} pentru obiectele care transportă datele între client
 și server (de exemplu, datele de înscriere ale salonului \enquote{Eleganza}): cu o singură
-linie de cod se obține o clasă imutabilă, cu metodele uzuale generate automat.
+linie de cod se obține o clasă imutabilă, cu metodele de tip \texttt{getter} și \texttt{constructor} generate automat.
+Acest tip de obiecte este folosit în mod extensiv în aplicație, purtând denumirea și de \textit{DTO-uri}.
 
-\subsection{Platforma Spring Boot}
+\begin{code}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/record-business-registration.png}
+	\caption{DTO de tip \texttt{record} pentru datele de înscriere ale salonului \enquote{Eleganza}}
+	\label{code:record}
+\end{code}
 
-Spring Boot este o platformă (\textit{framework}) construită peste binecunoscutul Spring
+\subsection{Framework-ul Spring Boot}
+
+Spring Boot este un framework construit peste binecunoscutul Spring
 Framework, al cărei scop este să simplifice considerabil crearea aplicațiilor Java de tip
-server \cite{springboot}. În locul unei configurări manuale laborioase, Spring Boot oferă
+server \cite{walls2022spring}. În locul unei configurări manuale laborioase, Spring Boot oferă
 o configurare implicită rezonabilă și un set de \enquote{starters} – pachete de
 dependențe gata pregătite pentru o anumită nevoie. Aplicația TimeTag include, de exemplu,
 \texttt{spring-boot-starter-web} pentru construirea API-ului REST și
@@ -92,28 +170,52 @@ dintre componente și ușurează testarea, fiind detaliat în \cref{sec:concepte
 
 \subsection{Expunerea datelor prin Spring MVC și API-ul REST}
 
-Modulul Spring MVC din cadrul Spring Boot permite definirea ușoară a punctelor de acces ale
-API-ului REST. O clasă marcată cu adnotarea \texttt{@RestController} grupează metodele care
+Numele modulului face trimitere la \textbf{MVC} (\textit{Model–View–Controller}), un tipar
+arhitectural care propune împărțirea unei aplicații în trei responsabilități distincte
+\cite{gof}. \emph{Modelul} cuprinde datele aplicației și regulile după care acestea se
+modifică, fără să știe nimic despre felul în care sunt afișate. \emph{View}-ul (vederea) este
+responsabil exclusiv de prezentarea datelor către utilizator, adică de interfața vizibilă.
+\emph{Controller}-ul mediază între cele două: primește acțiunile venite din partea
+utilizatorului, decide ce operație trebuie executată și actualizează modelul, iar modificările
+modelului se reflectă apoi în vedere. Avantajul acestei separări este că fiecare parte poate
+fi modificată independent – aspectul interfeței se poate schimba fără a atinge regulile
+afacerii, iar logica internă poate evolua fără a rescrie interfața.
+
+Aplicat la scenariul salonului \enquote{Eleganza}, tiparul se citește direct. Vederea este
+pagina pe care o deschide Maria în browser și prin care completează datele salonului.
+Controller-ul este componenta \texttt{BusinessController} de pe server, care preia cererea de
+înscriere și o dirijează mai departe. Modelul reunește datele salonului și regulile asociate
+lor – de pildă, faptul că un nume de afacere nu poate lipsi. Când Maria trimite formularul,
+acțiunea ei ajunge la controller, acesta cere modelului să salveze noul salon, iar rezultatul
+operației este întors paginii din browser.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/mvc-eleganza.png}
+	\caption{Tiparul Model–View–Controller aplicat înscrierii salonului \enquote{Eleganza}}
+	\label{code:mvc}
+\end{figure}
+
+Modulul Spring MVC din cadrul Spring Boot transpune acest tipar în practică și permite
+definirea ușoară a punctelor de acces ale API-ului REST. O clasă marcată cu adnotarea \texttt{@RestController} grupează metodele care
 răspund la cererile HTTP, fiecare metodă fiind legată de o adresă și de un verb HTTP prin
-adnotări precum \texttt{@PostMapping} sau \texttt{@GetMapping}. \Cref{code:controller}
-arată, simplificat, componenta prin care salonul Mariei este înscris în sistem.
+adnotări precum \texttt{@PostMapping} sau \texttt{@GetMapping}. Alegerea verbului nu este
+întâmplătoare: în stilul REST, fiecare verb HTTP corespunde unei intenții bine stabilite –
+\texttt{POST} pentru crearea unei resurse noi, \texttt{GET} pentru citirea datelor,
+\texttt{PUT} pentru actualizare și \texttt{DELETE} pentru ștergere. În felul acesta, aceeași
+adresă poate servi mai multe operații, fiecare deosebită prin verbul cererii.
+
+Pentru a evita repetarea aceleiași porțiuni de adresă în fiecare metodă, controller-ul
+declară o singură dată o cale de bază prin adnotarea \texttt{@RequestMapping} – de pildă
+\texttt{/api/businesses} pentru tot ce ține de afaceri –, iar fiecare metodă adaugă la aceasta
+doar partea care o particularizează. Atunci când adresa conține o porțiune variabilă, cum ar
+fi identificatorul unei anumite afaceri, valoarea respectivă este preluată din adresă și pusă
+la dispoziția metodei prin adnotarea \texttt{@PathVariable}, astfel încât serverul să știe
+exact asupra cărei înregistrări să acționeze.
 
 \begin{code}[H]
-	\begin{lstlisting}[language=Java]
-@RestController
-@RequestMapping("/api/v1/business")
-public class BusinessController {
-
-    private final BusinessService businessService;
-
-    @PostMapping
-    public ResponseEntity<BusinessResponse> register(
-            @Valid @RequestBody BusinessRegistrationRequest request) {
-        BusinessResponse created = businessService.register(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
-    }
-}
-	\end{lstlisting}
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/controller-business.png}
 	\caption{Componentă de tip controller pentru înscrierea unei afaceri}
 	\label{code:controller}
 \end{code}
@@ -136,7 +238,7 @@ gratuit, robust și foarte răspândit \cite{postgresql}, în care informațiile
 Problema este că, în Java, lucrăm cu obiecte, în timp ce baza de date lucrează cu tabele.
 Puntea dintre cele două lumi este realizată printr-un mecanism numit \textbf{ORM}
 (\textit{Object-Relational Mapping}), oferit de biblioteca \textbf{Hibernate}
-\cite{hibernate}. Hibernate traduce automat un obiect Java într-un rând de tabel și invers,
+\cite{bauer2015java}. Hibernate traduce automat un obiect Java într-un rând de tabel și invers,
 scutind programatorul de scrierea manuală a comenzilor SQL. Peste Hibernate, modulul
 \textbf{Spring Data JPA} adaugă un nivel suplimentar de comoditate: prin simpla declarare a
 unei interfețe de tip \emph{repository}, se obțin gratuit operațiile uzuale de salvare,
@@ -145,14 +247,72 @@ automat de platformă doar pe baza numelui lor. În scenariul nostru, atunci câ
 afacerile pe care le deține, o asemenea metodă găsește în baza de date toate înregistrările
 asociate adresei ei de e-mail.
 
+Pentru ca Hibernate să știe cum să lege o clasă Java de un tabel, clasa respectivă este
+marcată cu adnotări specifice, la fel cum un controller era marcat cu adnotările cererilor
+HTTP. Clasa care descrie o afacere, \texttt{Business}, primește deasupra ei adnotarea
+\texttt{@Entity}, prin care este declarată drept entitate persistentă: fiecare obiect de
+acest tip corespunde unui rând din tabel. Adnotarea \texttt{@Table} stabilește numele
+tabelului în care vor fi salvate aceste rânduri, în cazul de față \texttt{business}.
+
+În interiorul clasei, fiecare câmp devine o coloană a tabelului. Câmpul care identifică în
+mod unic o înregistrare este marcat cu \texttt{@Id} și joacă rolul de cheie primară, iar
+adnotarea \texttt{@GeneratedValue} cere ca valoarea lui să fie produsă automat la salvare –
+aici, sub forma unui identificator de tip UUID –, astfel încât programatorul nu trebuie să
+se ocupe de atribuirea unor valori unice. Celelalte câmpuri sunt configurate prin adnotarea
+\texttt{@Column}, care permite stabilirea unor constrângeri la nivelul coloanei: dacă
+valoarea poate lipsi (\texttt{nullable}), lungimea maximă a textului (\texttt{length}) sau
+faptul că o valoare trebuie să fie unică în tot tabelul (\texttt{unique}) – cum este cazul
+adresei de e-mail principale a afacerii, care nu poate fi împărțită de două saloane diferite.
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/entity-business.png}
+	\caption{Clasă de tip entitate pentru o afacere, cu adnotările de mapare obiect–tabel}
+	\label{code:entity}
+\end{code}
+
+Se observă cum o singură clasă Java, adnotată corespunzător, descrie în același timp
+structura obiectului folosit în cod și forma tabelului din baza de date. Aceste adnotări
+sunt citite de Hibernate la pornirea aplicației, care construiește pe baza lor corespondența
+dintre câmpurile clasei și coloanele tabelului și știe astfel cum să transforme fiecare
+salvare sau căutare în comenzile SQL potrivite. În felul acesta, clasa devine singurul loc
+în care este definită forma datelor: o modificare adusă unui câmp – adăugarea unei coloane
+sau schimbarea unei constrângeri – se reflectă direct în structura tabelului.
+
 \subsection{Reducerea codului repetitiv cu Lombok}
 
-În Java, clasele care doar păstrează date ajung să conțină mult cod repetitiv: constructori,
-metode de acces (\textit{getters} și \textit{setters}), metode pentru comparare și afișare.
-Biblioteca \textbf{Lombok} generează automat acest cod, pe baza unor adnotări precum
-\texttt{@Data} sau \texttt{@Builder}, plasate deasupra clasei \cite{lombok}. Astfel, clasa
-care descrie un angajat al salonului rămâne scurtă și ușor de citit, întrucât metodele
-auxiliare sunt produse de Lombok la compilare, fără a încărca fișierul sursă.
+În Java, clasele care doar păstrează date – precum clasa ce descrie o afacere – ajung
+să conțină mult cod repetitiv, lipsit de logică propriu-zisă: un constructor pentru
+inițializarea câmpurilor, câte o pereche de metode de acces (\textit{getters} și
+\textit{setters}) pentru fiecare câmp, etc. Acest cod crește
+proporțional cu numărul de câmpuri, astfel încât o clasă cu multe atribute devine lungă și
+greu de parcurs, deși nu face decât să țină laolaltă niște date. Biblioteca \textbf{Lombok}
+generează automat acest cod, pe baza unor adnotări precum
+\texttt{@Getter} sau \texttt{@Setter}, plasate deasupra clasei \cite{lombok}. 
+
+Astfel, clasa care descrie o afacere rămâne scurtă și ușor de citit, întrucât metodele
+auxiliare sunt produse de Lombok la compilare, fără a încărca fișierul sursă. În timpul
+compilării, un procesor de adnotări citește aceste marcaje și inserează metodele generate
+direct în bytecode (aflat în fișierul \texttt{.class}), nu în fișierul sursă scris de
+programator.
+
+\begin{code}[H]
+	\centering
+	\begin{minipage}[c]{0.46\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{code-snipets/business-no-lombok.png}
+	\end{minipage}%
+	\begin{minipage}[c]{0.08\textwidth}
+		\centering
+		$\Longrightarrow$
+	\end{minipage}%
+	\begin{minipage}[c]{0.46\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{code-snipets/business-lombok.png}
+	\end{minipage}
+	\caption{Aceeași clasă \texttt{Business} scrisă manual și apoi redusă cu adnotările Lombok}
+	\label{code:lombok}
+\end{code}
 
 \subsection{Validarea datelor de intrare}
 
@@ -161,33 +321,109 @@ de exemplu, să se înscrie un salon fără nume sau cu o adresă de e-mail inva
 aceasta se folosește \textbf{Jakarta Bean Validation}, un standard care permite exprimarea
 regulilor de validare în mod declarativ, prin adnotări scrise direct pe câmpurile obiectului
 de intrare: \texttt{@NotBlank} cere ca un text să nu fie gol, \texttt{@Email} verifică
-formatul unei adrese de e-mail, iar \texttt{@Size} impune o lungime minimă sau maximă. Dacă
-o regulă nu este respectată, cererea este respinsă automat înainte să ajungă la logica
-afacerii, iar clientul primește un mesaj de eroare clar.
+formatul unei adrese de e-mail, iar \texttt{@Size} impune o lungime minimă sau maximă.
+
+Verificarea este declanșată chiar la intrarea în controller, prin adnotarea \texttt{@Valid}
+pusă pe obiectul primit, astfel încât regulile sunt aplicate înainte ca datele să fie
+folosite mai departe. Dacă o regulă nu este respectată, prelucrarea cererii este oprită
+înainte de a ajunge la logica afacerii, erorile constatate sunt strânse laolaltă, iar
+clientului i se întoarce un răspuns cu codul HTTP \texttt{400 Bad Request} și mesajele
+asociate fiecărei reguli încălcate, astfel încât utilizatorul să știe exact ce câmp trebuie
+corectat.
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/dto-validation.png}
+	\caption{Obiect de transfer (DTO) cu regulile de validare pentru înscrierea salonului \enquote{Eleganza}}
+	\label{code:validation}
+\end{code}
 
 \subsection{Stocarea imaginilor cu Cloudinary}
 
 Sigla salonului \enquote{Eleganza} este un fișier imagine. Stocarea fișierelor de acest fel
 direct în baza de date relațională ar fi ineficientă; de aceea, ele sunt trimise către un
 serviciu extern specializat, \textbf{Cloudinary}, care găzduiește imaginile și le pune la
-dispoziție printr-o rețea rapidă de distribuție a conținutului (CDN). În urma încărcării,
-Cloudinary returnează o adresă (URL) către imagine, iar în baza de date a aplicației se
-păstrează doar acest text scurt, nu și conținutul propriu-zis al imaginii.
+dispoziție printr-o rețea rapidă de distribuție a conținutului (CDN).
+
+Pe partea de server, încărcarea este tratată de un punct de acces dedicat, care primește
+fișierul imagine trimis de client sub forma unei cereri \textit{multipart}. Pentru a putea
+comunica cu serviciul, aplicația păstrează în configurare datele de autentificare oferite de
+Cloudinary – numele contului, o cheie și un secret –, pe baza cărora construiește la pornire
+un client reutilizabil. O componentă de serviciu preia apoi conținutul brut al fișierului și
+îl trimite către Cloudinary, indicând folderul în care să fie organizate siglele și formatele
+de imagine acceptate (\texttt{jpg}, \texttt{png}, \texttt{webp} etc.).
+
+În urma încărcării, Cloudinary returnează un set de informații despre imaginea salvată, din
+care serverul reține doar adresa securizată (URL-ul \texttt{https}) către aceasta. Această
+adresă este întoarsă clientului și, la înscrierea sau actualizarea afacerii, este păstrată în
+câmpul rezervat siglei din baza de date. Astfel, în baza de date a aplicației se păstrează doar acest text scurt, nu și conținutul
+
+\begin{code}[H]
+	\centering
+	\begin{minipage}[b]{0.12\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{code-snipets/eleganza-logo.png}
+	\end{minipage}%
+	\hspace{0.18\textwidth}%
+	\begin{minipage}[b]{0.7\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{code-snipets/business-logo-db.png}
+	\end{minipage}
+
+	\vspace{0.5em}
+	{\Huge $\searrow$\hspace{0.70\textwidth}$\nearrow$}
+	\vspace{0.5em}
+
+	\begin{minipage}{0.7\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{code-snipets/cloudinary-upload.png}
+	\end{minipage}
+	\caption{De la sigla salonului, prin serviciul extern Cloudinary, ajunge la acest URL}
+	\label{code:cloudinary}
+\end{code}
 
 \subsection{Gestionarea proiectului cu Maven}
 
-\textbf{Maven} este instrumentul folosit pentru gestionarea proiectului de tip server. El se
-ocupă de descărcarea automată a bibliotecilor de care depinde aplicația (Spring Boot,
-Hibernate, driverul de PostgreSQL etc.), de compilarea codului și de rularea testelor.
-Toate aceste dependențe și instrucțiuni sunt descrise într-un singur fișier de configurare,
-\texttt{pom.xml}, ceea ce face ca proiectul să poată fi reconstruit identic pe orice
-calculator.
+\textbf{Maven} gestionează proiectul de tip server: pe baza unui singur fișier de
+configurare, \texttt{pom.xml}, descarcă automat bibliotecile necesare, compilează codul,
+rulează testele și împachetează rezultatul, ceea ce permite reconstruirea identică a
+proiectului pe orice calculator. Pentru fiecare dependență se trece numele și, eventual,
+versiunea, iar Maven aduce și bibliotecile de care aceasta depinde la rândul ei, alegând o
+singură versiune compatibilă atunci când două dependențe o cer pe aceeași. În proiectele
+Spring Boot se folosesc dependențele de tip \enquote{starter}, care adună sub un singur nume
+toate bibliotecile necesare unei funcționalități – de exemplu, \texttt{spring-boot-starter-web}
+aduce serverul web încorporat, Spring MVC și prelucrarea JSON.
 
-\section{Tehnologii folosite pentru partea de client (frontend)}
+Fișierul \texttt{pom.xml} al aplicației TimeTag moștenește configurarea de bază dintr-un
+proiect-părinte oferit de platformă, numit \texttt{spring-boot-starter-parent}, care fixează
+versiuni compatibile pentru întreg ecosistemul; astfel, pentru majoritatea dependențelor nu
+mai trebuie precizată versiunea. Dependențele propriu-zise reflectă direct tehnologiile
+folosite: \texttt{spring-boot-starter-web} pentru API-ul REST, \texttt{spring-boot-starter-data-jpa}
+pentru persistență, \texttt{spring-boot-starter-validation} pentru validare, la care se adaugă
+driverul de \texttt{postgresql}, \texttt{lombok} și \texttt{cloudinary} – ultima fiind singura
+cu versiune explicită, întrucât nu face parte din ecosistemul gestionat de proiectul-părinte.
+Unele își declară și un domeniu de utilizare (\textit{scope}): PostgreSQL doar la rulare,
+Lombok doar la compilare. La final, întregul server este strâns într-un singur fișier
+executabil de tip JAR.
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/pom-dependencies.png}
+	\caption{Extras din \texttt{pom.xml} al \enquote{TimeTag}}
+	\label{code:pom}
+\end{code}
+
+\section{Tehnologii folosite pentru partea web}
 
 Partea de client este aplicația web cu care utilizatorii interacționează direct în browser.
-Ea preia datele de la utilizator, le trimite serverului prin API-ul REST și afișează
-răspunsurile primite.
+Ea nu păstrează ea însăși datele afacerii, ci se ocupă de tot ce ține de afișare și de
+preluarea acțiunilor utilizatorului: când Maria deschide pagina de administrare a salonului,
+aplicația web cere serverului informațiile de care are nevoie printr-o cerere de tip GET către API, primește răspunsul în format JSON și îl transformă în elementele vizuale de pe ecran.
+Invers, atunci când Maria completează un formular – de pildă datele unei noi angajate –,
+partea web strânge ce a introdus, trimite mai departe serverului printr-o cerere de tip POST, iar acesta validează,
+salvează în baza de date și returnează rezultatul. Astfel, serverul rămâne responsabil de
+date și de regulile afacerii, iar partea web doar le prezintă într-o formă ușor de folosit și
+preia interacțiunile, fără a ști cum sunt efectiv stocate datele dincolo de răspunsurile primite.
 
 \subsection{Limbajul JavaScript și biblioteca React}
 
@@ -200,24 +436,10 @@ o listă, un buton). \Cref{code:react} arată, simplificat, o componentă care a
 afacerilor unui utilizator.
 
 \begin{code}[H]
-	\begin{lstlisting}
-function BusinessList() {
-  const [businesses, setBusinesses] = useState([]);
-
-  useEffect(() => {
-    getBusinesses().then(setBusinesses);
-  }, []);
-
-  return (
-    <ul>
-      {businesses.map((b) => (
-        <li key={b.id}>{b.name}</li>
-      ))}
-    </ul>
-  );
-}
-	\end{lstlisting}
-	\caption{Componentă React care afișează o listă de afaceri}
+	\centering
+	\includegraphics[width=\textwidth]{code-snipets/react-business-list.png}
+	\caption{Componentă React și interfața pe care o generează, cu legăturile dintre cod și
+	elementele afișate}
 	\label{code:react}
 \end{code}
 
@@ -231,105 +453,250 @@ fără reîncărcarea paginii, stă la baza aplicațiilor de tip pagină unică
 
 \subsection{Instrumentul de build Vite}
 
-\textbf{Vite} este instrumentul care leagă laolaltă fișierele aplicației de client și care
-oferă un server de dezvoltare rapid \cite{vite}. În timpul dezvoltării, Vite reîncarcă
-aproape instantaneu pagina la fiecare modificare a codului, ceea ce scurtează mult timpul de
-lucru. Tot Vite se ocupă și de redirecționarea cererilor către server: apelurile către
-adresele care încep cu \texttt{/api} sunt transmise automat aplicației de server, astfel
-încât partea de client nu trebuie să cunoască adresa exactă a acestuia.
+Codul scris pentru React nu poate fi rulat direct de browser. Componentele folosesc sintaxa
+JSX – un amestec de JavaScript și marcaje asemănătoare HTML –, iar aplicația este împărțită
+în module care se importă unele pe altele și se sprijină pe biblioteci instalate separat.
+Browserul nu înțelege această formă brută; el are nevoie de JavaScript obișnuit, adunat și
+pregătit dinainte. Acest rol îl îndeplinește \textbf{Vite}, instrumentul de \textit{build}
+pe care se sprijină partea web a aplicației \cite{vite}.
+
+În timpul dezvoltării, Vite pornește un server local care transformă \enquote{din zbor}
+fișierele JSX în JavaScript executabil și le leagă laolaltă cu bibliotecile folosite. Cel
+mai vizibil avantaj este reîncărcarea aproape instantanee: la fiecare salvare a codului,
+Vite actualizează în browser doar partea modificată, fără a reîncărca toată pagina și fără a
+pierde starea curentă, ceea ce scurtează simțitor timpul de lucru. Tot prin serverul de
+dezvoltare trece și redirecționarea cererilor către server: apelurile către adresele care
+încep cu \texttt{/api} sunt transmise automat aplicației de server, astfel încât partea web
+nu trebuie să cunoască adresa exactă a acestuia.
+
+Pentru publicare, Vite îndeplinește un al doilea rol: strânge toate fișierele sursă într-un
+pachet optimizat de fișiere statice – JavaScript, CSS și resurse –, comprimat și pregătit
+să fie servit rapid utilizatorilor. Astfel, același instrument acoperă atât confortul din
+timpul dezvoltării, cât și forma finală, eficientă, livrată în producție.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/vite-schema.png}
+	\caption{Roluri Vite: oferă un server cu reîncărcare instantanee
+	și un pachet optimizat pentru producție, pornind de la aceleași fișiere sursă}
+	\label{fig:vite}
+\end{figure}
 
 \subsection{Navigarea cu React Router}
 
-O aplicație de tip pagină unică are totuși nevoie de mai multe \enquote{ecrane}: pagina
-salonului, pagina de meniu, pagina prin care o nouă angajată își completează datele.
-\textbf{React Router} este biblioteca prin care diferite adrese din browser sunt asociate
-cu diferite componente, fără ca pagina să fie efectiv reîncărcată de la server. Astfel,
-când Maria trece de la lista afacerilor la pagina de administrare a angajatelor, conținutul
-afișat se schimbă instantaneu, iar adresa din bara browserului se actualizează corespunzător.
+O aplicație de tip pagină unică încarcă o singură pagină HTML și apoi rescrie conținutul
+direct în browser, fără a mai cere serverului o pagină nouă la fiecare acțiune. Are însă
+nevoie de mai multe \enquote{ecrane} – pagina salonului, pagina de meniu, pagina prin care o
+nouă angajată își completează datele –, iar fiecare dintre ele trebuie să corespundă unei
+adrese distincte, astfel încât utilizatorul să o poată accesa direct sau salva la favorite.
+
+\textbf{React Router} este biblioteca care leagă fiecare adresă din browser de componenta
+ce trebuie afișată \cite{learningreact}. Ea ține evidența adresei curente și, atunci când
+aceasta se schimbă, înlocuiește componenta afișată cu cea potrivită, fără a reîncărca pagina
+de la server. Concret, când Maria apasă un buton care duce la administrarea angajatelor,
+React Router actualizează adresa din bara browserului și redă componenta corespunzătoare, în
+timp ce restul aplicației – și datele deja încărcate – rămân pe loc. Tot el se ocupă și de
+drumul invers: dacă utilizatorul scrie direct o adresă sau folosește butoanele de
+înainte/înapoi ale browserului, biblioteca recunoaște schimbarea și afișează ecranul potrivit.
+În felul acesta, aplicația păstrează senzația obișnuită de navigare între pagini, deși totul
+se petrece în browser, fără cereri suplimentare către server pentru încărcarea unei pagini noi.
 
 \subsection{Stilizarea cu Tailwind CSS}
 
 Pentru aspectul vizual al aplicației se folosește \textbf{Tailwind CSS}, o bibliotecă de
-stilizare bazată pe clase utilitare \cite{tailwind}. În loc să se scrie fișiere de stil
-separate, elementele primesc direct clase mici și precise (de exemplu, pentru culoare,
-spațiere sau dimensiunea textului), care se combină pentru a obține aspectul dorit. Acest
-mod de lucru permite construirea rapidă a unei interfețe îngrijite și coerente, păstrând
-stilul aproape de elementul pe care îl descrie.
+stilizare bazată pe clase utilitare \cite{tailwind}. Spre deosebire de abordarea clasică, cu
+stiluri scrise în fișiere separate și legate de elemente prin nume de clase inventate de
+programator, Tailwind oferă clase mici și predefinite, fiecare răspunzând de o singură
+proprietate vizuală – o culoare, o margine, o spațiere sau o dimensiune a textului –, care se
+combină direct pe element pentru a obține aspectul dorit. Avantajul este dublu: stilul stă
+lângă elementul pe care îl descrie, fără nume de clase inventate și întreținute separat, iar
+valorile provin dintr-o scară unitară de spațieri, culori și dimensiuni, ceea ce păstrează
+interfața coerentă fără efort suplimentar.
+
+Acest mod de lucru se vede pe cardul afișat în contul Mariei. Cardul salonului
+\enquote{Eleganza} capătă fundal alb, colțuri rotunjite și o umbră ușoară
+(\texttt{bg-white}, \texttt{rounded-2xl}, \texttt{shadow-md}), cu spațiere în interior și
+între elemente (\texttt{p-4}, \texttt{gap-4}); numele salonului este îngroșat și închis la
+culoare (\texttt{font-bold}, \texttt{text-slate-900}), iar detaliile secundare – categoria,
+e-mailul și moneda – apar într-un text mai mic și estompat (\texttt{text-sm},
+\texttt{text-slate-600}). Butoanele \enquote{Edit} și \enquote{Delete} adaugă spațiere, colț
+rotunjit și o culoare care se schimbă la trecerea cursorului (\texttt{hover}). Întregul
+aspect rezultă astfel din câteva clase utilitare combinate pe loc, fără fișier de stil
+separat.
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=\textwidth]{code-snipets/tailwind-card.png}
+	\caption{Clasele utilitare Tailwind care stilizează cardul salonului \enquote{Eleganza}}
+	\label{code:tailwind}
+\end{code}
 
 \subsection{Comunicarea cu serverul prin Axios}
 
 \textbf{Axios} este o bibliotecă care simplifică trimiterea cererilor HTTP din partea de
-client către server. Prin intermediul ei, componentele React pot apela ușor punctele de
-acces ale API-ului REST – pentru a înscrie un salon, a încărca o listă de angajați sau a
-trimite o programare – și pot prelua răspunsurile sub formă de obiecte JavaScript. În
-aplicație, toate apelurile către server sunt centralizate într-un singur modul construit
-peste Axios, astfel încât logica de comunicare să fie ținută într-un singur loc.
+client către server \cite{fullstackreact}. Ea ascunde detaliile de nivel jos ale
+protocolului – construirea cererii, transformarea datelor în JSON și interpretarea
+răspunsului – și oferă câte o metodă scurtă pentru fiecare tip de cerere. Astfel,
+componentele React pot apela punctele de acces ale API-ului REST și pot prelua răspunsurile
+direct sub formă de obiecte JavaScript, fără a se ocupa de transportul propriu-zis.
+
+Axios oferă câte o metodă pentru fiecare tip de cerere HTTP discutat anterior, așa că
+verbele \texttt{get}, \texttt{post}, \texttt{put} și \texttt{delete} devin direct apeluri
+către server. În aplicația Mariei, ele acoperă operațiile obișnuite asupra salonului
+\enquote{Eleganza} – înscrierea, afișarea listei de afaceri, modificarea și ștergerea –,
+fiecare trimisă către adresa resursei și întorcând răspunsul ca obiect JavaScript, gata de
+folosit în interfață.
+
+Pentru a nu repeta aceste detalii în fiecare componentă, toate apelurile către server sunt
+centralizate într-un singur modul construit peste Axios, configurat o singură dată cu adresa
+de bază a API-ului (\texttt{/api/v1}) și cu antetele comune. Componentele nu se adresează
+direct serverului, ci folosesc funcțiile acestui modul – de exemplu \texttt{registerBusiness}
+pentru înscriere sau \texttt{getMyBusinesses} pentru listare –, astfel încât logica de
+comunicare rămâne într-un singur loc, ușor de urmărit și de modificat.
 
 \subsection{Autentificarea cu Google OAuth și token-uri JWT}
 
-Pentru ca Maria să își administreze doar propriul salon, aplicația trebuie să știe cine este
-utilizatorul conectat. În loc să gestioneze parole proprii – cu tot riscul pe care îl
-presupune acest lucru – aplicația folosește autentificarea prin contul de Google, bazată pe
-protocolul \textbf{OAuth 2.0} \cite{oauth}. Acesta permite unei aplicații să confirme
-identitatea unui utilizator prin intermediul unui furnizor de încredere (aici, Google), fără
-ca aplicația să afle vreodată parola acestuia.
+Pentru ca Maria să își administreze doar propriul salon, aplicația trebuie să știe cu
+certitudine cine este utilizatorul conectat. În loc să gestioneze parole proprii – cu tot
+riscul pe care îl presupune păstrarea lor – aplicația deleagă autentificarea către Google,
+folosind protocolul \textbf{OAuth 2.0} \cite{oauth}. Acesta permite confirmarea identității
+unui utilizator prin intermediul unui furnizor de încredere, fără ca aplicația să afle
+vreodată parola acestuia.
 
-În urma conectării, Google emite un \textbf{token JWT} (\textit{JSON Web Token}), un mic
-text semnat digital care conține informații despre utilizator, de exemplu adresa lui de
-e-mail \cite{jwt}. Partea de client citește din acest token e-mailul și îl atașează
-cererilor către server, astfel încât serverul să poată stabili cui îi aparțin datele. Este
-de menționat că, în stadiul actual al aplicației, serverul se bazează pe e-mailul transmis
-fără a verifica încă semnătura token-ului; validarea criptografică a acestuia reprezintă o
-direcție de dezvoltare ulterioară.
+La conectare, după ce verifică utilizatorul, Google emite un \textbf{token JWT}
+(\textit{JSON Web Token}) \cite{jwt}. Un JWT este un text format din trei părți: un antet,
+un conținut și o semnătură, în care conținutul păstrează câteva informații despre
+utilizator (printre care adresa de e-mail și numele), iar semnătura este generată de Google
+cu cheia sa privată. Tocmai această semnătură face ca token-ul să nu poată fi falsificat:
+orice modificare a conținutului ar invalida-o.
+
+Partea web păstrează token-ul primit și îl atașează fiecărei cereri către server, în antetul
+HTTP \texttt{Authorization}, sub forma \texttt{Bearer <token>}. În felul acesta serverul
+primește, odată cu fiecare cerere, dovada identității celui care o trimite, fără a mai fi
+nevoie de o sesiune ținută pe server.
+
+La rândul său, serverul nu se încrede orbește în token. Înainte de a prelucra o cerere, un
+filtru de securitate construit peste \textbf{Spring Security} preia token-ul din antet și îl
+verifică folosind biblioteca oficială Google: se confirmă semnătura față de cheile publice
+ale Google, se verifică faptul că token-ul a fost emis pentru această aplicație și că nu a
+expirat. Abia după ce toate aceste verificări trec, serverul extrage adresa de e-mail din
+token și o folosește drept identitate a utilizatorului. Verificarea nu se petrece de la sine,
+ci este realizată explicit de aplicație; partea criptografică propriu-zisă – potrivirea
+semnăturii – este însă lăsată în seama bibliotecii Google, pentru a nu reimplementa un
+mecanism atât de sensibil. Esențial este că identitatea cu care lucrează serverul provine din
+token-ul verificat, nu dintr-o valoare trimisă liber de client.
+
+În scenariul salonului \enquote{Eleganza}, mecanismul se leagă astfel: Maria deschide
+aplicația și apasă butonul de conectare cu Google; acesta îi confirmă identitatea și predă
+browserului un token. De atunci, fiecare acțiune a ei – vizualizarea afacerilor proprii,
+adăugarea unei angajate – poartă token-ul în antet. Serverul îl verifică, recunoaște că
+cererea vine într-adevăr de la adresa Mariei și îi arată doar salonul ei, refuzând orice
+operație asupra unei afaceri care nu îi aparține. Același mecanism funcționează și pentru o
+angajată nouă: când Ana deschide linkul de înscriere, se conectează tot cu Google, iar numele
+și adresa ei sunt preluate din token-ul verificat, nu completate de mână – ceea ce împiedică
+pe cineva să se înscrie în numele altcuiva.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/jwt-eleganza.png}
+	\caption{Flux autentificare cu Google și JWT token}
+	\label{fig:jwt-eleganza}
+\end{figure}
 
 \section{Concepte de proiectare software}\label{sec:concepte}
 
-Dincolo de tehnologiile propriu-zise, aplicația este structurată după câteva principii și
-tipare de proiectare (\textit{design patterns}) consacrate, care îi asigură claritatea și
-ușurința de întreținere.
+Dincolo de tehnologii, TimeTag se sprijină pe câteva tipare de proiectare
+(\textit{design patterns}) consacrate, care păstrează responsabilitățile separate și fac
+aplicația ușor de citit, de testat și de extins. Sunt prezentate în continuare trei dintre
+ele: organizarea pe straturi, separarea datelor expuse prin API de cele interne și injecția
+de dependențe.
 
 \subsection{Arhitectura stratificată}
 
-Codul de server este organizat pe \textbf{straturi}, fiecare cu o responsabilitate clară. O
-cerere parcurge mereu același traseu: stratul \emph{controller} se ocupă de comunicarea
-HTTP, stratul \emph{service} conține logica afacerii și verificările de drepturi, iar
-stratul \emph{repository} se ocupă de accesul la baza de date. Această separare face ca
-fiecare parte să poată fi înțeleasă, modificată și testată independent. De exemplu, o
-schimbare în modul de salvare a datelor afectează doar stratul de acces la baza de date, nu
-și restul aplicației.
+Codul de server este organizat după stilul arhitectural \textbf{în straturi}
+(\textit{layered architecture}), unul dintre tiparele clasice de structurare a unei
+aplicații \cite[sec.~14.3]{pressman}. Ideea este împărțirea sistemului în niveluri
+suprapuse, fiecare cu o singură responsabilitate, în care un nivel comunică doar cu cel
+imediat vecin. În TimeTag, o cerere parcurge mereu același traseu, de sus în jos: stratul
+\emph{controller} se ocupă de comunicarea HTTP – primește cererea, o validează și formulează
+răspunsul –, stratul \emph{service} conține logica afacerii și verificările de drepturi, iar
+stratul \emph{repository} se ocupă de accesul la baza de date. Fiecare strat ascunde
+detaliile celui de sub el și expune o interfață simplă către cel de deasupra, astfel încât
+responsabilitățile rămân clar separate.
+
+Această organizare a fost aleasă pentru separarea clară a responsabilităților pe care o
+aduce: fiecare strat poate fi înțeles, modificat și testat independent de celelalte, iar o
+schimbare rămâne de regulă localizată. Trecerea la un alt mod de stocare a datelor, de
+exemplu, afectează doar stratul de acces la baza de date, fără a atinge logica afacerii sau
+partea de comunicare HTTP. În plus, fiind un tipar consacrat și larg folosit, structura este
+ușor de recunoscut și de urmărit de orice dezvoltator familiarizat cu aplicațiile Spring
+Boot, ceea ce ușurează întreținerea. Dezavantajul este un plus de cod și de indirecție:
+chiar și o operație simplă trebuie să treacă prin toate straturile, ceea ce înseamnă mai
+multe clase și un drum mai lung de la cerere la baza de date. Pentru o aplicație mică,
+structura poate părea uneori prea formală; am considerat însă că avantajul clarității și al
+întreținerii ușoare cântărește mai mult decât acest cost suplimentar, mai ales într-un
+proiect menit să fie extins cu noi funcționalități.
+
+Pe scenariul salonului \enquote{Eleganza}, traseul se vede limpede. Când Maria cere
+ștergerea unei afaceri, stratul controller primește cererea HTTP de tip DELETE și o transmite mai departe;
+stratul service verifică faptul că Maria este într-adevăr proprietara afacerii și abia apoi
+decide ștergerea; stratul repository execută efectiv eliminarea înregistrării din baza de
+date.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/straturi-eleganza.png}
+	\caption{Arhitectura stratificată a serverului 'TimeTag' pentru exemplul salonului
+	\enquote{Eleganza}}
+	\label{fig:straturi}
+\end{figure}
 
 \subsection{Obiecte de transfer al datelor (DTO)}
 
-Datele care intră și ies prin API nu sunt obiectele interne ale bazei de date, ci obiecte
-dedicate, numite \textbf{DTO} (\textit{Data Transfer Object}). Pe de o parte, acest lucru
-permite expunerea către client doar a informațiilor necesare (de exemplu, nu se trimit
-niciodată câmpuri interne sau sensibile); pe de altă parte, separă forma în care datele
-sunt transmise de forma în care ele sunt stocate. Conversia dintre obiectele interne și
-obiectele DTO este realizată de componente dedicate, numite \emph{mappere}.
+Un \textbf{DTO} (\textit{Data Transfer Object}) este un obiect simplu, al cărui singur rol
+este să transporte date dintr-o parte a sistemului în alta – aici, între client și server.
+Ideea de bază, descrisă de Martin Fowler \cite{fowler}, este separarea \emph{formei în care
+datele circulă prin API} de \emph{forma în care ele sunt stocate} în baza de date: fiecare cerere și fiecare răspuns au asociat un
+obiect dedicat, distinct de entitatea internă care reprezintă același lucru în baza de date.
+Conversia dintre cele două – de la entitate la DTO și invers – este realizată de componente
+dedicate, numite \emph{mappere}, astfel încât entitățile interne nu părăsesc niciodată
+stratul de server.
+
+Această separare a fost aleasă din mai multe motive. În primul rând, oferă control asupra a
+ceea ce este expus: prin DTO se trimit către client doar câmpurile necesare, fără cele
+interne sau sensibile, precum identificatorii interni, marcajele de timp sau informațiile
+despre proprietar. În al doilea rând, decuplează contractul API de structura bazei de date,
+astfel încât schema internă poate fi modificată fără a schimba forma datelor văzute de
+client, și invers. În plus, obiectele DTO de intrare sunt locul firesc în care se aplică
+regulile de validare, datele fiind verificate înainte de a ajunge la entități. Costul
+abordării este un plus de cod – clasele DTO și mapperele care le însoțesc –, însă claritatea
+și siguranța pe care le aduc justifică acest efort.
+
+Pe scenariul salonului \enquote{Eleganza}, când Maria își înscrie salonul, browserul trimite
+un obiect de intrare cu doar datele completate de ea – numele, categoria, adresa, moneda –,
+fără identificatorul intern sau e-mailul proprietarului, preluat din token-ul verificat. Pe
+server, un mapper transformă DTO-ul în entitatea \texttt{Business}, salvată împreună cu câmpurile
+gestionate intern (identificatorul unic, data creării). Invers, la vizualizarea afacerilor,
+serverul nu trimite entitatea, ci un obiect de răspuns cu doar informațiile utile interfeței.
 
 \subsection{Injecția de dependențe}
 
-Așa cum s-a menționat, platforma Spring construiește și \enquote{furnizează} singură
-obiectele de care are nevoie fiecare componentă, în loc ca acestea să și le creeze reciproc.
-Acest tipar, numit \textbf{injecție de dependențe}, reduce legăturile rigide dintre
-componente: o componentă declară doar de ce are nevoie, fără să se ocupe de modul în care
-acel obiect este creat. Beneficiul cel mai important apare la testare, unde dependențele
-reale pot fi înlocuite cu unele simulate.
+\textbf{Injecția de dependențe} (\textit{DI}) este tiparul prin care o
+componentă nu își creează singură obiectele de care are nevoie, ci le primește din exterior,
+gata construite. În TimeTag, această sarcină revine platformei Spring: ea construiește
+obiectele și le \enquote{furnizează} fiecărei componente care le declară, în loc ca acestea
+să și le instanțieze reciproc.
 
-\subsection{Tipul Optional}
+Fără acest mecanism, fiecare componentă ar trebui să își creeze direct dependențele, legându-se
+strâns de implementările lor concrete; orice schimbare s-ar propaga în lanț. Prin injecție,
+o componentă declară doar \emph{de ce} are nevoie, nu și \emph{cum} se obține, ceea ce
+păstrează legăturile dintre părți slabe și ușor de modificat. Beneficiul se vede limpede la
+testare, unde o dependență reală poate fi înlocuită cu una simulată(mocked), fără a schimba codul
+componentei testate.
 
-În Java, lipsa unei valori a fost reprezentată în mod tradițional prin \texttt{null}, ceea
-ce a dus adesea la erori. Tipul \textbf{Optional} oferă o alternativă mai sigură: el
-reprezintă în mod explicit o valoare \emph{care poate să existe sau nu}. De exemplu, atunci
-când se caută o afacere după identificatorul ei, rezultatul este un \texttt{Optional}, care
-forțează codul apelant să trateze explicit și cazul în care afacerea nu există, evitând
-astfel erorile cauzate de valori lipsă.
-
-\subsection{Tratarea centralizată a erorilor}
-
-În loc ca fiecare componentă să își construiască propriile mesaje de eroare, aplicația
-adună tratarea erorilor într-un singur loc. Pentru fiecare situație de eșec posibilă (de
-exemplu, o afacere care nu a fost găsită sau un e-mail deja folosit) există o excepție
-dedicată, iar o componentă specializată transformă fiecare astfel de excepție într-un
-răspuns HTTP cu codul potrivit și cu un mesaj uniform. Astfel, clientul primește mereu erori
-într-un format consecvent, iar regulile de tratare a erorilor rămân ușor de urmărit.
+În scenariul salonului \enquote{Eleganza}, când Maria cere ștergerea afacerii, controllerul
+are nevoie de serviciul care conține logica, iar serviciul are nevoie de componenta de acces
+la baza de date. Niciuna nu o creează pe cealaltă: Spring le construiește și le leagă singur,
+astfel încât controllerul primește un serviciu gata de folosit. La testarea regulii
+\enquote{doar proprietarul își poate șterge salonul}, accesul real la baza de date poate fi
+înlocuit cu unul simulat, verificând logica fără o bază de date adevărată.

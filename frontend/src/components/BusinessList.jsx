@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { getMyBusinesses, deleteBusiness } from "../api/businessApi";
 
-export default function BusinessList({ ownerEmail, onSelectBusiness, onDeleteSuccess }) {
+export default function BusinessList({ 
+    ownerEmail, onSelectBusiness, onDeleteSuccess 
+  }) {
   const [businesses, setBusinesses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -12,7 +14,7 @@ export default function BusinessList({ ownerEmail, onSelectBusiness, onDeleteSuc
     setLoading(true);
     setError("");
     try {
-      const data = await getMyBusinesses(ownerEmail);
+      const data = await getMyBusinesses();
       setBusinesses(data);
     } catch {
       setError("Failed to load businesses.");
@@ -25,6 +27,8 @@ export default function BusinessList({ ownerEmail, onSelectBusiness, onDeleteSuc
     fetchBusinesses();
   }, [ownerEmail]);
 
+
+
   const handleDelete = async (business) => {
     const confirmed = window.confirm(
       `Are you sure you want to delete ${business.businessName}? This action cannot be undone.`
@@ -32,9 +36,9 @@ export default function BusinessList({ ownerEmail, onSelectBusiness, onDeleteSuc
     if (!confirmed) return;
 
     setDeletingId(business.id);
-    setSuccessMsg("");
+    setSuccessMsg("");  
     try {
-      await deleteBusiness(business.id, ownerEmail);
+      await deleteBusiness(business.id);
       setSuccessMsg(`"${business.businessName}" deleted successfully.`);
       onDeleteSuccess();
       fetchBusinesses();

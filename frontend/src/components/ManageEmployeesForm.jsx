@@ -16,7 +16,7 @@ export default function ManageEmployeesForm({ ownerEmail }) {
       setLoading(true);
       setError("");
       try {
-        const data = await getMyBusinesses(ownerEmail);
+        const data = await getMyBusinesses();
         setBusinesses(data);
         if (data.length > 0) {
           setSelectedBusinessId((current) => current || String(data[0].id));
@@ -46,7 +46,6 @@ export default function ManageEmployeesForm({ ownerEmail }) {
     try {
       const data = await generateRegistrationToken(
         selectedBusiness.id,
-        ownerEmail,
         Number(employeeCount)
       );
       const link = `${window.location.origin}/employee-link?businessId=${encodeURIComponent(

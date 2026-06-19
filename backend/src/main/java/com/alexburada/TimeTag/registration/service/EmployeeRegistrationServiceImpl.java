@@ -34,7 +34,8 @@ public class EmployeeRegistrationServiceImpl implements EmployeeRegistrationServ
 
     @Override
     @Transactional
-    public PendingRegistrationResponse createPendingRegistration(CreatePendingRegistrationRequest request) {
+    public PendingRegistrationResponse createPendingRegistration(CreatePendingRegistrationRequest request,
+                                                                 String employeeEmail, String employeeName) {
         RegistrationToken token = tokenRepository.findByTokenValue(request.tokenValue())
                 .orElseThrow(() -> new RegistrationTokenNotFoundException(
                         "Registration link is invalid or does not exist."));
@@ -52,31 +53,31 @@ public class EmployeeRegistrationServiceImpl implements EmployeeRegistrationServ
                 .orElseThrow(() -> new BusinessNotFoundException(
                         "The business associated with this link no longer exists."));
 
-        // Prevent duplicate enrollment. Checked before consuming a token use so a rejected
-        // duplicate does not burn one of the link's allowed uses. Only meaningful when an email
-        // is provided (the Google-login flow always provides one).
-        String employeeEmail = request.employeeEmail();
-        if (employeeEmail != null && !employeeEmail.isBlank()) {
-            if (business.getOwnerEmail().equalsIgnoreCase(employeeEmail)) {
-                throw new OwnerCannotRegisterAsEmployeeException(
-                        "The business owner cannot register as an employee of their own business.");
-            }
-            if (employeeRepository.existsByBusinessIdAndEmailIgnoreCase(token.getBusinessId(), employeeEmail)) {
-                throw new DuplicateRegistrationException("You are already an employee of this business.");
-            }
-            if (pendingRepo.existsByBusinessIdAndEmployeeEmailIgnoreCaseAndStatus(
-                    token.getBusinessId(), employeeEmail, RegistrationStatus.PENDING)) {
-                throw new DuplicateRegistrationException(
-                        "You already have a pending registration request for this business.");
-            }
+        // Identity comes from the verified Google token, so an email is always present. Checked
+        // before consuming a token use so a rejected duplicate does not burn one allowed use.
+        if (business.getOwnerEmail().equalsIgnoreCase(employeeEmail)) {
+            throw new OwnerCannotRegisterAsEmployeeException(
+                    "The business owner cannot register as an employee of their own business.");
         }
+        if (employeeRepository.existsByBusinessIdAndEmailIgnoreCase(token.getBusinessId(), employeeEmail)) {
+            throw new DuplicateRegistrationException("You are already an employee of this business.");
+        }
+        if (pendingRepo.existsByBusinessIdAndEmployeeEmailIgnoreCaseAndStatus(
+                token.getBusinessId(), employeeEmail, RegistrationStatus.PENDING)) {
+            throw new DuplicateRegistrationException(
+                    "You already have a pending registration request for this business.");
+        }
+
+        // Google's name claim is normally present; fall back to the email so the NOT NULL
+        // employeeName column is always satisfied.
+        String resolvedName = (employeeName != null && !employeeName.isBlank()) ? employeeName : employeeEmail;
 
         PendingEmployeeRegistration pending = registrationMapper.toPendingEntity(
                 token.getBusinessId(),
                 token.getId(),
-                request.employeeName(),
+                resolvedName,
                 request.employeeImage(),
-                request.employeeEmail()
+                employeeEmail
         );
         PendingEmployeeRegistration saved = pendingRepo.save(pending);
 
@@ -89,7 +90,7 @@ public class EmployeeRegistrationServiceImpl implements EmployeeRegistrationServ
         emailNotificationService.notifyOwnerPendingRegistration(
                 business.getOwnerEmail(),
                 business.getBusinessName(),
-                request.employeeName()
+                resolvedName
         );
 
         return registrationMapper.toPendingResponse(saved);
@@ -182,12 +183,12 @@ public class EmployeeRegistrationServiceImpl implements EmployeeRegistrationServ
 
     @Override
     @Transactional
-    public BulkApproveResponse bulkApprove(BulkApproveRequest request) {
+    public BulkApproveResponse bulkApprove(BulkApproveRequest request, String ownerEmail) {
         Business business = businessRepository.findById(request.businessId())
                 .orElseThrow(() -> new BusinessNotFoundException(
                         "Business with id '" + request.businessId() + "' not found."));
 
-        if (!business.getOwnerEmail().equalsIgnoreCase(request.ownerEmail())) {
+        if (!business.getOwnerEmail().equalsIgnoreCase(ownerEmail)) {
             throw new BusinessOwnershipException("You do not have permission to approve registrations for this business.");
         }
 
@@ -245,12 +246,12 @@ public class EmployeeRegistrationServiceImpl implements EmployeeRegistrationServ
 
     @Override
     @Transactional
-    public BulkRejectResponse bulkReject(BulkRejectRequest request) {
+    public BulkRejectResponse bulkReject(BulkRejectRequest request, String ownerEmail) {
         Business business = businessRepository.findById(request.businessId())
                 .orElseThrow(() -> new BusinessNotFoundException(
                         "Business with id '" + request.businessId() + "' not found."));
 
-        if (!business.getOwnerEmail().equalsIgnoreCase(request.ownerEmail())) {
+        if (!business.getOwnerEmail().equalsIgnoreCase(ownerEmail)) {
             throw new BusinessOwnershipException("You do not have permission to reject registrations for this business.");
         }
 
