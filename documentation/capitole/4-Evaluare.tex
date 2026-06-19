@@ -45,7 +45,7 @@ serviciul de notificare a fost apelat o singură dată.
 
 \begin{code}[H]
 	\centering
-	\includegraphics[width=0.85\textwidth]{code-snipets/unit-test-approve.png}
+	\includegraphics[width=\textwidth]{code-snipets/unit-test-approve.png}
 	\caption{Test unitar pentru aprobarea unei înregistrări de angajat}
 	\label{code:test-unitar}
 \end{code}
@@ -61,7 +61,7 @@ fiecărei componente, corectitudinea legăturii reale dintre controller, servici
 
 Testele de integrare pornesc întregul context al aplicației și verifică funcționarea
 componentelor reale, împreună. Adnotarea \texttt{@SpringBootTest} încarcă aplicația Spring
-Boot \cite{springboot} cu toate componentele sale, iar utilitarul \textbf{MockMvc} trimite
+Boot \cite{walls2022spring} cu toate componentele sale, iar utilitarul \textbf{MockMvc} trimite
 cereri HTTP către punctele de acces reale ale API-ului, fără a fi nevoie ca un server să fie
 pornit efectiv pe un port.
 
@@ -86,7 +86,7 @@ o cerere trimisă pe o invitație epuizată este respinsă cu codul
 
 \begin{code}[H]
 	\centering
-	\includegraphics[width=0.85\textwidth]{code-snipets/integration-test-flow.png}
+	\includegraphics[width=\textwidth]{code-snipets/integration-test-flow.png}
 	\caption{Test de integrare pentru fluxul complet de înregistrare a unui angajat}
 	\label{code:test-integrare}
 \end{code}

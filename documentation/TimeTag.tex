@@ -55,22 +55,20 @@
 \input{componente/Formatare}
 \input{componente/Stil}
 
+\floatname{code}{Secvența de cod}
+\crefname{code}{Secvența de cod}{Secvențele de cod}
+\Crefname{code}{Secvența de cod}{Secvențele de cod}
+
+\newfloat{diagram}{h}{lod}[chapter]
+\floatname{diagram}{Diagrama}
+\crefname{diagram}{Diagrama}{Diagramele}
+\Crefname{diagram}{Diagrama}{Diagramele}
+
 \begin{document}
 \raggedbottom
 \pagestyle{pagestyle}
 \include{capitole/Titlu}
 \tableofcontents
-% Lista de figuri și lista de tabele sunt dezactivate temporar: lucrarea nu conține
-% încă nicio figură sau tabel, așa că generau doar titluri goale (rândurile bold
-% „orfane” de pe pagina 3). Decomentează-le când adaugi prima figură / primul tabel.
-%\listoffigures
-%\vspace{24pt}
-\begingroup
-	\let\clearpage\relax
-	%\listoftables
-	%\vspace{24pt}
-	\listof{code}{Listă de fragmente}
-\endgroup
 \include{capitole/1-Introducere}
 \include{capitole/2-ElementeTeoretice}
 \include{capitole/3-Aplicatie}
@@ -78,7 +76,30 @@
 \include{capitole/5-Concluzii}
 
 % Look for building the .bib file on Overleaf documentation
-\printbibliography[heading=bibliography]
+\printbibliography[heading=bibintoc]
+
+\renewcommand{\listfigurename}{Lista figurilor}
+\renewcommand{\listtablename}{Lista tabelelor}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{\listfigurename}
+\listoffigures
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Lista diagramelor}
+\listof{diagram}{Lista diagramelor}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{\listtablename}
+\listoftables
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Lista secvențelor de cod}
+\listof{code}{Lista secvențelor de cod}
 
 \IfFileExists{\declarationPath}{\includepdf[pages={1}]{\declarationPath}}{}
 

@@ -155,7 +155,7 @@ Acest tip de obiecte este folosit în mod extensiv în aplicație, purtând denu
 
 Spring Boot este un framework construit peste binecunoscutul Spring
 Framework, al cărei scop este să simplifice considerabil crearea aplicațiilor Java de tip
-server \cite{springboot}. În locul unei configurări manuale laborioase, Spring Boot oferă
+server \cite{walls2022spring}. În locul unei configurări manuale laborioase, Spring Boot oferă
 o configurare implicită rezonabilă și un set de \enquote{starters} – pachete de
 dependențe gata pregătite pentru o anumită nevoie. Aplicația TimeTag include, de exemplu,
 \texttt{spring-boot-starter-web} pentru construirea API-ului REST și
@@ -189,12 +189,12 @@ lor – de pildă, faptul că un nume de afacere nu poate lipsi. Când Maria tri
 acțiunea ei ajunge la controller, acesta cere modelului să salveze noul salon, iar rezultatul
 operației este întors paginii din browser.
 
-\begin{code}[H]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.85\textwidth]{code-snipets/mvc-eleganza.png}
 	\caption{Tiparul Model–View–Controller aplicat înscrierii salonului \enquote{Eleganza}}
 	\label{code:mvc}
-\end{code}
+\end{figure}
 
 Modulul Spring MVC din cadrul Spring Boot transpune acest tipar în practică și permite
 definirea ușoară a punctelor de acces ale API-ului REST. O clasă marcată cu adnotarea \texttt{@RestController} grupează metodele care
@@ -238,7 +238,7 @@ gratuit, robust și foarte răspândit \cite{postgresql}, în care informațiile
 Problema este că, în Java, lucrăm cu obiecte, în timp ce baza de date lucrează cu tabele.
 Puntea dintre cele două lumi este realizată printr-un mecanism numit \textbf{ORM}
 (\textit{Object-Relational Mapping}), oferit de biblioteca \textbf{Hibernate}
-\cite{hibernate}. Hibernate traduce automat un obiect Java într-un rând de tabel și invers,
+\cite{bauer2015java}. Hibernate traduce automat un obiect Java într-un rând de tabel și invers,
 scutind programatorul de scrierea manuală a comenzilor SQL. Peste Hibernate, modulul
 \textbf{Spring Data JPA} adaugă un nivel suplimentar de comoditate: prin simpla declarare a
 unei interfețe de tip \emph{repository}, se obțin gratuit operațiile uzuale de salvare,
@@ -596,36 +596,107 @@ angajată nouă: când Ana deschide linkul de înscriere, se conectează tot cu 
 și adresa ei sunt preluate din token-ul verificat, nu completate de mână – ceea ce împiedică
 pe cineva să se înscrie în numele altcuiva.
 
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/jwt-eleganza.png}
+	\caption{Flux autentificare cu Google și JWT token}
+	\label{fig:jwt-eleganza}
+\end{figure}
+
 \section{Concepte de proiectare software}\label{sec:concepte}
 
-Dincolo de tehnologiile propriu-zise, aplicația este structurată după câteva principii și
-tipare de proiectare (\textit{design patterns}) consacrate, care îi asigură claritatea și
-ușurința de întreținere.
+Dincolo de tehnologii, TimeTag se sprijină pe câteva tipare de proiectare
+(\textit{design patterns}) consacrate, care păstrează responsabilitățile separate și fac
+aplicația ușor de citit, de testat și de extins. Sunt prezentate în continuare trei dintre
+ele: organizarea pe straturi, separarea datelor expuse prin API de cele interne și injecția
+de dependențe.
 
 \subsection{Arhitectura stratificată}
 
-Codul de server este organizat pe \textbf{straturi}, fiecare cu o responsabilitate clară. O
-cerere parcurge mereu același traseu: stratul \emph{controller} se ocupă de comunicarea
-HTTP, stratul \emph{service} conține logica afacerii și verificările de drepturi, iar
-stratul \emph{repository} se ocupă de accesul la baza de date. Această separare face ca
-fiecare parte să poată fi înțeleasă, modificată și testată independent. De exemplu, o
-schimbare în modul de salvare a datelor afectează doar stratul de acces la baza de date, nu
-și restul aplicației.
+Codul de server este organizat după stilul arhitectural \textbf{în straturi}
+(\textit{layered architecture}), unul dintre tiparele clasice de structurare a unei
+aplicații \cite[sec.~14.3]{pressman}. Ideea este împărțirea sistemului în niveluri
+suprapuse, fiecare cu o singură responsabilitate, în care un nivel comunică doar cu cel
+imediat vecin. În TimeTag, o cerere parcurge mereu același traseu, de sus în jos: stratul
+\emph{controller} se ocupă de comunicarea HTTP – primește cererea, o validează și formulează
+răspunsul –, stratul \emph{service} conține logica afacerii și verificările de drepturi, iar
+stratul \emph{repository} se ocupă de accesul la baza de date. Fiecare strat ascunde
+detaliile celui de sub el și expune o interfață simplă către cel de deasupra, astfel încât
+responsabilitățile rămân clar separate.
+
+Această organizare a fost aleasă pentru separarea clară a responsabilităților pe care o
+aduce: fiecare strat poate fi înțeles, modificat și testat independent de celelalte, iar o
+schimbare rămâne de regulă localizată. Trecerea la un alt mod de stocare a datelor, de
+exemplu, afectează doar stratul de acces la baza de date, fără a atinge logica afacerii sau
+partea de comunicare HTTP. În plus, fiind un tipar consacrat și larg folosit, structura este
+ușor de recunoscut și de urmărit de orice dezvoltator familiarizat cu aplicațiile Spring
+Boot, ceea ce ușurează întreținerea. Dezavantajul este un plus de cod și de indirecție:
+chiar și o operație simplă trebuie să treacă prin toate straturile, ceea ce înseamnă mai
+multe clase și un drum mai lung de la cerere la baza de date. Pentru o aplicație mică,
+structura poate părea uneori prea formală; am considerat însă că avantajul clarității și al
+întreținerii ușoare cântărește mai mult decât acest cost suplimentar, mai ales într-un
+proiect menit să fie extins cu noi funcționalități.
+
+Pe scenariul salonului \enquote{Eleganza}, traseul se vede limpede. Când Maria cere
+ștergerea unei afaceri, stratul controller primește cererea HTTP de tip DELETE și o transmite mai departe;
+stratul service verifică faptul că Maria este într-adevăr proprietara afacerii și abia apoi
+decide ștergerea; stratul repository execută efectiv eliminarea înregistrării din baza de
+date.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/straturi-eleganza.png}
+	\caption{Arhitectura stratificată a serverului 'TimeTag' pentru exemplul salonului
+	\enquote{Eleganza}}
+	\label{fig:straturi}
+\end{figure}
 
 \subsection{Obiecte de transfer al datelor (DTO)}
 
-Datele care intră și ies prin API nu sunt obiectele interne ale bazei de date, ci obiecte
-dedicate, numite \textbf{DTO} (\textit{Data Transfer Object}). Pe de o parte, acest lucru
-permite expunerea către client doar a informațiilor necesare (de exemplu, nu se trimit
-niciodată câmpuri interne sau sensibile); pe de altă parte, separă forma în care datele
-sunt transmise de forma în care ele sunt stocate. Conversia dintre obiectele interne și
-obiectele DTO este realizată de componente dedicate, numite \emph{mappere}.
+Un \textbf{DTO} (\textit{Data Transfer Object}) este un obiect simplu, al cărui singur rol
+este să transporte date dintr-o parte a sistemului în alta – aici, între client și server.
+Ideea de bază, descrisă de Martin Fowler \cite{fowler}, este separarea \emph{formei în care
+datele circulă prin API} de \emph{forma în care ele sunt stocate} în baza de date: fiecare cerere și fiecare răspuns au asociat un
+obiect dedicat, distinct de entitatea internă care reprezintă același lucru în baza de date.
+Conversia dintre cele două – de la entitate la DTO și invers – este realizată de componente
+dedicate, numite \emph{mappere}, astfel încât entitățile interne nu părăsesc niciodată
+stratul de server.
+
+Această separare a fost aleasă din mai multe motive. În primul rând, oferă control asupra a
+ceea ce este expus: prin DTO se trimit către client doar câmpurile necesare, fără cele
+interne sau sensibile, precum identificatorii interni, marcajele de timp sau informațiile
+despre proprietar. În al doilea rând, decuplează contractul API de structura bazei de date,
+astfel încât schema internă poate fi modificată fără a schimba forma datelor văzute de
+client, și invers. În plus, obiectele DTO de intrare sunt locul firesc în care se aplică
+regulile de validare, datele fiind verificate înainte de a ajunge la entități. Costul
+abordării este un plus de cod – clasele DTO și mapperele care le însoțesc –, însă claritatea
+și siguranța pe care le aduc justifică acest efort.
+
+Pe scenariul salonului \enquote{Eleganza}, când Maria își înscrie salonul, browserul trimite
+un obiect de intrare cu doar datele completate de ea – numele, categoria, adresa, moneda –,
+fără identificatorul intern sau e-mailul proprietarului, preluat din token-ul verificat. Pe
+server, un mapper transformă DTO-ul în entitatea \texttt{Business}, salvată împreună cu câmpurile
+gestionate intern (identificatorul unic, data creării). Invers, la vizualizarea afacerilor,
+serverul nu trimite entitatea, ci un obiect de răspuns cu doar informațiile utile interfeței.
 
 \subsection{Injecția de dependențe}
 
-Așa cum s-a menționat, platforma Spring construiește și \enquote{furnizează} singură
-obiectele de care are nevoie fiecare componentă, în loc ca acestea să și le creeze reciproc.
-Acest tipar, numit \textbf{injecție de dependențe}, reduce legăturile rigide dintre
-componente: o componentă declară doar de ce are nevoie, fără să se ocupe de modul în care
-acel obiect este creat. Beneficiul cel mai important apare la testare, unde dependențele
-reale pot fi înlocuite cu unele simulate.
+\textbf{Injecția de dependențe} (\textit{DI}) este tiparul prin care o
+componentă nu își creează singură obiectele de care are nevoie, ci le primește din exterior,
+gata construite. În TimeTag, această sarcină revine platformei Spring: ea construiește
+obiectele și le \enquote{furnizează} fiecărei componente care le declară, în loc ca acestea
+să și le instanțieze reciproc.
+
+Fără acest mecanism, fiecare componentă ar trebui să își creeze direct dependențele, legându-se
+strâns de implementările lor concrete; orice schimbare s-ar propaga în lanț. Prin injecție,
+o componentă declară doar \emph{de ce} are nevoie, nu și \emph{cum} se obține, ceea ce
+păstrează legăturile dintre părți slabe și ușor de modificat. Beneficiul se vede limpede la
+testare, unde o dependență reală poate fi înlocuită cu una simulată(mocked), fără a schimba codul
+componentei testate.
+
+În scenariul salonului \enquote{Eleganza}, când Maria cere ștergerea afacerii, controllerul
+are nevoie de serviciul care conține logica, iar serviciul are nevoie de componenta de acces
+la baza de date. Niciuna nu o creează pe cealaltă: Spring le construiește și le leagă singur,
+astfel încât controllerul primește un serviciu gata de folosit. La testarea regulii
+\enquote{doar proprietarul își poate șterge salonul}, accesul real la baza de date poate fi
+înlocuit cu unul simulat, verificând logica fără o bază de date adevărată.
