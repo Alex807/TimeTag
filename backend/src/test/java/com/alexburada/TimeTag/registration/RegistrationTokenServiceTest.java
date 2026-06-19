@@ -6,7 +6,6 @@ import com.alexburada.TimeTag.business.enums.SupportedCurrency;
 import com.alexburada.TimeTag.business.repository.BusinessRepository;
 import com.alexburada.TimeTag.exception.BusinessNotFoundException;
 import com.alexburada.TimeTag.exception.BusinessOwnershipException;
-import com.alexburada.TimeTag.exception.RegistrationTokenNotFoundException;
 import com.alexburada.TimeTag.registration.dto.CreateRegistrationTokenRequest;
 import com.alexburada.TimeTag.registration.dto.RegistrationTokenResponse;
 import com.alexburada.TimeTag.registration.entity.RegistrationToken;
@@ -72,15 +71,14 @@ class RegistrationTokenServiceTest {
 
     @Test
     void createToken_succeeds() {
-        CreateRegistrationTokenRequest request =
-                new CreateRegistrationTokenRequest(businessId, "owner@example.com", 10);
+        CreateRegistrationTokenRequest request = new CreateRegistrationTokenRequest(businessId, 10);
 
         when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
         when(tokenRepository.save(any(RegistrationToken.class))).thenReturn(token);
         when(registrationMapper.toTokenResponse(token)).thenReturn(
                 new RegistrationTokenResponse(token.getId(), businessId, "abc-12345", 10, 0, true, Instant.now()));
 
-        RegistrationTokenResponse response = service.createToken(request);
+        RegistrationTokenResponse response = service.createToken(request, "owner@example.com");
 
         assertThat(response).isNotNull();
         assertThat(response.maxUses()).isEqualTo(10);
@@ -93,7 +91,7 @@ class RegistrationTokenServiceTest {
         when(businessRepository.findById(businessId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.createToken(
-                new CreateRegistrationTokenRequest(businessId, "owner@example.com", 5)))
+                new CreateRegistrationTokenRequest(businessId, 5), "owner@example.com"))
                 .isInstanceOf(BusinessNotFoundException.class);
     }
 
@@ -102,28 +100,8 @@ class RegistrationTokenServiceTest {
         when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
 
         assertThatThrownBy(() -> service.createToken(
-                new CreateRegistrationTokenRequest(businessId, "hacker@evil.com", 5)))
+                new CreateRegistrationTokenRequest(businessId, 5), "hacker@evil.com"))
                 .isInstanceOf(BusinessOwnershipException.class);
-    }
-
-    @Test
-    void getToken_succeeds() {
-        when(tokenRepository.findById(token.getId())).thenReturn(Optional.of(token));
-        when(registrationMapper.toTokenResponse(token)).thenReturn(
-                new RegistrationTokenResponse(token.getId(), businessId, "abc-12345", 10, 0, true, Instant.now()));
-
-        RegistrationTokenResponse response = service.getToken(token.getId());
-
-        assertThat(response.tokenValue()).isEqualTo("abc-12345");
-    }
-
-    @Test
-    void getToken_notFound_throws() {
-        UUID unknownId = UUID.randomUUID();
-        when(tokenRepository.findById(unknownId)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> service.getToken(unknownId))
-                .isInstanceOf(RegistrationTokenNotFoundException.class);
     }
 
     @Test
@@ -147,4 +125,3 @@ class RegistrationTokenServiceTest {
                 .isInstanceOf(BusinessOwnershipException.class);
     }
 }
-

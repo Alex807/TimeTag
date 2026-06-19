@@ -13,7 +13,7 @@ const CURRENCIES = ["USD", "EUR", "GBP", "RON", "CAD", "AUD", "CHF", "JPY"];
 
 const PHONE_REGEX = /^\+?[0-9\s\-().]{7,30}$/;
 
-export default function EditBusinessForm({ business, ownerEmail, onSuccess }) {
+export default function EditBusinessForm({ business, onSuccess }) {
   const [form, setForm] = useState({});
   const [errors, setErrors] = useState({});
   const [serverErrors, setServerErrors] = useState([]);
@@ -121,7 +121,7 @@ export default function EditBusinessForm({ business, ownerEmail, onSuccess }) {
         payload.businessLogo = business.businessLogo;
       }
 
-      const updated = await updateBusiness(business.id, ownerEmail, payload);
+      const updated = await updateBusiness(business.id, payload);
       setSuccessMessage("Business updated successfully!");
       onSuccess(updated);
       navigate("/menu?view=list", {

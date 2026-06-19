@@ -23,14 +23,14 @@ public class BusinessServiceImpl implements BusinessService {
     private final BusinessMapper businessMapper;
 
     @Override
-    public BusinessResponse registerBusiness(BusinessRegistrationRequest request) {
+    public BusinessResponse registerBusiness(BusinessRegistrationRequest request, String ownerEmail) {
         if (businessRepository.existsByPrimaryEmail(request.primaryEmail())) {
             throw new BusinessAlreadyExistsException(
                     "A business with email '" + request.primaryEmail() + "' is already registered."
             );
         }
 
-        Business business = businessMapper.toEntity(request);
+        Business business = businessMapper.toEntity(request, ownerEmail);
         Business saved = businessRepository.save(business);
         return businessMapper.toResponse(saved);
     }

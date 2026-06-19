@@ -1,2 +1,39 @@
 \chapter{Concluzii}\label{cap:concluzii}
 \thispagestyle{pagestyle}
+
+Lucrarea a pornit de la o problemă concretă: afacerile mici bazate pe servicii nu dispun de
+un instrument simplu și accesibil prin care să își prezinte oferta în mediul online și să
+primească programări, fiind nevoite să recurgă în continuare la metode manuale sau la
+platforme comerciale prea complexe și costisitoare pentru nevoile lor. Ca răspuns la această
+problemă, obiectivul propus a fost proiectarea și realizarea unei platforme web prin care un
+proprietar își poate înregistra afacerea împreună cu angajații, iar clienții pot consulta
+serviciile oferite și își pot face singuri programări, direct din browser și la orice oră.
+
+Soluția anunțată în introducere a fost dusă la capăt în forma propusă. Aplicația TimeTag este
+construită ca un sistem client-server, cu o parte de server de tip API REST realizată în
+Spring Boot peste o bază de date PostgreSQL și o parte de client de tip pagină unică scrisă în
+React, cele două comunicând prin mesaje JSON. Autentificarea se face prin contul de Google,
+astfel încât utilizatorii nu trebuie să gestioneze o parolă separată. Funcționalitățile care
+formează nucleul aplicației – înregistrarea afacerii, gestiunea angajaților și programarea
+online – au fost implementate, acoperind exact problema identificată la început și păstrând în
+același timp simplitatea care diferențiază aplicația de platformele comerciale mai încărcate.
+
+Atingerea acestui obiectiv nu se sprijină doar pe prezența funcționalităților, ci și pe
+verificarea comportamentului lor corect, descrisă în \cref{cap:evaluare}. Logica de pe server
+a fost confirmată prin teste automate organizate pe două niveluri complementare: teste unitare,
+care verifică în detaliu regulile fiecărei operații cu dependențele izolate, și teste de
+integrare, care parcurg fluxul real al unei funcționalități, de la cererea HTTP până la baza
+de date. Pe exemplul reprezentativ al înregistrării unui angajat, cele două niveluri acoperă
+împreună atât cazurile obișnuite, cât și situațiile de eroare – o aprobare încercată de
+altcineva decât proprietarul sau o invitație al cărei număr de utilizări a fost epuizat – ceea
+ce arată că fluxurile esențiale ale aplicației se comportă conform așteptărilor.
+
+Dincolo de nucleul funcțional acoperit, rămân deschise mai multe direcții de dezvoltare
+ulterioară. Cele mai utile dintre ele, conturate și în urma comparației cu soluțiile existente,
+sunt reamintirile automate prin e-mail sau SMS, gestionarea anulărilor și a reprogramărilor,
+recenziile clienților și posibilitatea achitării unui avans la momentul programării. Pe partea
+de securitate, o îmbunătățire firească este verificarea criptografică a semnăturii token-ului
+primit de la Google, pe care serverul urmează să o adauge pentru a întări mecanismul de
+autentificare. Aceste extinderi ar apropia TimeTag de funcționalitatea platformelor consacrate,
+păstrând însă avantajul unei soluții proprii, simple și ușor de adaptat la nevoile unei singure
+afaceri.

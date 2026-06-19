@@ -98,11 +98,13 @@ class EmployeeRegistrationServiceTest {
     }
 
     // ─── createPendingRegistration ────────────────────────────────────────────
+    // Identity (email + name) now arrives as method arguments from the verified token,
+    // not from the request body.
 
     @Test
     void createPendingRegistration_succeeds() {
-        CreatePendingRegistrationRequest request = new CreatePendingRegistrationRequest(
-                "test-token-value", "John Doe", "https://img.url", "john@example.com");
+        CreatePendingRegistrationRequest request =
+                new CreatePendingRegistrationRequest("test-token-value", "https://img.url");
 
         when(tokenRepository.findByTokenValue("test-token-value")).thenReturn(Optional.of(activeToken));
         when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
@@ -115,7 +117,8 @@ class EmployeeRegistrationServiceTest {
                         "John Doe", "https://img.url", "john@example.com",
                         RegistrationStatus.PENDING, Instant.now(), Instant.now()));
 
-        PendingRegistrationResponse response = service.createPendingRegistration(request);
+        PendingRegistrationResponse response =
+                service.createPendingRegistration(request, "john@example.com", "John Doe");
 
         assertThat(response).isNotNull();
         assertThat(response.employeeName()).isEqualTo("John Doe");
@@ -131,7 +134,7 @@ class EmployeeRegistrationServiceTest {
         when(tokenRepository.findByTokenValue(anyString())).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.createPendingRegistration(
-                new CreatePendingRegistrationRequest("bad-token", "Jane", null, null)))
+                new CreatePendingRegistrationRequest("bad-token", null), "jane@example.com", "Jane"))
                 .isInstanceOf(RegistrationTokenNotFoundException.class);
     }
 
@@ -141,7 +144,7 @@ class EmployeeRegistrationServiceTest {
         when(tokenRepository.findByTokenValue("test-token-value")).thenReturn(Optional.of(activeToken));
 
         assertThatThrownBy(() -> service.createPendingRegistration(
-                new CreatePendingRegistrationRequest("test-token-value", "Jane", null, null)))
+                new CreatePendingRegistrationRequest("test-token-value", null), "jane@example.com", "Jane"))
                 .isInstanceOf(RegistrationTokenExhaustedException.class)
                 .hasMessageContaining("deactivated");
     }
@@ -152,7 +155,7 @@ class EmployeeRegistrationServiceTest {
         when(tokenRepository.findByTokenValue("test-token-value")).thenReturn(Optional.of(activeToken));
 
         assertThatThrownBy(() -> service.createPendingRegistration(
-                new CreatePendingRegistrationRequest("test-token-value", "Jane", null, null)))
+                new CreatePendingRegistrationRequest("test-token-value", null), "jane@example.com", "Jane"))
                 .isInstanceOf(RegistrationTokenExhaustedException.class)
                 .hasMessageContaining("maximum number of uses");
     }
@@ -168,10 +171,10 @@ class EmployeeRegistrationServiceTest {
         when(tokenRepository.save(any())).thenReturn(activeToken);
         when(registrationMapper.toPendingResponse(any())).thenReturn(
                 new PendingRegistrationResponse(registrationId, businessId, tokenId,
-                        "John Doe", null, null, RegistrationStatus.PENDING, Instant.now(), Instant.now()));
+                        "John Doe", null, "john@example.com", RegistrationStatus.PENDING, Instant.now(), Instant.now()));
 
         service.createPendingRegistration(
-                new CreatePendingRegistrationRequest("test-token-value", "John Doe", null, null));
+                new CreatePendingRegistrationRequest("test-token-value", null), "john@example.com", "John Doe");
 
         assertThat(activeToken.getUsedCount()).isEqualTo(5);
         assertThat(activeToken.isActive()).isFalse();
@@ -179,14 +182,12 @@ class EmployeeRegistrationServiceTest {
 
     @Test
     void createPendingRegistration_ownerEmail_throwsAndDoesNotConsumeUse() {
-        // Owner email matches the business owner (case-insensitive) -> must be rejected.
-        CreatePendingRegistrationRequest request = new CreatePendingRegistrationRequest(
-                "test-token-value", "The Owner", null, "OWNER@EXAMPLE.COM");
-
+        // Verified email matches the business owner (case-insensitive) -> must be rejected.
         when(tokenRepository.findByTokenValue("test-token-value")).thenReturn(Optional.of(activeToken));
         when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
 
-        assertThatThrownBy(() -> service.createPendingRegistration(request))
+        assertThatThrownBy(() -> service.createPendingRegistration(
+                new CreatePendingRegistrationRequest("test-token-value", null), "OWNER@EXAMPLE.COM", "The Owner"))
                 .isInstanceOf(OwnerCannotRegisterAsEmployeeException.class)
                 .hasMessageContaining("owner");
 
@@ -197,15 +198,13 @@ class EmployeeRegistrationServiceTest {
 
     @Test
     void createPendingRegistration_alreadyEmployee_throwsAndDoesNotConsumeUse() {
-        CreatePendingRegistrationRequest request = new CreatePendingRegistrationRequest(
-                "test-token-value", "John Doe", null, "john@example.com");
-
         when(tokenRepository.findByTokenValue("test-token-value")).thenReturn(Optional.of(activeToken));
         when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
         when(employeeRepository.existsByBusinessIdAndEmailIgnoreCase(businessId, "john@example.com"))
                 .thenReturn(true);
 
-        assertThatThrownBy(() -> service.createPendingRegistration(request))
+        assertThatThrownBy(() -> service.createPendingRegistration(
+                new CreatePendingRegistrationRequest("test-token-value", null), "john@example.com", "John Doe"))
                 .isInstanceOf(DuplicateRegistrationException.class)
                 .hasMessageContaining("already an employee");
 
@@ -217,9 +216,6 @@ class EmployeeRegistrationServiceTest {
 
     @Test
     void createPendingRegistration_alreadyPending_throwsAndDoesNotConsumeUse() {
-        CreatePendingRegistrationRequest request = new CreatePendingRegistrationRequest(
-                "test-token-value", "John Doe", null, "john@example.com");
-
         when(tokenRepository.findByTokenValue("test-token-value")).thenReturn(Optional.of(activeToken));
         when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
         when(employeeRepository.existsByBusinessIdAndEmailIgnoreCase(businessId, "john@example.com"))
@@ -227,7 +223,8 @@ class EmployeeRegistrationServiceTest {
         when(pendingRepo.existsByBusinessIdAndEmployeeEmailIgnoreCaseAndStatus(
                 businessId, "john@example.com", RegistrationStatus.PENDING)).thenReturn(true);
 
-        assertThatThrownBy(() -> service.createPendingRegistration(request))
+        assertThatThrownBy(() -> service.createPendingRegistration(
+                new CreatePendingRegistrationRequest("test-token-value", null), "john@example.com", "John Doe"))
                 .isInstanceOf(DuplicateRegistrationException.class)
                 .hasMessageContaining("pending registration request");
 
@@ -379,8 +376,7 @@ class EmployeeRegistrationServiceTest {
                 .updatedAt(Instant.now())
                 .build();
 
-        BulkApproveRequest request = new BulkApproveRequest(
-                businessId, "owner@example.com", List.of(registrationId, reg2Id));
+        BulkApproveRequest request = new BulkApproveRequest(businessId, List.of(registrationId, reg2Id));
 
         Employee emp1 = Employee.builder().id(UUID.randomUUID()).businessId(businessId)
                 .pendingRegistrationId(registrationId).name("John Doe").build();
@@ -396,7 +392,7 @@ class EmployeeRegistrationServiceTest {
         when(employeeRepository.save(emp2)).thenReturn(emp2);
         when(pendingRepo.save(any())).thenReturn(pendingRegistration);
 
-        BulkApproveResponse result = service.bulkApprove(request);
+        BulkApproveResponse result = service.bulkApprove(request, "owner@example.com");
 
         assertThat(result.totalRequested()).isEqualTo(2);
         assertThat(result.approved()).isEqualTo(2);
@@ -408,14 +404,13 @@ class EmployeeRegistrationServiceTest {
     void bulkApprove_skipsNonPendingRegistrations() {
         pendingRegistration.setStatus(RegistrationStatus.APPROVED);
 
-        BulkApproveRequest request = new BulkApproveRequest(
-                businessId, "owner@example.com", List.of(registrationId));
+        BulkApproveRequest request = new BulkApproveRequest(businessId, List.of(registrationId));
 
         when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
         when(pendingRepo.findByIdInAndBusinessId(List.of(registrationId), businessId))
                 .thenReturn(List.of(pendingRegistration));
 
-        BulkApproveResponse result = service.bulkApprove(request);
+        BulkApproveResponse result = service.bulkApprove(request, "owner@example.com");
 
         assertThat(result.approved()).isEqualTo(0);
         assertThat(result.skipped()).isEqualTo(1);
@@ -427,14 +422,13 @@ class EmployeeRegistrationServiceTest {
     void bulkApprove_marksNotFoundIdsAsFailed() {
         UUID unknownId = UUID.randomUUID();
 
-        BulkApproveRequest request = new BulkApproveRequest(
-                businessId, "owner@example.com", List.of(unknownId));
+        BulkApproveRequest request = new BulkApproveRequest(businessId, List.of(unknownId));
 
         when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
         when(pendingRepo.findByIdInAndBusinessId(List.of(unknownId), businessId))
                 .thenReturn(List.of()); // nothing found
 
-        BulkApproveResponse result = service.bulkApprove(request);
+        BulkApproveResponse result = service.bulkApprove(request, "owner@example.com");
 
         assertThat(result.approved()).isEqualTo(0);
         assertThat(result.results()).hasSize(1);
@@ -444,12 +438,11 @@ class EmployeeRegistrationServiceTest {
 
     @Test
     void bulkApprove_wrongOwner_throws() {
-        BulkApproveRequest request = new BulkApproveRequest(
-                businessId, "hacker@evil.com", List.of(registrationId));
+        BulkApproveRequest request = new BulkApproveRequest(businessId, List.of(registrationId));
 
         when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
 
-        assertThatThrownBy(() -> service.bulkApprove(request))
+        assertThatThrownBy(() -> service.bulkApprove(request, "hacker@evil.com"))
                 .isInstanceOf(BusinessOwnershipException.class);
     }
 
@@ -469,15 +462,14 @@ class EmployeeRegistrationServiceTest {
                 .updatedAt(Instant.now())
                 .build();
 
-        BulkRejectRequest request = new BulkRejectRequest(
-                businessId, "owner@example.com", List.of(registrationId, reg2Id));
+        BulkRejectRequest request = new BulkRejectRequest(businessId, List.of(registrationId, reg2Id));
 
         when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
         when(pendingRepo.findByIdInAndBusinessId(List.of(registrationId, reg2Id), businessId))
                 .thenReturn(List.of(pendingRegistration, pending2));
         when(pendingRepo.save(any())).thenReturn(pendingRegistration);
 
-        BulkRejectResponse result = service.bulkReject(request);
+        BulkRejectResponse result = service.bulkReject(request, "owner@example.com");
 
         assertThat(result.totalRequested()).isEqualTo(2);
         assertThat(result.rejected()).isEqualTo(2);
@@ -493,14 +485,13 @@ class EmployeeRegistrationServiceTest {
     void bulkReject_skipsNonPendingRegistrations() {
         pendingRegistration.setStatus(RegistrationStatus.APPROVED);
 
-        BulkRejectRequest request = new BulkRejectRequest(
-                businessId, "owner@example.com", List.of(registrationId));
+        BulkRejectRequest request = new BulkRejectRequest(businessId, List.of(registrationId));
 
         when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
         when(pendingRepo.findByIdInAndBusinessId(List.of(registrationId), businessId))
                 .thenReturn(List.of(pendingRegistration));
 
-        BulkRejectResponse result = service.bulkReject(request);
+        BulkRejectResponse result = service.bulkReject(request, "owner@example.com");
 
         assertThat(result.rejected()).isEqualTo(0);
         assertThat(result.skipped()).isEqualTo(1);
@@ -512,14 +503,13 @@ class EmployeeRegistrationServiceTest {
     void bulkReject_marksNotFoundIdsAsFailed() {
         UUID unknownId = UUID.randomUUID();
 
-        BulkRejectRequest request = new BulkRejectRequest(
-                businessId, "owner@example.com", List.of(unknownId));
+        BulkRejectRequest request = new BulkRejectRequest(businessId, List.of(unknownId));
 
         when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
         when(pendingRepo.findByIdInAndBusinessId(List.of(unknownId), businessId))
                 .thenReturn(List.of());
 
-        BulkRejectResponse result = service.bulkReject(request);
+        BulkRejectResponse result = service.bulkReject(request, "owner@example.com");
 
         assertThat(result.rejected()).isEqualTo(0);
         assertThat(result.results()).hasSize(1);
@@ -529,13 +519,11 @@ class EmployeeRegistrationServiceTest {
 
     @Test
     void bulkReject_wrongOwner_throws() {
-        BulkRejectRequest request = new BulkRejectRequest(
-                businessId, "hacker@evil.com", List.of(registrationId));
+        BulkRejectRequest request = new BulkRejectRequest(businessId, List.of(registrationId));
 
         when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
 
-        assertThatThrownBy(() -> service.bulkReject(request))
+        assertThatThrownBy(() -> service.bulkReject(request, "hacker@evil.com"))
                 .isInstanceOf(BusinessOwnershipException.class);
     }
 }
-

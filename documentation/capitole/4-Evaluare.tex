@@ -3,4 +3,128 @@
 
 \section{Testare}
 
+Corectitudinea părții de server a fost verificată în principal prin teste automate,
+organizate pe două niveluri complementare. Testele \emph{unitare} sunt rapide și izolate:
+ele verifică logica unei singure componente, cu toate dependențele acesteia înlocuite de
+obiecte simulate. Testele de \emph{integrare} sunt mai puține și mai lente, însă verifică
+ceea ce testele unitare nu pot – modul în care componentele reale funcționează împreună, de
+la cererea HTTP până la baza de date. Această împărțire se sprijină direct pe arhitectura
+stratificată și pe injecția de dependențe descrise în \cref{sec:concepte}: pentru că fiecare
+componentă primește din exterior obiectele de care depinde, acestea pot fi înlocuite cu
+ușurință de variante simulate atunci când componenta este testată izolat.
+
+Pentru ca prezentarea să rămână concretă, ambele niveluri sunt ilustrate pe aceeași
+funcționalitate: înregistrarea unui angajat într-o afacere. Este vorba de fluxul în care
+proprietarul afacerii creează o invitație de înregistrare cu un număr limitat de utilizări,
+un angajat își trimite datele pe baza acelei invitații, iar proprietarul aprobă cererea,
+moment în care angajatul este adăugat efectiv în sistem.
+
+\subsection{Testare unitară}
+
+Testele unitare verifică logica din stratul de \emph{service}, acolo unde se află regulile
+afacerii, fără a porni aplicația și fără a folosi o bază de date reală. Pentru ele se
+folosesc trei biblioteci care lucrează împreună: \textbf{JUnit~5} \cite{junit}, cadrul în
+care sunt definite și rulate testele; \textbf{Mockito} \cite{mockito}, care produce obiecte
+simulate (\textit{mock-uri}) pentru dependențele componentei testate; și \textbf{AssertJ}
+\cite{assertj}, care permite scrierea verificărilor într-o formă fluentă, apropiată de
+limbajul natural.
+
+În clasa de test, serviciul de înregistrare a angajaților primește, în locul dependențelor
+reale – cele trei \emph{repository}-uri, componenta de tip \emph{mapper} și serviciul de
+notificare – versiuni simulate, marcate cu adnotarea \texttt{@Mock} și injectate automat
+prin \texttt{@InjectMocks}. În acest fel, fiecare test stabilește dinainte cum se comportă
+aceste dependențe și verifică apoi reacția serviciului, fără ca baza de date sau celelalte
+componente să fie implicate cu adevărat.
+
+\Cref{code:test-unitar} prezintă testul pentru cazul în care o cerere de înregistrare este
+aprobată cu succes. Testul pregătește o cerere aflată în starea \enquote{în așteptare},
+stabilește ce returnează \emph{repository}-urile simulate (cererea căutată și afacerea
+asociată) și apelează metoda de aprobare. Verificările confirmă apoi că s-a construit un
+angajat pe baza datelor din cerere, că starea cererii a trecut în \enquote{aprobată} și că
+serviciul de notificare a fost apelat o singură dată.
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=\textwidth]{code-snipets/unit-test-approve.png}
+	\caption{Test unitar pentru aprobarea unei înregistrări de angajat}
+	\label{code:test-unitar}
+\end{code}
+
+În aceeași manieră sunt verificate și situațiile de eșec. Un test confirmă, de pildă, că o
+cerere de aprobare venită din partea cuiva care nu este proprietarul afacerii este respinsă
+printr-o excepție specifică, iar un altul, că o invitație al cărei număr de utilizări a fost
+epuizat nu mai poate fi folosită pentru o nouă înscriere. Dincolo de logica izolată a
+fiecărei componente, corectitudinea legăturii reale dintre controller, serviciu,
+\emph{repository} și baza de date este confirmată de testele de integrare.
+
+\subsection{Testare de integrare}
+
+Testele de integrare pornesc întregul context al aplicației și verifică funcționarea
+componentelor reale, împreună. Adnotarea \texttt{@SpringBootTest} încarcă aplicația Spring
+Boot \cite{walls2022spring} cu toate componentele sale, iar utilitarul \textbf{MockMvc} trimite
+cereri HTTP către punctele de acces reale ale API-ului, fără a fi nevoie ca un server să fie
+pornit efectiv pe un port.
+
+Singura componentă păstrată simulată este serviciul de notificare prin e-mail, înlocuit
+printr-un \emph{mock} cu adnotarea \texttt{@MockitoBean}, astfel încât testul să nu trimită
+notificări reale, dar să poată verifica faptul că ele ar fi fost declanșate la pașii
+potriviți. În locul bazei de date PostgreSQL folosite în producție, testele rulează pe o
+bază de date \textbf{H2} \cite{h2} ținută în memorie și configurată într-un mod compatibil
+cu PostgreSQL. Astfel, testele nu depind de un server de bază de date instalat separat, iar
+schema este recreată automat la fiecare rulare, pornind de la definițiile entităților.
+
+\Cref{code:test-integrare} prezintă testul care parcurge fluxul complet de înregistrare.
+Testul pregătește mai întâi o afacere în baza de date, apoi execută, una după alta, cele trei
+cereri HTTP reale: crearea invitației de către proprietar, trimiterea cererii de către
+angajat și aprobarea ei. După fiecare pas se verifică atât răspunsul HTTP – codul de stare și
+conținutul său – cât și starea efectivă a bazei de date: faptul că numărul de utilizări ale
+invitației a crescut, că cererea a ajuns în starea așteptată și că, la final, un angajat nou
+a fost într-adevăr salvat. Două teste suplimentare acoperă situațiile de eroare: o aprobare
+încercată de altcineva decât proprietarul este respinsă cu codul \texttt{403~Forbidden}, iar
+o cerere trimisă pe o invitație epuizată este respinsă cu codul
+\texttt{422~Unprocessable~Entity}.
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=\textwidth]{code-snipets/integration-test-flow.png}
+	\caption{Test de integrare pentru fluxul complet de înregistrare a unui angajat}
+	\label{code:test-integrare}
+\end{code}
+
+Privite împreună, cele două niveluri de testare se completează reciproc: testele unitare
+acoperă în detaliu ramurile de decizie din interiorul fiecărei operații, iar cele de
+integrare confirmă că fluxul principal funcționează cap la cap. \Cref{tab:teste} rezumă,
+pentru fiecare operație a funcționalității de înregistrare a angajaților, câte teste de
+fiecare fel au fost scrise.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{lcc}
+		\hline
+		\textbf{Scenariu (operație)} & \textbf{Teste unitare} & \textbf{Teste de integrare} \\
+		\hline
+		Creare token de înregistrare & 3 & 0 \\
+		Vizualizare token & 2 & 0 \\
+		Dezactivare token & 2 & 0 \\
+		Trimitere înregistrare în așteptare & 8 & 1 \\
+		Listare înregistrări în așteptare & 3 & 0 \\
+		Aprobarea unei înregistrări & 4 & 1 \\
+		Respingerea unei înregistrări & 2 & 0 \\
+		Aprobare în masă & 4 & 0 \\
+		Respingere în masă & 4 & 0 \\
+		Flux complet (end-to-end) & -- & 1 \\
+		\hline
+		\textbf{Total} & \textbf{32} & \textbf{3} \\
+		\hline
+	\end{tabular}
+	\caption{Numărul de teste unitare și de integrare pe operațiile funcționalității de
+		înregistrare a angajaților}
+	\label{tab:teste}
+\end{table}
+
+Se observă că efortul de testare unitară s-a concentrat pe operațiile cu cele mai multe
+cazuri de tratat – trimiterea unei cereri și aprobarea ei – în timp ce testele de integrare
+acoperă, printr-un singur parcurs complet și două verificări de eroare, lanțul esențial al
+funcționalității.
+
 \section{Validarea externă a soluției propuse}
