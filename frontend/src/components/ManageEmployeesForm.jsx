@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { getMyBusinesses, generateRegistrationToken } from "../api/businessApi";
+import {
+  getMyBusinesses,
+  generateRegistrationToken,
+  getEmployeesForBusiness,
+  updateEmployeeDescription,
+} from "../api/businessApi";
 
 export default function ManageEmployeesForm({ ownerEmail }) {
   const [businesses, setBusinesses] = useState([]);
@@ -10,6 +15,12 @@ export default function ManageEmployeesForm({ ownerEmail }) {
   const [generatedLink, setGeneratedLink] = useState("");
   const [generating, setGenerating] = useState(false);
   const [generateError, setGenerateError] = useState("");
+
+  // Employee profiles (descriptions shown to clients on the professional cards)
+  const [employees, setEmployees] = useState([]);
+  const [descDraft, setDescDraft] = useState({}); // employeeId -> description text
+  const [savingEmpId, setSavingEmpId] = useState(null);
+  const [empMsg, setEmpMsg] = useState("");
 
   useEffect(() => {
     const fetchBusinesses = async () => {
@@ -33,10 +44,44 @@ export default function ManageEmployeesForm({ ownerEmail }) {
     }
   }, [ownerEmail]);
 
+  // Load the selected business's employees so the owner can edit their client-facing description.
+  useEffect(() => {
+    if (!selectedBusinessId) return;
+    let cancelled = false;
+    const fetchEmployees = async () => {
+      setEmpMsg("");
+      try {
+        const data = await getEmployeesForBusiness(selectedBusinessId);
+        if (cancelled) return;
+        setEmployees(data);
+        setDescDraft(Object.fromEntries(data.map((emp) => [emp.id, emp.description || ""])));
+      } catch {
+        if (!cancelled) setEmployees([]);
+      }
+    };
+    fetchEmployees();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedBusinessId]);
+
   const selectedBusiness = useMemo(
     () => businesses.find((business) => String(business.id) === String(selectedBusinessId)),
     [businesses, selectedBusinessId]
   );
+
+  const handleSaveDescription = async (employeeId) => {
+    setSavingEmpId(employeeId);
+    setEmpMsg("");
+    try {
+      await updateEmployeeDescription(employeeId, descDraft[employeeId]);
+      setEmpMsg("Saved.");
+    } catch {
+      setEmpMsg("Could not save. Please try again.");
+    } finally {
+      setSavingEmpId(null);
+    }
+  };
 
   const handleGenerateLink = async () => {
     if (!selectedBusiness || !employeeCount) return;
@@ -127,6 +172,39 @@ export default function ManageEmployeesForm({ ownerEmail }) {
               <p className="text-xs text-slate-500">
                 Share this link with up to {employeeCount} employee(s). Each submission will require your approval before the employee gains access.
               </p>
+            </div>
+          )}
+
+          {employees.length > 0 && (
+            <div className="pt-5 border-t border-blue-100">
+              <h3 className="text-sm font-semibold text-slate-800 mb-1">Employee profiles</h3>
+              <p className="text-xs text-slate-500 mb-3">
+                The description shows on the client's "Select professional" cards (e.g. "Nails Artist").
+              </p>
+              {empMsg && <p className="text-xs text-slate-600 mb-2">{empMsg}</p>}
+              <div className="space-y-2">
+                {employees.map((emp) => (
+                  <div key={emp.id} className="flex items-center gap-2">
+                    <span className="w-28 shrink-0 text-sm text-slate-700 truncate">{emp.name}</span>
+                    <input
+                      type="text"
+                      value={descDraft[emp.id] ?? ""}
+                      onChange={(e) => setDescDraft((prev) => ({ ...prev, [emp.id]: e.target.value }))}
+                      placeholder="Role / description"
+                      maxLength={255}
+                      className="flex-1 border border-blue-200 rounded-lg px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleSaveDescription(emp.id)}
+                      disabled={savingEmpId === emp.id}
+                      className="px-3 py-1.5 text-sm bg-slate-900 hover:bg-slate-700 text-white rounded-lg transition-colors disabled:opacity-50"
+                    >
+                      {savingEmpId === emp.id ? "..." : "Save"}
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>

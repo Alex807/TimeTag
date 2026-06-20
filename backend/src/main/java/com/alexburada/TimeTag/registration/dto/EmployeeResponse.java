@@ -9,6 +9,7 @@ public record EmployeeResponse(
         String name,
         String imageUrl,
         String email,
+        String description,
         Instant createdAt
 ) {}
 

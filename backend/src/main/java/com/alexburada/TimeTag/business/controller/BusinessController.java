@@ -2,6 +2,7 @@ package com.alexburada.TimeTag.business.controller;
 
 import com.alexburada.TimeTag.business.dto.BusinessRegistrationRequest;
 import com.alexburada.TimeTag.business.dto.BusinessResponse;
+import com.alexburada.TimeTag.business.dto.BusinessSummaryResponse;
 import com.alexburada.TimeTag.business.dto.BusinessUpdateRequest;
 import com.alexburada.TimeTag.business.service.BusinessService;
 import com.alexburada.TimeTag.security.AuthenticatedUser;
@@ -52,6 +53,15 @@ public class BusinessController {
     ) {
         List<BusinessResponse> businesses = businessService.getBusinessesByOwner(user.email());
         return ResponseEntity.ok(businesses);
+    }
+
+    /**
+     * GET /api/v1/business/{id}
+     * Public-facing business profile for clients (no ownership check).
+     */
+    @GetMapping("/{id}")
+    public ResponseEntity<BusinessSummaryResponse> getBusiness(@PathVariable UUID id) {
+        return ResponseEntity.ok(businessService.getBusinessSummary(id));
     }
 
     /**

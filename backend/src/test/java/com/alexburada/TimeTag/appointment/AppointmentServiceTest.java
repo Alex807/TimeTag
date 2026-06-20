@@ -1,0 +1,317 @@
+package com.alexburada.TimeTag.appointment;
+
+import com.alexburada.TimeTag.appointment.dto.AppointmentResponse;
+import com.alexburada.TimeTag.appointment.dto.CreateAppointmentRequest;
+import com.alexburada.TimeTag.appointment.dto.OwnerAppointmentResponse;
+import com.alexburada.TimeTag.appointment.entity.Appointment;
+import com.alexburada.TimeTag.appointment.enums.AppointmentStatus;
+import com.alexburada.TimeTag.appointment.mapper.AppointmentMapper;
+import com.alexburada.TimeTag.appointment.repository.AppointmentRepository;
+import com.alexburada.TimeTag.appointment.service.AppointmentServiceImpl;
+import com.alexburada.TimeTag.availability.dto.AvailableSlotsResponse;
+import com.alexburada.TimeTag.availability.dto.EmployeeSlots;
+import com.alexburada.TimeTag.availability.service.SlotService;
+import com.alexburada.TimeTag.business.entity.Business;
+import com.alexburada.TimeTag.business.enums.BusinessCategory;
+import com.alexburada.TimeTag.business.enums.SupportedCurrency;
+import com.alexburada.TimeTag.business.repository.BusinessRepository;
+import com.alexburada.TimeTag.exception.AppointmentAccessException;
+import com.alexburada.TimeTag.exception.AppointmentNotCancellableException;
+import com.alexburada.TimeTag.exception.AppointmentNotFoundException;
+import com.alexburada.TimeTag.exception.BusinessOwnershipException;
+import com.alexburada.TimeTag.exception.ClientScheduleConflictException;
+import com.alexburada.TimeTag.exception.EmployeeNotFoundException;
+import com.alexburada.TimeTag.exception.EmployeeNotQualifiedException;
+import com.alexburada.TimeTag.exception.ServiceNotFoundException;
+import com.alexburada.TimeTag.exception.SlotUnavailableException;
+import com.alexburada.TimeTag.offering.entity.Service;
+import com.alexburada.TimeTag.offering.enums.ServiceCategory;
+import com.alexburada.TimeTag.offering.repository.ServiceRepository;
+import com.alexburada.TimeTag.registration.entity.Employee;
+import com.alexburada.TimeTag.registration.notification.EmailNotificationService;
+import com.alexburada.TimeTag.registration.repository.EmployeeRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class AppointmentServiceTest {
+
+    private static final ZoneId BUCHAREST = ZoneId.of("Europe/Bucharest");
+    private static final String CLIENT_EMAIL = "client@example.com";
+    private static final String CLIENT_NAME = "Client One";
+
+    @Mock private ServiceRepository serviceRepository;
+    @Mock private EmployeeRepository employeeRepository;
+    @Mock private AppointmentRepository appointmentRepository;
+    @Mock private SlotService slotService;
+    @Mock private AppointmentMapper appointmentMapper;
+    @Mock private BusinessRepository businessRepository;
+    @Mock private EmailNotificationService emailNotificationService;
+
+    @InjectMocks
+    private AppointmentServiceImpl appointmentService;
+
+    private static final String OWNER_EMAIL = "owner@example.com";
+
+    private UUID serviceId;
+    private UUID employeeId;
+    private UUID businessId;
+    private Service service;
+    private Employee employee;
+    private Business business;
+    private Instant start;
+    private CreateAppointmentRequest request;
+
+    @BeforeEach
+    void setUp() {
+        serviceId = UUID.randomUUID();
+        employeeId = UUID.randomUUID();
+        businessId = UUID.randomUUID();
+
+        service = Service.builder()
+                .id(serviceId)
+                .name("Haircut")
+                .price(new BigDecimal("50.00"))
+                .durationMinutes(30)
+                .category(ServiceCategory.HAIR)
+                .active(true)
+                .build();
+
+        employee = Employee.builder().id(employeeId).businessId(businessId).name("Ana Pop").build();
+
+        business = Business.builder()
+                .id(businessId)
+                .ownerEmail(OWNER_EMAIL)
+                .businessName("Acme Salon")
+                .primaryEmail("contact@acme.com")
+                .primaryPhoneNumber("0700000000")
+                .businessCategory(BusinessCategory.BEAUTY)
+                .currency(SupportedCurrency.RON)
+                .build();
+        service.setBusiness(business); // so booking-confirmed notification can read the business name
+
+        start = LocalDate.of(2026, 6, 22).atTime(10, 0).atZone(BUCHAREST).toInstant();
+        request = new CreateAppointmentRequest(serviceId, employeeId, start, "note");
+    }
+
+    private AvailableSlotsResponse slotsFor(List<Instant> slots) {
+        return new AvailableSlotsResponse(
+                LocalDate.of(2026, 6, 22), 30,
+                List.of(new EmployeeSlots(employeeId, "Ana Pop", slots)));
+    }
+
+    @Test
+    void createAppointment_succeeds() {
+        Appointment entity = Appointment.builder().id(UUID.randomUUID()).build();
+        AppointmentResponse expected = new AppointmentResponse(
+                entity.getId(), UUID.randomUUID(), "Acme", serviceId, "Haircut", new BigDecimal("50.00"),
+                employeeId, "Ana Pop", start, start.plusSeconds(1800), AppointmentStatus.CONFIRMED, "note", Instant.now());
+
+        when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
+        when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
+        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class)))
+                .thenReturn(slotsFor(List.of(start)));
+        when(appointmentRepository.countClientOverlapping(
+                eq(CLIENT_EMAIL), eq(AppointmentStatus.CONFIRMED), any(), any())).thenReturn(0L);
+        when(appointmentMapper.toEntity(eq(service), eq(employee), eq(CLIENT_EMAIL), eq(CLIENT_NAME), any(), any(), any()))
+                .thenReturn(entity);
+        when(appointmentRepository.save(entity)).thenReturn(entity);
+        when(appointmentMapper.toResponse(entity)).thenReturn(expected);
+
+        AppointmentResponse result = appointmentService.createAppointment(request, CLIENT_EMAIL, CLIENT_NAME);
+
+        assertThat(result).isEqualTo(expected);
+        assertThat(result.status()).isEqualTo(AppointmentStatus.CONFIRMED);
+        verify(appointmentRepository).save(entity);
+    }
+
+    @Test
+    void createAppointment_serviceNotFound_throws() {
+        when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> appointmentService.createAppointment(request, CLIENT_EMAIL, CLIENT_NAME))
+                .isInstanceOf(ServiceNotFoundException.class);
+        verify(appointmentRepository, never()).save(any());
+    }
+
+    @Test
+    void createAppointment_employeeNotFound_throws() {
+        when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
+        when(employeeRepository.findById(employeeId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> appointmentService.createAppointment(request, CLIENT_EMAIL, CLIENT_NAME))
+                .isInstanceOf(EmployeeNotFoundException.class);
+        verify(appointmentRepository, never()).save(any());
+    }
+
+    @Test
+    void createAppointment_employeeNotQualified_propagates() {
+        when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
+        when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
+        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class)))
+                .thenThrow(new EmployeeNotQualifiedException("not qualified"));
+
+        assertThatThrownBy(() -> appointmentService.createAppointment(request, CLIENT_EMAIL, CLIENT_NAME))
+                .isInstanceOf(EmployeeNotQualifiedException.class);
+        verify(appointmentRepository, never()).save(any());
+    }
+
+    @Test
+    void createAppointment_slotNotFree_throwsSlotUnavailable() {
+        when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
+        when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
+        // The requested start is not among the employee's free slots.
+        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class)))
+                .thenReturn(slotsFor(List.of()));
+
+        assertThatThrownBy(() -> appointmentService.createAppointment(request, CLIENT_EMAIL, CLIENT_NAME))
+                .isInstanceOf(SlotUnavailableException.class);
+        verify(appointmentRepository, never()).countClientOverlapping(any(), any(), any(), any());
+        verify(appointmentRepository, never()).save(any());
+    }
+
+    @Test
+    void createAppointment_clientHasOverlappingAppointment_throwsConflict() {
+        when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
+        when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
+        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class)))
+                .thenReturn(slotsFor(List.of(start)));
+        // Client already booked elsewhere at this time.
+        when(appointmentRepository.countClientOverlapping(
+                eq(CLIENT_EMAIL), eq(AppointmentStatus.CONFIRMED), any(), any())).thenReturn(1L);
+
+        assertThatThrownBy(() -> appointmentService.createAppointment(request, CLIENT_EMAIL, CLIENT_NAME))
+                .isInstanceOf(ClientScheduleConflictException.class);
+        verify(appointmentRepository, never()).save(any());
+    }
+
+    // ── My appointments + cancel ──────────────────────────────────────────────
+
+    @Test
+    void getMyAppointments_returnsMappedList() {
+        Appointment appt = Appointment.builder()
+                .id(UUID.randomUUID()).clientEmail(CLIENT_EMAIL).status(AppointmentStatus.CONFIRMED)
+                .startTime(start).endTime(start.plusSeconds(1800)).build();
+        AppointmentResponse resp = new AppointmentResponse(
+                appt.getId(), UUID.randomUUID(), "Acme", serviceId, "Haircut", new BigDecimal("50.00"),
+                employeeId, "Ana Pop", start, start.plusSeconds(1800), AppointmentStatus.CONFIRMED, null, Instant.now());
+
+        when(appointmentRepository.findByClientEmailIgnoreCaseOrderByStartTimeDesc(CLIENT_EMAIL))
+                .thenReturn(List.of(appt));
+        when(appointmentMapper.toResponse(appt)).thenReturn(resp);
+
+        List<AppointmentResponse> result = appointmentService.getMyAppointments(CLIENT_EMAIL);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).serviceName()).isEqualTo("Haircut");
+    }
+
+    @Test
+    void cancelAppointment_succeeds() {
+        UUID apptId = UUID.randomUUID();
+        Appointment appt = Appointment.builder()
+                .id(apptId).clientEmail(CLIENT_EMAIL).status(AppointmentStatus.CONFIRMED)
+                .business(business).service(service).startTime(start).build();
+        when(appointmentRepository.findById(apptId)).thenReturn(Optional.of(appt));
+        when(appointmentRepository.save(appt)).thenReturn(appt);
+
+        appointmentService.cancelAppointment(apptId, CLIENT_EMAIL);
+
+        assertThat(appt.getStatus()).isEqualTo(AppointmentStatus.CANCELLED);
+        verify(appointmentRepository).save(appt);
+    }
+
+    @Test
+    void cancelAppointment_notFound_throws() {
+        UUID apptId = UUID.randomUUID();
+        when(appointmentRepository.findById(apptId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> appointmentService.cancelAppointment(apptId, CLIENT_EMAIL))
+                .isInstanceOf(AppointmentNotFoundException.class);
+    }
+
+    @Test
+    void cancelAppointment_notOwner_throws() {
+        UUID apptId = UUID.randomUUID();
+        Appointment appt = Appointment.builder()
+                .id(apptId).clientEmail("someone.else@example.com").status(AppointmentStatus.CONFIRMED).build();
+        when(appointmentRepository.findById(apptId)).thenReturn(Optional.of(appt));
+
+        assertThatThrownBy(() -> appointmentService.cancelAppointment(apptId, CLIENT_EMAIL))
+                .isInstanceOf(AppointmentAccessException.class);
+        verify(appointmentRepository, never()).save(any());
+    }
+
+    @Test
+    void cancelAppointment_notConfirmed_throws() {
+        UUID apptId = UUID.randomUUID();
+        Appointment appt = Appointment.builder()
+                .id(apptId).clientEmail(CLIENT_EMAIL).status(AppointmentStatus.CANCELLED).build();
+        when(appointmentRepository.findById(apptId)).thenReturn(Optional.of(appt));
+
+        assertThatThrownBy(() -> appointmentService.cancelAppointment(apptId, CLIENT_EMAIL))
+                .isInstanceOf(AppointmentNotCancellableException.class);
+        verify(appointmentRepository, never()).save(any());
+    }
+
+    // ── Owner calendar ────────────────────────────────────────────────────────
+
+    @Test
+    void getEmployeeCalendar_succeeds() {
+        LocalDate weekStart = LocalDate.of(2026, 6, 15);
+        Appointment appt = Appointment.builder()
+                .id(UUID.randomUUID()).employee(employee).clientName("Bob").clientEmail("bob@example.com")
+                .status(AppointmentStatus.CONFIRMED).startTime(start).endTime(start.plusSeconds(1800)).build();
+        OwnerAppointmentResponse resp = new OwnerAppointmentResponse(
+                appt.getId(), employeeId, "Bob", "bob@example.com", "Haircut",
+                start, start.plusSeconds(1800), AppointmentStatus.CONFIRMED, null);
+
+        when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
+        when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
+        when(appointmentRepository.findCalendarAppointments(
+                eq(employeeId), eq(AppointmentStatus.CONFIRMED), any(), any())).thenReturn(List.of(appt));
+        when(appointmentMapper.toOwnerResponse(appt)).thenReturn(resp);
+
+        List<OwnerAppointmentResponse> result =
+                appointmentService.getEmployeeCalendar(employeeId, OWNER_EMAIL, weekStart);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).clientName()).isEqualTo("Bob");
+    }
+
+    @Test
+    void getEmployeeCalendar_wrongOwner_throws() {
+        when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
+        when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
+
+        assertThatThrownBy(() ->
+                appointmentService.getEmployeeCalendar(employeeId, "hacker@evil.com", LocalDate.of(2026, 6, 15)))
+                .isInstanceOf(BusinessOwnershipException.class);
+    }
+
+    @Test
+    void getEmployeeCalendar_employeeNotFound_throws() {
+        when(employeeRepository.findById(employeeId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() ->
+                appointmentService.getEmployeeCalendar(employeeId, OWNER_EMAIL, LocalDate.of(2026, 6, 15)))
+                .isInstanceOf(EmployeeNotFoundException.class);
+    }
+}

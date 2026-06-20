@@ -91,6 +91,15 @@ export default function ClientPage() {
                       <button
                         onClick={() => {
                           setMenuOpen(false);
+                          navigate("/appointments");
+                        }}
+                        className="w-full text-left px-4 py-2.5 text-sm text-white hover:bg-white/10 transition-colors cursor-pointer"
+                      >
+                        My appointments
+                      </button>
+                      <button
+                        onClick={() => {
+                          setMenuOpen(false);
                           logout();
                         }}
                         className="w-full text-left px-4 py-2.5 text-sm text-white hover:bg-white/10 transition-colors cursor-pointer"
@@ -156,7 +165,10 @@ export default function ClientPage() {
             </div>
 
             <div className="flex items-center px-4 py-3">
-              <button className="bg-white text-[#464775] px-5 py-2 rounded-md text-sm font-semibold hover:bg-white/90 transition-colors cursor-pointer">
+              <button
+                onClick={() => (token ? navigate("/search") : setShowLoginModal(true))}
+                className="bg-white text-[#464775] px-5 py-2 rounded-md text-sm font-semibold hover:bg-white/90 transition-colors cursor-pointer"
+              >
                 Search
               </button>
             </div>

@@ -1,0 +1,209 @@
+package com.alexburada.TimeTag.offering.service;
+
+import com.alexburada.TimeTag.business.entity.Business;
+import com.alexburada.TimeTag.business.mapper.BusinessMapper;
+import com.alexburada.TimeTag.business.repository.BusinessRepository;
+import com.alexburada.TimeTag.exception.BusinessNotFoundException;
+import com.alexburada.TimeTag.exception.BusinessOwnershipException;
+import com.alexburada.TimeTag.exception.EmployeeNotFoundException;
+import com.alexburada.TimeTag.exception.EmployeeServiceMismatchException;
+import com.alexburada.TimeTag.exception.ServiceNotFoundException;
+import com.alexburada.TimeTag.offering.dto.AssignEmployeeRequest;
+import com.alexburada.TimeTag.offering.dto.AssignedEmployeeResponse;
+import com.alexburada.TimeTag.offering.dto.BusinessSearchResultResponse;
+import com.alexburada.TimeTag.offering.dto.ProfessionalResponse;
+import com.alexburada.TimeTag.offering.dto.ServiceCreateRequest;
+import com.alexburada.TimeTag.offering.dto.ServiceResponse;
+import com.alexburada.TimeTag.offering.dto.ServiceUpdateRequest;
+import com.alexburada.TimeTag.offering.entity.EmployeeService;
+import com.alexburada.TimeTag.offering.entity.Service;
+import com.alexburada.TimeTag.offering.enums.ServiceCategory;
+import com.alexburada.TimeTag.offering.mapper.ServiceMapper;
+import com.alexburada.TimeTag.offering.repository.EmployeeServiceRepository;
+import com.alexburada.TimeTag.offering.repository.ServiceRepository;
+import com.alexburada.TimeTag.registration.entity.Employee;
+import com.alexburada.TimeTag.registration.repository.EmployeeRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+// The @Service stereotype is fully qualified here to avoid a name clash with the
+// offering "Service" entity that this class works with.
+@org.springframework.stereotype.Service
+@RequiredArgsConstructor
+public class OfferingServiceImpl implements OfferingService {
+
+    private final ServiceRepository serviceRepository;
+    private final BusinessRepository businessRepository;
+    private final ServiceMapper serviceMapper;
+    private final EmployeeServiceRepository employeeServiceRepository;
+    private final EmployeeRepository employeeRepository;
+    private final BusinessMapper businessMapper;
+
+    @Override
+    public ServiceResponse createService(ServiceCreateRequest request, String ownerEmail) {
+        Business business = loadOwnedBusiness(request.businessId(), ownerEmail);
+
+        Service service = serviceMapper.toEntity(request, business);
+        Service saved = serviceRepository.save(service);
+        return serviceMapper.toResponse(saved);
+    }
+
+    @Override
+    public List<ServiceResponse> getServicesByBusiness(UUID businessId, String ownerEmail) {
+        loadOwnedBusiness(businessId, ownerEmail);
+
+        return serviceRepository.findByBusiness_IdAndActiveTrue(businessId)
+                .stream()
+                .map(serviceMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public ServiceResponse updateService(UUID serviceId, String ownerEmail, ServiceUpdateRequest request) {
+        Service service = loadOwnedService(serviceId, ownerEmail);
+
+        serviceMapper.applyUpdate(request, service);
+        Service saved = serviceRepository.save(service);
+        return serviceMapper.toResponse(saved);
+    }
+
+    @Override
+    @Transactional
+    public void deleteService(UUID serviceId, String ownerEmail) {
+        Service service = loadOwnedService(serviceId, ownerEmail);
+
+        service.setActive(false);
+        serviceRepository.save(service);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AssignedEmployeeResponse> getEmployeesForService(UUID serviceId, String ownerEmail) {
+        Service service = loadOwnedService(serviceId, ownerEmail);
+
+        return employeeServiceRepository.findWithEmployeeByServiceId(service.getId())
+                .stream()
+                .map(link -> {
+                    Employee employee = link.getEmployee();
+                    return new AssignedEmployeeResponse(employee.getId(), employee.getName(), employee.getImageUrl());
+                })
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public AssignedEmployeeResponse assignEmployee(UUID serviceId, String ownerEmail, AssignEmployeeRequest request) {
+        Service service = loadOwnedService(serviceId, ownerEmail);
+
+        Employee employee = employeeRepository.findById(request.employeeId())
+                .orElseThrow(() -> new EmployeeNotFoundException(
+                        "Employee with id '" + request.employeeId() + "' not found."));
+
+        // The employee must work for the same business that owns the service.
+        if (!employee.getBusinessId().equals(service.getBusiness().getId())) {
+            throw new EmployeeServiceMismatchException(
+                    "This employee does not belong to the same business as the service.");
+        }
+
+        // Idempotent: assigning an already-assigned employee just returns the existing link.
+        if (!employeeServiceRepository.existsByEmployee_IdAndService_Id(employee.getId(), service.getId())) {
+            EmployeeService link = EmployeeService.builder()
+                    .employee(employee)
+                    .service(service)
+                    .build();
+            employeeServiceRepository.save(link);
+        }
+
+        return new AssignedEmployeeResponse(employee.getId(), employee.getName(), employee.getImageUrl());
+    }
+
+    @Override
+    @Transactional
+    public void unassignEmployee(UUID serviceId, UUID employeeId, String ownerEmail) {
+        Service service = loadOwnedService(serviceId, ownerEmail);
+
+        // Idempotent: deletes the link if present, no-op otherwise.
+        employeeServiceRepository.deleteByEmployee_IdAndService_Id(employeeId, service.getId());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<BusinessSearchResultResponse> searchServices(String query, ServiceCategory category) {
+        String q = (query == null || query.isBlank()) ? null : query.trim();
+
+        // Group the matching services by their business (query is ordered by business name).
+        Map<UUID, List<Service>> byBusiness = serviceRepository.searchActiveServices(q, category)
+                .stream()
+                .collect(Collectors.groupingBy(
+                        service -> service.getBusiness().getId(),
+                        LinkedHashMap::new,
+                        Collectors.toList()));
+
+        return byBusiness.values().stream()
+                .map(group -> new BusinessSearchResultResponse(
+                        businessMapper.toSummary(group.get(0).getBusiness()),
+                        group.stream().map(serviceMapper::toResponse).toList()))
+                .toList();
+    }
+
+    @Override
+    public List<ServiceResponse> getActiveServicesForBusiness(UUID businessId) {
+        return serviceRepository.findByBusiness_IdAndActiveTrue(businessId)
+                .stream()
+                .map(serviceMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ProfessionalResponse> getProfessionalsForService(UUID serviceId) {
+        return employeeServiceRepository.findWithEmployeeByServiceId(serviceId)
+                .stream()
+                .map(link -> {
+                    Employee employee = link.getEmployee();
+                    return new ProfessionalResponse(
+                            employee.getId(), employee.getName(), employee.getImageUrl(), employee.getDescription());
+                })
+                .toList();
+    }
+
+    /**
+     * Loads a business and verifies the caller owns it, mirroring the ownership checks in
+     * BusinessServiceImpl. Throws 404 if missing, 403 if the caller is not the owner.
+     */
+    private Business loadOwnedBusiness(UUID businessId, String ownerEmail) {
+        Business business = businessRepository.findById(businessId)
+                .orElseThrow(() -> new BusinessNotFoundException(
+                        "Business with id '" + businessId + "' not found."));
+
+        if (!business.getOwnerEmail().equalsIgnoreCase(ownerEmail)) {
+            throw new BusinessOwnershipException(
+                    "You do not have permission to manage services for this business.");
+        }
+        return business;
+    }
+
+    /**
+     * Loads an active service and verifies the caller owns the business it belongs to.
+     * Reading {@code service.getBusiness().getOwnerEmail()} initialises the lazy business,
+     * so the update/delete callers are @Transactional to keep the session open.
+     */
+    private Service loadOwnedService(UUID serviceId, String ownerEmail) {
+        Service service = serviceRepository.findByIdAndActiveTrue(serviceId)
+                .orElseThrow(() -> new ServiceNotFoundException(
+                        "Service with id '" + serviceId + "' not found."));
+
+        if (!service.getBusiness().getOwnerEmail().equalsIgnoreCase(ownerEmail)) {
+            throw new BusinessOwnershipException(
+                    "You do not have permission to manage this service.");
+        }
+        return service;
+    }
+}
