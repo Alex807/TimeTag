@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
 import { useAuth } from "../context/AuthContext";
+import SearchBar from "../components/SearchBar";
 
 export default function ClientPage() {
   const { token, user, login, logout } = useAuth();
@@ -17,6 +18,16 @@ export default function ClientPage() {
   const handleError = () => {
     setShowLoginModal(false);
     alert("Login failed. Please try again.");
+  };
+
+  // Anonymous search: carry the criteria in the query string to the results page.
+  const handleSearch = (criteria) => {
+    const params = new URLSearchParams();
+    Object.entries(criteria).forEach(([key, value]) => {
+      if (value) params.set(key, value);
+    });
+    const qs = params.toString();
+    navigate(qs ? `/search?${qs}` : "/search");
   };
 
   return (
@@ -130,7 +141,7 @@ export default function ClientPage() {
         </div>
       </nav>
 
-      <main className="max-w-3xl mx-auto px-6 pt-10 pb-6">
+      <main className="max-w-[52.8rem] mx-auto px-6 pt-10 pb-6">
         <div className="mb-12">
           <h1 className="text-5xl md:text-6xl font-bold text-white leading-[1.05] drop-shadow">
             <span className="brand-shine brand-word-time">Time</span> your day,<br />
@@ -141,39 +152,7 @@ export default function ClientPage() {
           </p>
         </div>
 
-        <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-lg shadow-lg overflow-hidden">
-          <div className="flex items-stretch divide-x divide-white/15">
-            <div className="flex items-center gap-2 px-5 py-4 flex-1 hover:bg-white/10 transition-colors cursor-pointer">
-              <svg className="w-4 h-4 text-white/60 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" />
-              </svg>
-              <span className="text-white/80 text-sm select-none">All treatments</span>
-            </div>
-
-            <div className="flex items-center gap-2 px-5 py-4 flex-1 hover:bg-white/10 transition-colors cursor-pointer">
-              <svg className="w-4 h-4 text-white/60 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 2C8.686 2 6 4.686 6 8c0 4.5 6 12 6 12s6-7.5 6-12c0-3.314-2.686-6-6-6zm0 8a2 2 0 110-4 2 2 0 010 4z" />
-              </svg>
-              <span className="text-white/80 text-sm select-none">Current location</span>
-            </div>
-
-            <div className="flex items-center gap-2 px-5 py-4 flex-1 hover:bg-white/10 transition-colors cursor-pointer">
-              <svg className="w-4 h-4 text-white/60 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              <span className="text-white/80 text-sm select-none">Any time</span>
-            </div>
-
-            <div className="flex items-center px-4 py-3">
-              <button
-                onClick={() => (token ? navigate("/search") : setShowLoginModal(true))}
-                className="bg-white text-[#464775] px-5 py-2 rounded-md text-sm font-semibold hover:bg-white/90 transition-colors cursor-pointer"
-              >
-                Search
-              </button>
-            </div>
-          </div>
-        </div>
+        <SearchBar onSubmit={handleSearch} />
       </main>
 
       {showLoginModal && (

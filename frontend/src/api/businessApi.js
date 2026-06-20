@@ -179,14 +179,39 @@ export const getEmployeeCalendar = async (employeeId, weekStart) => {
   return response.data; // [OwnerAppointmentResponse]
 };
 
-// --- Client discovery (booking flow reads) ---
+// --- Client discovery (landing search + booking flow reads) ---
 
-export const searchServices = async (q, category) => {
+export const searchServices = async ({ q, category, location, date, from, to } = {}) => {
   const params = {};
   if (q) params.q = q;
   if (category) params.category = category;
+  if (location) params.location = location;
+  if (date) params.date = date; // "YYYY-MM-DD"
+  if (from) params.from = from; // "HH:mm"
+  if (to) params.to = to; // "HH:mm"
   const response = await api.get("/search/services", { params });
   // [{ business: { id, businessName, businessLogo, category, address, currency }, matchingServices: [...] }]
+  return response.data;
+};
+
+// Selectable service categories for the search bar / owner forms: [{ value, label }]. Public.
+export const getCategories = async () => {
+  const response = await api.get("/categories");
+  return response.data;
+};
+
+// Live service-name suggestions: ["Men's haircut", ...]. Optionally narrowed by category. Public.
+export const getServiceSuggestions = async (q, category) => {
+  const params = {};
+  if (q) params.q = q;
+  if (category) params.category = category;
+  const response = await api.get("/services/suggestions", { params });
+  return response.data;
+};
+
+// Romanian locality autocomplete: [{ name }], most populous first. Public.
+export const getLocations = async (q) => {
+  const response = await api.get("/locations", { params: { q } });
   return response.data;
 };
 

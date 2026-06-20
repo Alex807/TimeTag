@@ -11,6 +11,7 @@ import com.alexburada.TimeTag.exception.ServiceNotFoundException;
 import com.alexburada.TimeTag.offering.dto.AssignEmployeeRequest;
 import com.alexburada.TimeTag.offering.dto.AssignedEmployeeResponse;
 import com.alexburada.TimeTag.offering.dto.BusinessSearchResultResponse;
+import com.alexburada.TimeTag.offering.dto.CategoryResponse;
 import com.alexburada.TimeTag.offering.dto.ProfessionalResponse;
 import com.alexburada.TimeTag.offering.dto.ServiceCreateRequest;
 import com.alexburada.TimeTag.offering.dto.ServiceResponse;
@@ -26,6 +27,10 @@ import com.alexburada.TimeTag.registration.repository.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +42,9 @@ import java.util.stream.Collectors;
 @org.springframework.stereotype.Service
 @RequiredArgsConstructor
 public class OfferingServiceImpl implements OfferingService {
+
+    /** Cap on the live service-name suggestions returned to the search bar. */
+    private static final int SUGGESTION_LIMIT = 10;
 
     private final ServiceRepository serviceRepository;
     private final BusinessRepository businessRepository;
@@ -135,12 +143,24 @@ public class OfferingServiceImpl implements OfferingService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<BusinessSearchResultResponse> searchServices(String query, ServiceCategory category) {
-        String q = (query == null || query.isBlank()) ? null : query.trim();
+    public List<BusinessSearchResultResponse> searchServices(String query, ServiceCategory category, String location,
+                                                             LocalDate date, LocalTime from, LocalTime to) {
+        String q = blankToNull(query);
+        String city = blankToNull(location);
+
+        // "Any time" = no date, or a date with no from/to window: skip the availability filter.
+        List<Service> matches;
+        if (date == null || (from == null && to == null)) {
+            matches = serviceRepository.searchActiveServices(q, category, city);
+        } else {
+            DayOfWeek dow = date.getDayOfWeek();
+            LocalTime windowStart = (from != null) ? from : LocalTime.MIN;
+            LocalTime windowEnd = (to != null) ? to : LocalTime.MAX;
+            matches = serviceRepository.searchActiveServicesAvailable(q, category, city, dow, windowStart, windowEnd);
+        }
 
         // Group the matching services by their business (query is ordered by business name).
-        Map<UUID, List<Service>> byBusiness = serviceRepository.searchActiveServices(q, category)
-                .stream()
+        Map<UUID, List<Service>> byBusiness = matches.stream()
                 .collect(Collectors.groupingBy(
                         service -> service.getBusiness().getId(),
                         LinkedHashMap::new,
@@ -150,6 +170,21 @@ public class OfferingServiceImpl implements OfferingService {
                 .map(group -> new BusinessSearchResultResponse(
                         businessMapper.toSummary(group.get(0).getBusiness()),
                         group.stream().map(serviceMapper::toResponse).toList()))
+                .toList();
+    }
+
+    @Override
+    public List<CategoryResponse> getCategories() {
+        return Arrays.stream(ServiceCategory.values())
+                .map(c -> new CategoryResponse(c.name(), c.label()))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<String> suggestServiceNames(String query, ServiceCategory category) {
+        return serviceRepository.suggestServiceNames(blankToNull(query), category).stream()
+                .limit(SUGGESTION_LIMIT)
                 .toList();
     }
 
@@ -172,6 +207,11 @@ public class OfferingServiceImpl implements OfferingService {
                             employee.getId(), employee.getName(), employee.getImageUrl(), employee.getDescription());
                 })
                 .toList();
+    }
+
+    /** Trims a query param, treating blank/empty as "not provided" (null) so JPQL skips the filter. */
+    private static String blankToNull(String value) {
+        return (value == null || value.isBlank()) ? null : value.trim();
     }
 
     /**

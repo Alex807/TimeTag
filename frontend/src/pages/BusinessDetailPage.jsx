@@ -1,27 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
 import { getBusinessProfile, getBusinessServices } from "../api/businessApi";
 import { categoryLabel, formatDuration } from "../utils/format";
 
 /**
- * A business's public page: its service list (filterable by category) with per-service "Book"
- * buttons, plus a sticky business card with "Book now". Both routes lead into the booking wizard.
+ * A business's public page (browsable without login): its service list (filterable by category)
+ * with per-service "Book" buttons, plus a sticky business card with "Book now". Both routes lead
+ * into the booking wizard, which still requires sign-in.
  */
 export default function BusinessDetailPage() {
   const { businessId } = useParams();
   const navigate = useNavigate();
-  const { token } = useAuth();
 
   const [business, setBusiness] = useState(null);
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeCategory, setActiveCategory] = useState("ALL");
-
-  useEffect(() => {
-    if (!token) navigate("/");
-  }, [token, navigate]);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,8 +58,6 @@ export default function BusinessDetailPage() {
         `${business.address.streetName} ${business.address.streetNumber}, ${business.address.city}, ${business.address.country}`
       )}`
     : null;
-
-  if (!token) return null;
 
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_#f4f8ff_0%,_#e8efff_42%,_#dce7fb_100%)] text-slate-800">

@@ -9,33 +9,31 @@ import {
   assignEmployeeToService,
   unassignEmployeeFromService,
   getEmployeesForBusiness,
+  getCategories,
 } from "../api/businessApi";
 
-// Mirrors the backend ServiceCategory enum. Keep in sync with the backend.
-const SERVICE_CATEGORIES = [
-  "HAIR",
-  "NAILS",
-  "MASSAGE",
-  "MEDICAL_CONSULT",
-  "DENTAL",
-  "FITNESS_SESSION",
-  "LEGAL_CONSULT",
-  "OTHER",
-];
-
-// "MEDICAL_CONSULT" -> "Medical consult"
+// "HOME_SERVICES" -> "Home services". The selectable categories themselves come from
+// GET /categories (the backend enum is the single source of truth); this just formats a raw value.
 const categoryLabel = (category) =>
-  category.charAt(0) + category.slice(1).toLowerCase().replace(/_/g, " ");
+  category ? category.charAt(0) + category.slice(1).toLowerCase().replace(/_/g, " ") : "";
 
-// A soft colored pill per category, in the app's palette.
+// A soft colored pill per category (falls back to a neutral pill for any uncolored value).
 const CATEGORY_BADGE = {
+  BEAUTY: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200",
   HAIR: "bg-amber-50 text-amber-700 border-amber-200",
+  BARBER: "bg-orange-50 text-orange-700 border-orange-200",
   NAILS: "bg-pink-50 text-pink-700 border-pink-200",
+  SKINCARE: "bg-rose-50 text-rose-700 border-rose-200",
   MASSAGE: "bg-teal-50 text-teal-700 border-teal-200",
-  MEDICAL_CONSULT: "bg-red-50 text-red-700 border-red-200",
+  WELLNESS: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  FITNESS: "bg-lime-50 text-lime-700 border-lime-200",
+  MEDICAL: "bg-red-50 text-red-700 border-red-200",
   DENTAL: "bg-cyan-50 text-cyan-700 border-cyan-200",
-  FITNESS_SESSION: "bg-lime-50 text-lime-700 border-lime-200",
-  LEGAL_CONSULT: "bg-violet-50 text-violet-700 border-violet-200",
+  PET: "bg-yellow-50 text-yellow-700 border-yellow-200",
+  HOME_SERVICES: "bg-sky-50 text-sky-700 border-sky-200",
+  AUTO: "bg-zinc-50 text-zinc-700 border-zinc-200",
+  EDUCATION: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  LEGAL: "bg-violet-50 text-violet-700 border-violet-200",
   OTHER: "bg-slate-50 text-slate-700 border-slate-200",
 };
 const badgeClass = (category) => CATEGORY_BADGE[category] || CATEGORY_BADGE.OTHER;
@@ -64,6 +62,9 @@ export default function ManageServicesForm({ ownerEmail }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedBusinessId, setSelectedBusinessId] = useState("");
+
+  // Service categories for the create/edit dropdown (from the backend enum). [{ value, label }]
+  const [categories, setCategories] = useState([]);
 
   // Services of the selected business
   const [services, setServices] = useState([]);
@@ -109,6 +110,19 @@ export default function ManageServicesForm({ ownerEmail }) {
       fetchBusinesses();
     }
   }, [ownerEmail]);
+
+  // Load the category options once (shared with the client search bar).
+  useEffect(() => {
+    let ignore = false;
+    getCategories()
+      .then((data) => {
+        if (!ignore) setCategories(data);
+      })
+      .catch(() => {});
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const selectedBusiness = useMemo(
     () => businesses.find((business) => String(business.id) === String(selectedBusinessId)),
@@ -415,8 +429,8 @@ export default function ManageServicesForm({ ownerEmail }) {
                 className={`${inputClass("category")} bg-white`}
               >
                 <option value="">Select category</option>
-                {SERVICE_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>{categoryLabel(c)}</option>
+                {categories.map((c) => (
+                  <option key={c.value} value={c.value}>{c.label}</option>
                 ))}
               </select>
               {errors.category && <p className="text-red-500 text-xs mt-1">{errors.category}</p>}

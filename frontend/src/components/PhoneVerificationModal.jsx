@@ -48,16 +48,18 @@ export default function PhoneVerificationModal({ accountId, onVerified }) {
     }
   };
 
-  const verifyCode = async () => {
+  const verifyCode = async (value = code) => {
+    if (loading) return; // guard against a double submit (auto-submit racing Enter/click)
     setError("");
     setLoading(true);
     try {
-      await confirmPhoneCode(accountId, code.trim());
+      await confirmPhoneCode(accountId, value.trim());
       setStep("done");
       // Let the green animation play, then close and mark verified.
       setTimeout(() => onVerified(), 1600);
     } catch (err) {
       setError(readError(err));
+      setCode(""); // clear so the user can retype and auto-submit again
     } finally {
       setLoading(false);
     }
@@ -126,7 +128,11 @@ export default function PhoneVerificationModal({ accountId, onVerified }) {
               className={`${input} tracking-[0.5em] text-center text-lg`}
               placeholder="------"
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+              onChange={(e) => {
+                const next = e.target.value.replace(/\D/g, "").slice(0, 6);
+                setCode(next);
+                if (next.length === 6) verifyCode(next); // auto-submit once all 6 digits are in
+              }}
               autoFocus
             />
             <button type="submit" className={primaryBtn} disabled={loading || code.length < 6}>
