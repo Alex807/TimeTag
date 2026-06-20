@@ -7,6 +7,7 @@ import com.alexburada.TimeTag.business.repository.BusinessRepository;
 import com.alexburada.TimeTag.exception.BusinessNotFoundException;
 import com.alexburada.TimeTag.exception.BusinessOwnershipException;
 import com.alexburada.TimeTag.registration.dto.EmployeeResponse;
+import com.alexburada.TimeTag.registration.dto.UpdateEmployeeRequest;
 import com.alexburada.TimeTag.registration.entity.Employee;
 import com.alexburada.TimeTag.registration.mapper.RegistrationMapper;
 import com.alexburada.TimeTag.registration.repository.EmployeeRepository;
@@ -70,7 +71,7 @@ class EmployeeDirectoryServiceTest {
     @Test
     void getEmployeesByBusiness_succeeds() {
         EmployeeResponse mapped = new EmployeeResponse(
-                employee.getId(), businessId, "Ana Pop", "https://img/ana.png", "ana@acme.com", employee.getCreatedAt());
+                employee.getId(), businessId, "Ana Pop", "https://img/ana.png", "ana@acme.com", "Stylist", employee.getCreatedAt());
 
         when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
         when(employeeRepository.findByBusinessId(businessId)).thenReturn(List.of(employee));
@@ -80,6 +81,35 @@ class EmployeeDirectoryServiceTest {
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).name()).isEqualTo("Ana Pop");
+    }
+
+    @Test
+    void updateEmployee_succeeds() {
+        UpdateEmployeeRequest req = new UpdateEmployeeRequest("Nails Artist");
+        EmployeeResponse mapped = new EmployeeResponse(
+                employee.getId(), businessId, "Ana Pop", "https://img/ana.png", "ana@acme.com", "Nails Artist", employee.getCreatedAt());
+
+        when(employeeRepository.findById(employee.getId())).thenReturn(Optional.of(employee));
+        when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
+        when(employeeRepository.save(employee)).thenReturn(employee);
+        when(registrationMapper.toEmployeeResponse(employee)).thenReturn(mapped);
+
+        EmployeeResponse result = service.updateEmployee(employee.getId(), OWNER, req);
+
+        assertThat(employee.getDescription()).isEqualTo("Nails Artist");
+        assertThat(result.description()).isEqualTo("Nails Artist");
+    }
+
+    @Test
+    void updateEmployee_wrongOwner_throws() {
+        UpdateEmployeeRequest req = new UpdateEmployeeRequest("Nails Artist");
+
+        when(employeeRepository.findById(employee.getId())).thenReturn(Optional.of(employee));
+        when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
+
+        assertThatThrownBy(() -> service.updateEmployee(employee.getId(), "hacker@evil.com", req))
+                .isInstanceOf(BusinessOwnershipException.class);
+        verify(employeeRepository, never()).save(any());
     }
 
     @Test

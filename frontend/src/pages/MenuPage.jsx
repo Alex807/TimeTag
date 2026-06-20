@@ -6,6 +6,8 @@ import BusinessList from "../components/BusinessList";
 import EditBusinessForm from "../components/EditBusinessForm";
 import ManageServicesForm from "../components/ManageServicesForm";
 import ManageEmployeesForm from "../components/ManageEmployeesForm";
+import EmployeeScheduleForm from "../components/EmployeeScheduleForm";
+import OwnerCalendar from "../components/OwnerCalendar";
 import PendingEmployeeApprovals from "../components/PendingEmployeeApprovals";
 import PhoneVerificationModal from "../components/PhoneVerificationModal";
 
@@ -27,7 +29,7 @@ export default function MenuPage() {
     const requestedView = searchParams.get("view");
     if (!requestedView) return;
 
-    if (["register", "list", "services", "employees", "approvals"].includes(requestedView)) {
+    if (["register", "list", "services", "employees", "schedule", "calendar", "approvals"].includes(requestedView)) {
       setActiveView(requestedView);
       setSearchParams({}, { replace: true });
     }
@@ -81,6 +83,18 @@ export default function MenuPage() {
             className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
           >
             Manage Employees
+          </button>
+          <button
+            onClick={() => setActiveView("schedule")}
+            className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
+          >
+            Working Hours
+          </button>
+          <button
+            onClick={() => setActiveView("calendar")}
+            className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
+          >
+            Calendar
           </button>
           <button
             onClick={() => setActiveView("approvals")}
@@ -149,6 +163,8 @@ export default function MenuPage() {
           )}
           {activeView === "services" && <ManageServicesForm ownerEmail={user.email} />}
           {activeView === "employees" && <ManageEmployeesForm ownerEmail={user.email} />}
+          {activeView === "schedule" && <EmployeeScheduleForm ownerEmail={user.email} />}
+          {activeView === "calendar" && <OwnerCalendar ownerEmail={user.email} />}
           {activeView === "approvals" && <PendingEmployeeApprovals ownerEmail={user.email} />}
           {!activeView && (
             <p className="text-gray-500">Select an option from the sidebar.</p>

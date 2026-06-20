@@ -3,6 +3,7 @@ package com.alexburada.TimeTag.business.mapper;
 import com.alexburada.TimeTag.business.dto.AddressDto;
 import com.alexburada.TimeTag.business.dto.BusinessRegistrationRequest;
 import com.alexburada.TimeTag.business.dto.BusinessResponse;
+import com.alexburada.TimeTag.business.dto.BusinessSummaryResponse;
 import com.alexburada.TimeTag.business.dto.BusinessUpdateRequest;
 import com.alexburada.TimeTag.business.entity.Address;
 import com.alexburada.TimeTag.business.entity.Business;
@@ -56,14 +57,29 @@ public class BusinessMapper {
         business.setPhysicalAddress(address);
     }
 
-    public BusinessResponse toResponse(Business business) {
-        AddressDto addressDto = new AddressDto(
-                business.getPhysicalAddress().getStreetName(),
-                business.getPhysicalAddress().getStreetNumber(),
-                business.getPhysicalAddress().getCity(),
-                business.getPhysicalAddress().getZipCode(),
-                business.getPhysicalAddress().getCountry()
+    public AddressDto toAddressDto(Address address) {
+        return new AddressDto(
+                address.getStreetName(),
+                address.getStreetNumber(),
+                address.getCity(),
+                address.getZipCode(),
+                address.getCountry()
         );
+    }
+
+    public BusinessSummaryResponse toSummary(Business business) {
+        return new BusinessSummaryResponse(
+                business.getId(),
+                business.getBusinessName(),
+                business.getBusinessLogo(),
+                business.getBusinessCategory(),
+                toAddressDto(business.getPhysicalAddress()),
+                business.getCurrency()
+        );
+    }
+
+    public BusinessResponse toResponse(Business business) {
+        AddressDto addressDto = toAddressDto(business.getPhysicalAddress());
 
         return new BusinessResponse(
                 business.getId(),

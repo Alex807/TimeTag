@@ -3,6 +3,8 @@ package com.alexburada.TimeTag.registration.notification;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+
 /**
  * Stub notification service. Wire up a real JavaMailSender here when email is configured.
  */
@@ -43,6 +45,30 @@ public class EmailNotificationService {
         log.info("[EMAIL] To: {} | Subject: Your registration at {} was not approved | " +
                         "Hi {}, unfortunately your employee registration at '{}' was not approved.",
                 employeeEmail, businessName, employeeName, businessName);
+    }
+
+    /**
+     * Notify the client that their booking is confirmed.
+     */
+    public void notifyClientBookingConfirmed(String clientEmail, String businessName, String serviceName, Instant startTime) {
+        if (clientEmail == null || clientEmail.isBlank()) {
+            return;
+        }
+        log.info("[EMAIL] To: {} | Subject: Booking confirmed at {} | " +
+                        "Your '{}' on {} is confirmed.",
+                clientEmail, businessName, serviceName, startTime);
+    }
+
+    /**
+     * Notify the client that their booking was cancelled.
+     */
+    public void notifyClientBookingCancelled(String clientEmail, String businessName, String serviceName, Instant startTime) {
+        if (clientEmail == null || clientEmail.isBlank()) {
+            return;
+        }
+        log.info("[EMAIL] To: {} | Subject: Booking cancelled at {} | " +
+                        "Your '{}' on {} was cancelled.",
+                clientEmail, businessName, serviceName, startTime);
     }
 }
 

@@ -293,7 +293,7 @@ class EmployeeRegistrationServiceTest {
         when(employeeRepository.save(employee)).thenReturn(employee);
         when(pendingRepo.save(pendingRegistration)).thenReturn(pendingRegistration);
         when(registrationMapper.toEmployeeResponse(employee)).thenReturn(
-                new EmployeeResponse(employee.getId(), businessId, "John Doe", null, "john@example.com", Instant.now()));
+                new EmployeeResponse(employee.getId(), businessId, "John Doe", null, "john@example.com", null, Instant.now()));
 
         EmployeeResponse result = service.approveRegistration(registrationId, "owner@example.com");
 

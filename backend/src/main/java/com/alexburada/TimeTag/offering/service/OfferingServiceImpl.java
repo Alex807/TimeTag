@@ -1,6 +1,7 @@
 package com.alexburada.TimeTag.offering.service;
 
 import com.alexburada.TimeTag.business.entity.Business;
+import com.alexburada.TimeTag.business.mapper.BusinessMapper;
 import com.alexburada.TimeTag.business.repository.BusinessRepository;
 import com.alexburada.TimeTag.exception.BusinessNotFoundException;
 import com.alexburada.TimeTag.exception.BusinessOwnershipException;
@@ -9,11 +10,14 @@ import com.alexburada.TimeTag.exception.EmployeeServiceMismatchException;
 import com.alexburada.TimeTag.exception.ServiceNotFoundException;
 import com.alexburada.TimeTag.offering.dto.AssignEmployeeRequest;
 import com.alexburada.TimeTag.offering.dto.AssignedEmployeeResponse;
+import com.alexburada.TimeTag.offering.dto.BusinessSearchResultResponse;
+import com.alexburada.TimeTag.offering.dto.ProfessionalResponse;
 import com.alexburada.TimeTag.offering.dto.ServiceCreateRequest;
 import com.alexburada.TimeTag.offering.dto.ServiceResponse;
 import com.alexburada.TimeTag.offering.dto.ServiceUpdateRequest;
 import com.alexburada.TimeTag.offering.entity.EmployeeService;
 import com.alexburada.TimeTag.offering.entity.Service;
+import com.alexburada.TimeTag.offering.enums.ServiceCategory;
 import com.alexburada.TimeTag.offering.mapper.ServiceMapper;
 import com.alexburada.TimeTag.offering.repository.EmployeeServiceRepository;
 import com.alexburada.TimeTag.offering.repository.ServiceRepository;
@@ -22,8 +26,11 @@ import com.alexburada.TimeTag.registration.repository.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 // The @Service stereotype is fully qualified here to avoid a name clash with the
 // offering "Service" entity that this class works with.
@@ -36,6 +43,7 @@ public class OfferingServiceImpl implements OfferingService {
     private final ServiceMapper serviceMapper;
     private final EmployeeServiceRepository employeeServiceRepository;
     private final EmployeeRepository employeeRepository;
+    private final BusinessMapper businessMapper;
 
     @Override
     public ServiceResponse createService(ServiceCreateRequest request, String ownerEmail) {
@@ -123,6 +131,47 @@ public class OfferingServiceImpl implements OfferingService {
 
         // Idempotent: deletes the link if present, no-op otherwise.
         employeeServiceRepository.deleteByEmployee_IdAndService_Id(employeeId, service.getId());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<BusinessSearchResultResponse> searchServices(String query, ServiceCategory category) {
+        String q = (query == null || query.isBlank()) ? null : query.trim();
+
+        // Group the matching services by their business (query is ordered by business name).
+        Map<UUID, List<Service>> byBusiness = serviceRepository.searchActiveServices(q, category)
+                .stream()
+                .collect(Collectors.groupingBy(
+                        service -> service.getBusiness().getId(),
+                        LinkedHashMap::new,
+                        Collectors.toList()));
+
+        return byBusiness.values().stream()
+                .map(group -> new BusinessSearchResultResponse(
+                        businessMapper.toSummary(group.get(0).getBusiness()),
+                        group.stream().map(serviceMapper::toResponse).toList()))
+                .toList();
+    }
+
+    @Override
+    public List<ServiceResponse> getActiveServicesForBusiness(UUID businessId) {
+        return serviceRepository.findByBusiness_IdAndActiveTrue(businessId)
+                .stream()
+                .map(serviceMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ProfessionalResponse> getProfessionalsForService(UUID serviceId) {
+        return employeeServiceRepository.findWithEmployeeByServiceId(serviceId)
+                .stream()
+                .map(link -> {
+                    Employee employee = link.getEmployee();
+                    return new ProfessionalResponse(
+                            employee.getId(), employee.getName(), employee.getImageUrl(), employee.getDescription());
+                })
+                .toList();
     }
 
     /**

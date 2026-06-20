@@ -35,6 +35,10 @@ public class Employee {
     @Column(length = 254)
     private String email;
 
+    /** Short role/headline shown to clients on the professional cards (e.g. "Nails Artist"). */
+    @Column(length = 255)
+    private String description;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private Instant createdAt;

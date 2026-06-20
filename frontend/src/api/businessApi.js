@@ -122,7 +122,87 @@ export const unassignEmployeeFromService = async (serviceId, employeeId) => {
 
 export const getEmployeesForBusiness = async (businessId) => {
   const response = await api.get(`/businesses/${businessId}/employees`);
-  return response.data; // [{ id, businessId, name, imageUrl, email, createdAt }]
+  return response.data; // [{ id, businessId, name, imageUrl, email, description, createdAt }]
+};
+
+export const updateEmployeeDescription = async (employeeId, description) => {
+  const response = await api.patch(`/employees/${employeeId}`, { description });
+  return response.data; // EmployeeResponse
+};
+
+// --- Employee working hours (weekly schedule) ---
+
+export const getEmployeeSchedule = async (employeeId) => {
+  const response = await api.get(`/employees/${employeeId}/working-hours`);
+  return response.data; // [{ id, employeeId, dayOfWeek, startTime, endTime }]
+};
+
+export const setEmployeeSchedule = async (employeeId, days) => {
+  // days: [{ dayOfWeek, startTime, endTime }] — replaces the whole week
+  const response = await api.put(`/employees/${employeeId}/working-hours`, { days });
+  return response.data;
+};
+
+// --- Available booking slots ---
+
+export const getAvailableSlots = async (serviceId, date, employeeId) => {
+  // date: "YYYY-MM-DD"; employeeId optional (omit for "any qualified employee")
+  const params = { date };
+  if (employeeId) params.employeeId = employeeId;
+  const response = await api.get(`/services/${serviceId}/available-slots`, { params });
+  // { date, durationMinutes, employees: [{ employeeId, employeeName, slots: [ISO instants] }] }
+  return response.data;
+};
+
+// --- Appointments (client booking) ---
+
+export const createAppointment = async (data) => {
+  // data: { serviceId, employeeId, startTime (ISO instant), notes? }
+  const response = await api.post("/appointments", data);
+  return response.data; // AppointmentResponse
+};
+
+export const getMyAppointments = async () => {
+  const response = await api.get("/appointments/me");
+  return response.data; // [AppointmentResponse] newest first
+};
+
+export const cancelAppointment = async (appointmentId) => {
+  await api.patch(`/appointments/${appointmentId}/cancel`);
+};
+
+// --- Owner calendar ---
+
+export const getEmployeeCalendar = async (employeeId, weekStart) => {
+  // weekStart: "YYYY-MM-DD" (a Monday)
+  const response = await api.get(`/employees/${employeeId}/appointments`, { params: { weekStart } });
+  return response.data; // [OwnerAppointmentResponse]
+};
+
+// --- Client discovery (booking flow reads) ---
+
+export const searchServices = async (q, category) => {
+  const params = {};
+  if (q) params.q = q;
+  if (category) params.category = category;
+  const response = await api.get("/search/services", { params });
+  // [{ business: { id, businessName, businessLogo, category, address, currency }, matchingServices: [...] }]
+  return response.data;
+};
+
+export const getBusinessProfile = async (businessId) => {
+  const response = await api.get(`/business/${businessId}`);
+  return response.data; // { id, businessName, businessLogo, category, address, currency }
+};
+
+export const getBusinessServices = async (businessId) => {
+  const response = await api.get(`/businesses/${businessId}/services`);
+  return response.data; // active services for the business
+};
+
+export const getServiceProfessionals = async (serviceId) => {
+  const response = await api.get(`/services/${serviceId}/professionals`);
+  return response.data; // [{ employeeId, name, imageUrl, description }]
 };
 
 // --- Employee Registration Token ---

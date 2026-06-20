@@ -1,8 +1,10 @@
 package com.alexburada.TimeTag.offering;
 
+import com.alexburada.TimeTag.business.dto.BusinessSummaryResponse;
 import com.alexburada.TimeTag.business.entity.Business;
 import com.alexburada.TimeTag.business.enums.BusinessCategory;
 import com.alexburada.TimeTag.business.enums.SupportedCurrency;
+import com.alexburada.TimeTag.business.mapper.BusinessMapper;
 import com.alexburada.TimeTag.business.repository.BusinessRepository;
 import com.alexburada.TimeTag.exception.BusinessNotFoundException;
 import com.alexburada.TimeTag.exception.BusinessOwnershipException;
@@ -11,6 +13,8 @@ import com.alexburada.TimeTag.exception.EmployeeServiceMismatchException;
 import com.alexburada.TimeTag.exception.ServiceNotFoundException;
 import com.alexburada.TimeTag.offering.dto.AssignEmployeeRequest;
 import com.alexburada.TimeTag.offering.dto.AssignedEmployeeResponse;
+import com.alexburada.TimeTag.offering.dto.BusinessSearchResultResponse;
+import com.alexburada.TimeTag.offering.dto.ProfessionalResponse;
 import com.alexburada.TimeTag.offering.dto.ServiceCreateRequest;
 import com.alexburada.TimeTag.offering.dto.ServiceResponse;
 import com.alexburada.TimeTag.offering.dto.ServiceUpdateRequest;
@@ -52,6 +56,8 @@ class OfferingServiceTest {
     private EmployeeServiceRepository employeeServiceRepository;
     @Mock
     private EmployeeRepository employeeRepository;
+    @Mock
+    private BusinessMapper businessMapper;
 
     @InjectMocks
     private OfferingServiceImpl offeringService;
@@ -318,6 +324,56 @@ class OfferingServiceTest {
         when(employeeServiceRepository.findWithEmployeeByServiceId(serviceId)).thenReturn(List.of(link));
 
         List<AssignedEmployeeResponse> result = offeringService.getEmployeesForService(serviceId, OWNER);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).employeeId()).isEqualTo(employeeId);
+        assertThat(result.get(0).name()).isEqualTo("Ana Pop");
+    }
+
+    // ── Client-facing reads ───────────────────────────────────────────────────
+
+    @Test
+    void searchServices_groupsByBusiness() {
+        BusinessSummaryResponse summary = new BusinessSummaryResponse(
+                businessId, "Acme Salon", null, BusinessCategory.BEAUTY, null, SupportedCurrency.RON);
+        ServiceResponse serviceResponse = new ServiceResponse(
+                serviceId, businessId, "Haircut", "Men's haircut", new BigDecimal("50.00"),
+                30, ServiceCategory.HAIR, true, service.getCreatedAt());
+
+        when(serviceRepository.searchActiveServices(any(), any())).thenReturn(List.of(service));
+        when(businessMapper.toSummary(business)).thenReturn(summary);
+        when(serviceMapper.toResponse(service)).thenReturn(serviceResponse);
+
+        List<BusinessSearchResultResponse> result = offeringService.searchServices("hair", null);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).business().businessName()).isEqualTo("Acme Salon");
+        assertThat(result.get(0).matchingServices()).hasSize(1);
+    }
+
+    @Test
+    void getActiveServicesForBusiness_returnsActive() {
+        ServiceResponse serviceResponse = new ServiceResponse(
+                serviceId, businessId, "Haircut", "Men's haircut", new BigDecimal("50.00"),
+                30, ServiceCategory.HAIR, true, service.getCreatedAt());
+
+        when(serviceRepository.findByBusiness_IdAndActiveTrue(businessId)).thenReturn(List.of(service));
+        when(serviceMapper.toResponse(service)).thenReturn(serviceResponse);
+
+        List<ServiceResponse> result = offeringService.getActiveServicesForBusiness(businessId);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).name()).isEqualTo("Haircut");
+    }
+
+    @Test
+    void getProfessionalsForService_returnsQualified() {
+        EmployeeService link = EmployeeService.builder()
+                .id(UUID.randomUUID()).employee(employee).service(service).build();
+
+        when(employeeServiceRepository.findWithEmployeeByServiceId(serviceId)).thenReturn(List.of(link));
+
+        List<ProfessionalResponse> result = offeringService.getProfessionalsForService(serviceId);
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).employeeId()).isEqualTo(employeeId);

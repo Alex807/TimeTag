@@ -2,6 +2,7 @@ package com.alexburada.TimeTag.business.service;
 
 import com.alexburada.TimeTag.business.dto.BusinessRegistrationRequest;
 import com.alexburada.TimeTag.business.dto.BusinessResponse;
+import com.alexburada.TimeTag.business.dto.BusinessSummaryResponse;
 import com.alexburada.TimeTag.business.dto.BusinessUpdateRequest;
 import com.alexburada.TimeTag.business.mapper.BusinessMapper;
 import com.alexburada.TimeTag.business.entity.Business;
@@ -67,6 +68,14 @@ public class BusinessServiceImpl implements BusinessService {
         businessMapper.applyUpdate(request, business);
         Business saved = businessRepository.save(business);
         return businessMapper.toResponse(saved);
+    }
+
+    @Override
+    public BusinessSummaryResponse getBusinessSummary(UUID id) {
+        Business business = businessRepository.findById(id)
+                .orElseThrow(() -> new BusinessNotFoundException(
+                        "Business with id '" + id + "' not found."));
+        return businessMapper.toSummary(business);
     }
 
     @Override

@@ -70,6 +70,7 @@ public class RegistrationMapper {
                 employee.getName(),
                 employee.getImageUrl(),
                 employee.getEmail(),
+                employee.getDescription(),
                 employee.getCreatedAt()
         );
     }

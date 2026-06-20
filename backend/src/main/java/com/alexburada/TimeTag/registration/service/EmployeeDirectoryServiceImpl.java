@@ -4,7 +4,10 @@ import com.alexburada.TimeTag.business.entity.Business;
 import com.alexburada.TimeTag.business.repository.BusinessRepository;
 import com.alexburada.TimeTag.exception.BusinessNotFoundException;
 import com.alexburada.TimeTag.exception.BusinessOwnershipException;
+import com.alexburada.TimeTag.exception.EmployeeNotFoundException;
 import com.alexburada.TimeTag.registration.dto.EmployeeResponse;
+import com.alexburada.TimeTag.registration.dto.UpdateEmployeeRequest;
+import com.alexburada.TimeTag.registration.entity.Employee;
 import com.alexburada.TimeTag.registration.mapper.RegistrationMapper;
 import com.alexburada.TimeTag.registration.repository.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
@@ -36,5 +39,24 @@ public class EmployeeDirectoryServiceImpl implements EmployeeDirectoryService {
                 .stream()
                 .map(registrationMapper::toEmployeeResponse)
                 .toList();
+    }
+
+    @Override
+    public EmployeeResponse updateEmployee(UUID employeeId, String ownerEmail, UpdateEmployeeRequest request) {
+        Employee employee = employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new EmployeeNotFoundException(
+                        "Employee with id '" + employeeId + "' not found."));
+
+        Business business = businessRepository.findById(employee.getBusinessId())
+                .orElseThrow(() -> new BusinessNotFoundException(
+                        "Business with id '" + employee.getBusinessId() + "' not found."));
+
+        if (!business.getOwnerEmail().equalsIgnoreCase(ownerEmail)) {
+            throw new BusinessOwnershipException(
+                    "You do not have permission to manage this employee.");
+        }
+
+        employee.setDescription(request.description());
+        return registrationMapper.toEmployeeResponse(employeeRepository.save(employee));
     }
 }
