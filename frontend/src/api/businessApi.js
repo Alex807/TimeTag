@@ -9,6 +9,9 @@ const api = axios.create({
 // Attach the Google ID token (saved at login) as a Bearer token on every request. The backend
 // verifies it and derives the caller's identity from it — emails are no longer sent by the client.
 api.interceptors.request.use((config) => {
+  // A request can carry its own token (e.g. an employee submitting a registration) via `withToken`;
+  // those opt out of the stored owner token so they never hijack the owner's session.
+  if (config._skipAuthHandling) return config;
   const token = localStorage.getItem("google_token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -22,7 +25,12 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401 && localStorage.getItem("google_token")) {
+    // A one-off `withToken` request must not clear the owner's stored session on its own 401.
+    if (
+      error.response?.status === 401 &&
+      localStorage.getItem("google_token") &&
+      !error.config?._skipAuthHandling
+    ) {
       localStorage.removeItem("google_token");
       window.location.reload();
     }
@@ -30,12 +38,19 @@ api.interceptors.response.use(
   }
 );
 
-export async function uploadBusinessLogo(file) {
+// Per-request config that authenticates with a SPECIFIC Google ID token instead of the stored owner
+// one — used by the employee self-registration flow so the owner's session is never touched. The
+// `_skipAuthHandling` flag tells both interceptors to leave the global token alone for this request.
+const withToken = (token) =>
+  token ? { headers: { Authorization: `Bearer ${token}` }, _skipAuthHandling: true } : undefined;
+
+export async function uploadBusinessLogo(file, authToken) {
   const formData = new FormData();
   formData.append("file", file);
   // Go through the shared instance so the Bearer token is attached; Axios sets the multipart
-  // Content-Type (with boundary) itself because no default is forced.
-  const response = await api.post("/upload/logo", formData);
+  // Content-Type (with boundary) itself because no default is forced. `authToken` (optional)
+  // authenticates as a specific user (employee registration) rather than the stored owner token.
+  const response = await api.post("/upload/logo", formData, withToken(authToken));
   return response.data.url;
 }
 
@@ -46,9 +61,34 @@ export const registerBusiness = async (data) => {
 
 // --- Account / role (called right after Google login) ---
 
-export const resolveAccount = async (email) => {
-  const response = await api.post("/accounts/resolve", { email });
-  // { id, email, role, phoneVerified, phoneRequired }
+export const resolveAccount = async (email, firstName, lastName, picture) => {
+  // firstName/lastName/picture come from the Google token; the backend seeds them on first login only.
+  const response = await api.post("/accounts/resolve", { email, firstName, lastName, picture });
+  // { id, email, role, phoneVerified, phoneRequired, firstName, lastName, imageUrl }
+  return response.data;
+};
+
+// --- Account profile (the signed-in user's own account; identity from the token) ---
+
+export const getMyProfile = async () => {
+  const response = await api.get("/accounts/me");
+  return response.data; // { id, email, role, firstName, lastName, imageUrl, description, phoneNumber, phoneVerified }
+};
+
+export const updateMyProfile = async ({ firstName, lastName, description }) => {
+  const response = await api.patch("/accounts/me", { firstName, lastName, description });
+  return response.data;
+};
+
+export const uploadMyAvatar = async (file) => {
+  const formData = new FormData();
+  formData.append("file", file);
+  const response = await api.post("/accounts/me/avatar", formData);
+  return response.data;
+};
+
+export const deleteMyAvatar = async () => {
+  const response = await api.delete("/accounts/me/avatar");
   return response.data;
 };
 
@@ -179,14 +219,39 @@ export const getEmployeeCalendar = async (employeeId, weekStart) => {
   return response.data; // [OwnerAppointmentResponse]
 };
 
-// --- Client discovery (booking flow reads) ---
+// --- Client discovery (landing search + booking flow reads) ---
 
-export const searchServices = async (q, category) => {
+export const searchServices = async ({ q, category, location, date, from, to } = {}) => {
   const params = {};
   if (q) params.q = q;
   if (category) params.category = category;
+  if (location) params.location = location;
+  if (date) params.date = date; // "YYYY-MM-DD"
+  if (from) params.from = from; // "HH:mm"
+  if (to) params.to = to; // "HH:mm"
   const response = await api.get("/search/services", { params });
   // [{ business: { id, businessName, businessLogo, category, address, currency }, matchingServices: [...] }]
+  return response.data;
+};
+
+// Selectable service categories for the search bar / owner forms: [{ value, label }]. Public.
+export const getCategories = async () => {
+  const response = await api.get("/categories");
+  return response.data;
+};
+
+// Live service-name suggestions: ["Men's haircut", ...]. Optionally narrowed by category. Public.
+export const getServiceSuggestions = async (q, category) => {
+  const params = {};
+  if (q) params.q = q;
+  if (category) params.category = category;
+  const response = await api.get("/services/suggestions", { params });
+  return response.data;
+};
+
+// Romanian locality autocomplete: [{ name }], most populous first. Public.
+export const getLocations = async (q) => {
+  const response = await api.get("/locations", { params: { q } });
   return response.data;
 };
 
@@ -214,9 +279,19 @@ export const generateRegistrationToken = async (businessId, maxUses) => {
 
 // --- Employee Registration (authenticated; identity comes from the verified token) ---
 
-export const submitEmployeeRegistration = async ({ tokenValue, employeeImage }) => {
-  const response = await api.post("/employee-registrations", { tokenValue, employeeImage });
+export const submitEmployeeRegistration = async ({ tokenValue, employeeImage }, authToken) => {
+  // `authToken` is the registering employee's Google ID token: the backend derives the employee's
+  // identity from it, and `withToken` scopes it to this request so the owner stays logged in.
+  const response = await api.post("/employee-registrations", { tokenValue, employeeImage }, withToken(authToken));
   return response.data;
+};
+
+// --- Admin (admin-only) ---
+
+// Wipes ALL application data (DB rows + Cloudinary uploads) so the app can run from scratch. Identity
+// comes from the Bearer token; the backend authorizes against the admin email allowlist (403 if not).
+export const deleteSystemData = async () => {
+  await api.delete("/admin/system-data");
 };
 
 // --- Pending Approvals (owner-only) ---

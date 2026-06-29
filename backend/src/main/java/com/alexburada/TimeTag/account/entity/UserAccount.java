@@ -42,6 +42,22 @@ public class UserAccount {
     @Column(nullable = false)
     private boolean phoneVerified;
 
+    // ── Profile (self-managed on the account page) ───────────────────────────
+    /** Display first name; seeded from the Google given_name on first login, then user-editable. */
+    @Column(length = 100)
+    private String firstName;
+
+    @Column(length = 100)
+    private String lastName;
+
+    /** Cloudinary URL of the uploaded profile photo; null means "show the initials placeholder". */
+    @Column(length = 512)
+    private String imageUrl;
+
+    /** Short self-written description shown on the account page (not the owner-set employee headline). */
+    @Column(length = 512)
+    private String description;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private Instant createdAt;

@@ -48,7 +48,7 @@ class AccountServiceTest {
         when(businessRepository.existsByOwnerEmailIgnoreCase("owner@example.com")).thenReturn(true);
         when(accountRepository.findByEmailIgnoreCase("owner@example.com")).thenReturn(Optional.empty());
 
-        AccountResponse response = service.resolveAccount("owner@example.com");
+        AccountResponse response = service.resolveAccount("owner@example.com", null, null, null);
 
         assertThat(response.role()).isEqualTo(UserRole.OWNER);
         assertThat(response.phoneRequired()).isFalse();
@@ -60,7 +60,7 @@ class AccountServiceTest {
         when(employeeRepository.existsByEmailIgnoreCase("client@example.com")).thenReturn(false);
         when(accountRepository.findByEmailIgnoreCase("client@example.com")).thenReturn(Optional.empty());
 
-        AccountResponse response = service.resolveAccount("client@example.com");
+        AccountResponse response = service.resolveAccount("client@example.com", null, null, null);
 
         assertThat(response.role()).isEqualTo(UserRole.CLIENT);
         assertThat(response.phoneRequired()).isTrue();
@@ -72,7 +72,7 @@ class AccountServiceTest {
         when(employeeRepository.existsByEmailIgnoreCase("emp@example.com")).thenReturn(true);
         when(accountRepository.findByEmailIgnoreCase("emp@example.com")).thenReturn(Optional.empty());
 
-        AccountResponse response = service.resolveAccount("emp@example.com");
+        AccountResponse response = service.resolveAccount("emp@example.com", null, null, null);
 
         assertThat(response.role()).isEqualTo(UserRole.EMPLOYEE);
         assertThat(response.phoneRequired()).isTrue();
@@ -83,7 +83,7 @@ class AccountServiceTest {
         accountProperties.setAdminEmails(List.of("admin@example.com"));
         when(accountRepository.findByEmailIgnoreCase("admin@example.com")).thenReturn(Optional.empty());
 
-        AccountResponse response = service.resolveAccount("admin@example.com");
+        AccountResponse response = service.resolveAccount("admin@example.com", null, null, null);
 
         // Allowlist wins before owner/employee checks, so those repos aren't consulted.
         assertThat(response.role()).isEqualTo(UserRole.ADMIN);
@@ -102,7 +102,7 @@ class AccountServiceTest {
                 .build();
         when(accountRepository.findByEmailIgnoreCase("boss@example.com")).thenReturn(Optional.of(existing));
 
-        AccountResponse response = service.resolveAccount("boss@example.com");
+        AccountResponse response = service.resolveAccount("boss@example.com", null, null, null);
 
         assertThat(response.role()).isEqualTo(UserRole.ADMIN);
         assertThat(existing.getRole()).isEqualTo(UserRole.ADMIN);
@@ -124,10 +124,45 @@ class AccountServiceTest {
         when(businessRepository.existsByOwnerEmailIgnoreCase("grown@example.com")).thenReturn(true);
         when(accountRepository.findByEmailIgnoreCase("grown@example.com")).thenReturn(Optional.of(existing));
 
-        AccountResponse response = service.resolveAccount("grown@example.com");
+        AccountResponse response = service.resolveAccount("grown@example.com", null, null, null);
 
         assertThat(response.role()).isEqualTo(UserRole.OWNER);
         assertThat(response.phoneVerified()).isTrue();
         assertThat(existing.getRole()).isEqualTo(UserRole.OWNER);
+    }
+
+    @Test
+    void resolve_newAccount_seedsNameAndAvatarFromGoogle() {
+        when(businessRepository.existsByOwnerEmailIgnoreCase("new@example.com")).thenReturn(false);
+        when(employeeRepository.existsByEmailIgnoreCase("new@example.com")).thenReturn(false);
+        when(accountRepository.findByEmailIgnoreCase("new@example.com")).thenReturn(Optional.empty());
+
+        AccountResponse response = service.resolveAccount("new@example.com", "Alex", "Burada", "https://pic");
+
+        assertThat(response.firstName()).isEqualTo("Alex");
+        assertThat(response.lastName()).isEqualTo("Burada");
+        assertThat(response.imageUrl()).isEqualTo("https://pic");
+    }
+
+    @Test
+    void resolve_existingAccount_keepsEditedNameAndDoesNotResurrectDeletedAvatar() {
+        UserAccount existing = UserAccount.builder()
+                .id(UUID.randomUUID())
+                .email("set@example.com")
+                .role(UserRole.CLIENT)
+                .firstName("Edited")
+                .lastName("Name")
+                .imageUrl(null) // the user removed their photo
+                .phoneVerified(false)
+                .build();
+        when(businessRepository.existsByOwnerEmailIgnoreCase("set@example.com")).thenReturn(false);
+        when(employeeRepository.existsByEmailIgnoreCase("set@example.com")).thenReturn(false);
+        when(accountRepository.findByEmailIgnoreCase("set@example.com")).thenReturn(Optional.of(existing));
+
+        AccountResponse response = service.resolveAccount("set@example.com", "Google", "Person", "https://pic");
+
+        assertThat(response.firstName()).isEqualTo("Edited"); // existing edit is not overwritten
+        assertThat(response.lastName()).isEqualTo("Name");
+        assertThat(response.imageUrl()).isNull();             // not resurrected on a non-new account
     }
 }

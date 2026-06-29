@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { registerBusiness, uploadBusinessLogo } from "../api/businessApi";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
+import { categoryName } from "../utils/format";
 import LogoUploader from "./LogoUploader";
 
 const BUSINESS_CATEGORIES = [
@@ -31,6 +33,7 @@ const initialForm = {
 
 export default function RegisterBusinessForm() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [serverErrors, setServerErrors] = useState([]);
@@ -48,33 +51,33 @@ export default function RegisterBusinessForm() {
   const validate = () => {
     const errs = {};
 
-    if (!form.businessName.trim()) errs.businessName = "Required";
-    else if (form.businessName.length > 150) errs.businessName = "Max 150 characters";
+    if (!form.businessName.trim()) errs.businessName = t("bizForm.required");
+    else if (form.businessName.length > 150) errs.businessName = t("bizForm.max150");
 
-    if (form.legalName.length > 150) errs.legalName = "Max 150 characters";
+    if (form.legalName.length > 150) errs.legalName = t("bizForm.max150");
 
-    if (!form.businessCategory) errs.businessCategory = "Required";
+    if (!form.businessCategory) errs.businessCategory = t("bizForm.required");
 
-    if (form.websiteUrl.length > 512) errs.websiteUrl = "Max 512 characters";
+    if (form.websiteUrl.length > 512) errs.websiteUrl = t("bizForm.max512");
 
-    if (!form.primaryEmail.trim()) errs.primaryEmail = "Required";
-    else if (form.primaryEmail.length > 254) errs.primaryEmail = "Max 254 characters";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.primaryEmail)) errs.primaryEmail = "Invalid email";
+    if (!form.primaryEmail.trim()) errs.primaryEmail = t("bizForm.required");
+    else if (form.primaryEmail.length > 254) errs.primaryEmail = t("bizForm.max254");
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.primaryEmail)) errs.primaryEmail = t("bizForm.invalidEmail");
 
-    if (!form.primaryPhoneNumber.trim()) errs.primaryPhoneNumber = "Required";
-    else if (!PHONE_REGEX.test(form.primaryPhoneNumber)) errs.primaryPhoneNumber = "Invalid phone number";
+    if (!form.primaryPhoneNumber.trim()) errs.primaryPhoneNumber = t("bizForm.required");
+    else if (!PHONE_REGEX.test(form.primaryPhoneNumber)) errs.primaryPhoneNumber = t("bizForm.invalidPhone");
 
-    if (!form.streetName.trim()) errs.streetName = "Required";
-    if (!form.streetNumber) errs.streetNumber = "Required";
-    else if (Number(form.streetNumber) < 1 || Number(form.streetNumber) > 500) errs.streetNumber = "Must be 1-500";
+    if (!form.streetName.trim()) errs.streetName = t("bizForm.required");
+    if (!form.streetNumber) errs.streetNumber = t("bizForm.required");
+    else if (Number(form.streetNumber) < 1 || Number(form.streetNumber) > 500) errs.streetNumber = t("bizForm.streetNumberRange");
 
-    if (!form.city.trim()) errs.city = "Required";
-    if (!form.zipCode.trim()) errs.zipCode = "Required";
-    if (!form.country.trim()) errs.country = "Required";
+    if (!form.city.trim()) errs.city = t("bizForm.required");
+    if (!form.zipCode.trim()) errs.zipCode = t("bizForm.required");
+    if (!form.country.trim()) errs.country = t("bizForm.required");
 
-    if (form.taxVatId.length > 50) errs.taxVatId = "Max 50 characters";
+    if (form.taxVatId.length > 50) errs.taxVatId = t("bizForm.max50");
 
-    if (!form.currency) errs.currency = "Required";
+    if (!form.currency) errs.currency = t("bizForm.required");
 
     return errs;
   };
@@ -85,7 +88,7 @@ export default function RegisterBusinessForm() {
     setSuccessMessage("");
 
     if (!user?.email) {
-      setServerErrors(["Your session is still loading. Please wait a second and try again."]);
+      setServerErrors([t("regBiz.sessionLoading")]);
       return;
     }
 
@@ -122,7 +125,7 @@ export default function RegisterBusinessForm() {
       }
 
       const res = await registerBusiness(payload);
-      setSuccessMessage(`Business "${res.businessName}" registered successfully!`);
+      setSuccessMessage(t("regBiz.success", { name: res.businessName }));
       setForm(initialForm);
       setLogoFile(null);
       setLogoUploaderKey((prev) => prev + 1);
@@ -134,12 +137,12 @@ export default function RegisterBusinessForm() {
         } else if (err.response.status === 409) {
           setServerErrors([data.message]);
         } else if (typeof data === "string" && data.includes("ECONNREFUSED")) {
-          setServerErrors(["API server is not reachable at http://localhost:8080. Start the backend and try again."]);
+          setServerErrors([t("regBiz.apiUnreachable")]);
         } else {
-          setServerErrors([data.message || "An error occurred."]);
+          setServerErrors([data.message || t("bizForm.genericError")]);
         }
       } else {
-        setServerErrors(["Network error. Please try again."]);
+        setServerErrors([t("bizForm.networkError")]);
       }
     } finally {
       setLoading(false);
@@ -152,8 +155,8 @@ export default function RegisterBusinessForm() {
   return (
     <div className="max-w-2xl mx-auto">
       <div className="mb-6 rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-5">
-        <h2 className="text-2xl font-bold text-slate-900">Register Business</h2>
-        <p className="text-sm text-slate-600 mt-1">Create a polished office presence for your startup.</p>
+        <h2 className="text-2xl font-bold text-slate-900">{t("regBiz.title")}</h2>
+        <p className="text-sm text-slate-600 mt-1">{t("regBiz.subtitle")}</p>
       </div>
 
       {successMessage && (
@@ -170,31 +173,31 @@ export default function RegisterBusinessForm() {
       <form onSubmit={handleSubmit} className="space-y-6 rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-6">
         {/* Business Identity */}
         <fieldset className="space-y-4">
-          <legend className="text-lg font-semibold text-slate-800">Business Identity</legend>
+          <legend className="text-lg font-semibold text-slate-800">{t("bizForm.identityLegend")}</legend>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Business Name *</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.businessName")} *</label>
             <input type="text" name="businessName" value={form.businessName} onChange={handleChange} className={`${inputClass("businessName")} bg-white`} />
             {errors.businessName && <p className="text-red-500 text-xs mt-1">{errors.businessName}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Legal Name</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.legalName")}</label>
             <input type="text" name="legalName" value={form.legalName} onChange={handleChange} className={`${inputClass("legalName")} bg-white`} />
             {errors.legalName && <p className="text-red-500 text-xs mt-1">{errors.legalName}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Business Category *</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.businessCategory")} *</label>
             <select name="businessCategory" value={form.businessCategory} onChange={handleChange} className={`${inputClass("businessCategory")} bg-white`}>
-              <option value="">Select category</option>
-              {BUSINESS_CATEGORIES.map((cat) => <option key={cat} value={cat}>{cat.replace("_", " ")}</option>)}
+              <option value="">{t("bizForm.selectCategory")}</option>
+              {BUSINESS_CATEGORIES.map((cat) => <option key={cat} value={cat}>{categoryName(cat, t)}</option>)}
             </select>
             {errors.businessCategory && <p className="text-red-500 text-xs mt-1">{errors.businessCategory}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Business Logo</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.businessLogo")}</label>
             <LogoUploader
               key={logoUploaderKey}
               currentLogoUrl={null}
@@ -205,7 +208,7 @@ export default function RegisterBusinessForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Website URL</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.websiteUrl")}</label>
             <input type="text" name="websiteUrl" value={form.websiteUrl} onChange={handleChange} className={`${inputClass("websiteUrl")} bg-white`} />
             {errors.websiteUrl && <p className="text-red-500 text-xs mt-1">{errors.websiteUrl}</p>}
           </div>
@@ -213,16 +216,16 @@ export default function RegisterBusinessForm() {
 
         {/* Contact Information */}
         <fieldset className="space-y-4">
-          <legend className="text-lg font-semibold text-slate-800">Contact Information</legend>
+          <legend className="text-lg font-semibold text-slate-800">{t("bizForm.contactLegend")}</legend>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Primary Email *</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.primaryEmail")} *</label>
             <input type="email" name="primaryEmail" value={form.primaryEmail} onChange={handleChange} className={`${inputClass("primaryEmail")} bg-white`} />
             {errors.primaryEmail && <p className="text-red-500 text-xs mt-1">{errors.primaryEmail}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Primary Phone Number *</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.primaryPhoneNumber")} *</label>
             <input type="tel" name="primaryPhoneNumber" value={form.primaryPhoneNumber} onChange={handleChange} className={`${inputClass("primaryPhoneNumber")} bg-white`} />
             {errors.primaryPhoneNumber && <p className="text-red-500 text-xs mt-1">{errors.primaryPhoneNumber}</p>}
           </div>
@@ -230,16 +233,16 @@ export default function RegisterBusinessForm() {
 
         {/* Physical Address */}
         <fieldset className="space-y-4">
-          <legend className="text-lg font-semibold text-slate-800">Physical Address</legend>
+          <legend className="text-lg font-semibold text-slate-800">{t("bizForm.addressLegend")}</legend>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Street Name *</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.streetName")} *</label>
               <input type="text" name="streetName" value={form.streetName} onChange={handleChange} className={`${inputClass("streetName")} bg-white`} />
               {errors.streetName && <p className="text-red-500 text-xs mt-1">{errors.streetName}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Street Number *</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.streetNumber")} *</label>
               <input type="number" name="streetNumber" value={form.streetNumber} onChange={handleChange} className={`${inputClass("streetNumber")} bg-white`} min="1" max="500" />
               {errors.streetNumber && <p className="text-red-500 text-xs mt-1">{errors.streetNumber}</p>}
             </div>
@@ -247,17 +250,17 @@ export default function RegisterBusinessForm() {
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">City *</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.city")} *</label>
               <input type="text" name="city" value={form.city} onChange={handleChange} className={`${inputClass("city")} bg-white`} />
               {errors.city && <p className="text-red-500 text-xs mt-1">{errors.city}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Zip Code *</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.zipCode")} *</label>
               <input type="text" name="zipCode" value={form.zipCode} onChange={handleChange} className={`${inputClass("zipCode")} bg-white`} />
               {errors.zipCode && <p className="text-red-500 text-xs mt-1">{errors.zipCode}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Country *</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.country")} *</label>
               <input type="text" name="country" value={form.country} onChange={handleChange} className={`${inputClass("country")} bg-white`} />
               {errors.country && <p className="text-red-500 text-xs mt-1">{errors.country}</p>}
             </div>
@@ -266,18 +269,18 @@ export default function RegisterBusinessForm() {
 
         {/* Financial */}
         <fieldset className="space-y-4">
-          <legend className="text-lg font-semibold text-slate-800">Financial</legend>
+          <legend className="text-lg font-semibold text-slate-800">{t("bizForm.financialLegend")}</legend>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Tax/VAT ID</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.taxVatId")}</label>
             <input type="text" name="taxVatId" value={form.taxVatId} onChange={handleChange} className={`${inputClass("taxVatId")} bg-white`} />
             {errors.taxVatId && <p className="text-red-500 text-xs mt-1">{errors.taxVatId}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Currency *</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.currency")} *</label>
             <select name="currency" value={form.currency} onChange={handleChange} className={`${inputClass("currency")} bg-white`}>
-              <option value="">Select currency</option>
+              <option value="">{t("bizForm.selectCurrency")}</option>
               {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
             {errors.currency && <p className="text-red-500 text-xs mt-1">{errors.currency}</p>}
@@ -289,7 +292,7 @@ export default function RegisterBusinessForm() {
           disabled={loading}
           className="w-full py-2 px-4 bg-slate-900 hover:bg-slate-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-slate-900/10"
         >
-          {loading ? "Submitting..." : "Register Business"}
+          {loading ? t("regBiz.submitting") : t("regBiz.submit")}
         </button>
       </form>
     </div>

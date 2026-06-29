@@ -8,6 +8,7 @@ import SearchPage from "./pages/SearchPage";
 import BusinessDetailPage from "./pages/BusinessDetailPage";
 import BookingPage from "./pages/BookingPage";
 import MyAppointmentsPage from "./pages/MyAppointmentsPage";
+import AccountDetailsPage from "./pages/AccountDetailsPage";
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="/businesses/:businessId" element={<BusinessDetailPage />} />
           <Route path="/book/:businessId" element={<BookingPage />} />
           <Route path="/appointments" element={<MyAppointmentsPage />} />
+          <Route path="/account" element={<AccountDetailsPage />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

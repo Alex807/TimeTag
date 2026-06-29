@@ -1,4 +1,5 @@
 import { formatDateLong, formatDuration, formatTimeRange } from "../utils/format";
+import { useLanguage } from "../context/LanguageContext";
 
 /**
  * The sticky right-hand summary card shown across the booking wizard. Content grows as the
@@ -15,6 +16,7 @@ export default function BookingSummaryCard({
   continueDisabled = false,
   continueLoading = false,
 }) {
+  const { t, language } = useLanguage();
   const currency = business?.currency || "";
 
   return (
@@ -34,7 +36,7 @@ export default function BookingSummaryCard({
           )}
           <div className="min-w-0">
             <p className="font-bold text-slate-900 leading-tight">{business.businessName}</p>
-            <p className="text-xs text-slate-400 mt-0.5">No reviews yet</p>
+            <p className="text-xs text-slate-400 mt-0.5">{t("biz.noReviews")}</p>
             {business.address && (
               <p className="text-xs text-slate-500 mt-0.5">
                 {business.address.streetName} {business.address.streetNumber}, {business.address.city}
@@ -50,13 +52,13 @@ export default function BookingSummaryCard({
           {date && (
             <p className="flex items-center gap-2">
               <span aria-hidden>📅</span>
-              {formatDateLong(date)}
+              {formatDateLong(date, language)}
             </p>
           )}
           {time && service && (
             <p className="flex items-center gap-2">
               <span aria-hidden>🕒</span>
-              {formatTimeRange(time, service.durationMinutes)}
+              {formatTimeRange(time, service.durationMinutes, language)}
             </p>
           )}
         </div>
@@ -69,8 +71,8 @@ export default function BookingSummaryCard({
             <div className="min-w-0">
               <p className="font-medium text-slate-900">{service.name}</p>
               <p className="text-xs text-slate-500 mt-0.5">
-                {formatDuration(service.durationMinutes)}
-                {professionalLabel ? ` with ${professionalLabel}` : ""}
+                {formatDuration(service.durationMinutes, language)}
+                {professionalLabel ? ` ${t("booking.withName", { name: professionalLabel })}` : ""}
               </p>
             </div>
             <p className="font-medium text-slate-900 whitespace-nowrap">
@@ -79,7 +81,7 @@ export default function BookingSummaryCard({
           </div>
 
           <div className="mt-4 pt-4 border-t border-blue-100 flex justify-between">
-            <p className="font-bold text-slate-900">Total</p>
+            <p className="font-bold text-slate-900">{t("booking.total")}</p>
             <p className="font-bold text-slate-900">
               {Number(service.price).toFixed(2)} {currency}
             </p>
@@ -94,7 +96,7 @@ export default function BookingSummaryCard({
           disabled={continueDisabled || continueLoading}
           className="w-full py-3 px-4 bg-slate-900 hover:bg-slate-700 text-white font-semibold rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-lg shadow-slate-900/10"
         >
-          {continueLoading ? "Please wait..." : continueLabel} {!continueLoading && <span aria-hidden>→</span>}
+          {continueLoading ? t("booking.pleaseWait") : continueLabel} {!continueLoading && <span aria-hidden>→</span>}
         </button>
       </div>
     </aside>

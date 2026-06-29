@@ -1,0 +1,1862 @@
+{
+  "common.cancel": {
+    "en": "Cancel",
+    "ro": "Anulează"
+  },
+  "common.search": {
+    "en": "Search",
+    "ro": "Caută"
+  },
+  "common.loading": {
+    "en": "Loading...",
+    "ro": "Se încarcă..."
+  },
+  "common.home": {
+    "en": "Home",
+    "ro": "Acasă"
+  },
+  "common.back": {
+    "en": "Back",
+    "ro": "Înapoi"
+  },
+  "common.logIn": {
+    "en": "Log In",
+    "ro": "Autentificare"
+  },
+  "common.logOut": {
+    "en": "Log out",
+    "ro": "Deconectează-te"
+  },
+  "common.forBusiness": {
+    "en": "For business",
+    "ro": "Pentru afaceri"
+  },
+  "common.signInToContinue": {
+    "en": "Sign in to continue",
+    "ro": "Autentifică-te pentru a continua"
+  },
+  "common.loginFailed": {
+    "en": "Login failed. Please try again.",
+    "ro": "Autentificare eșuată. Încearcă din nou."
+  },
+  "nav.myAppointments": {
+    "en": "My appointments",
+    "ro": "Programările mele"
+  },
+  "nav.openAccountMenu": {
+    "en": "Open account menu",
+    "ro": "Deschide meniul contului"
+  },
+  "nav.profile": {
+    "en": "Profile",
+    "ro": "Profil"
+  },
+  "lang.label": {
+    "en": "Language",
+    "ro": "Limbă"
+  },
+  "lang.english": {
+    "en": "English",
+    "ro": "Engleză"
+  },
+  "lang.romanian": {
+    "en": "Romanian",
+    "ro": "Română"
+  },
+  "client.heroSuffix1": {
+    "en": " your day,",
+    "ro": " ziua,"
+  },
+  "client.heroSuffix2": {
+    "en": " the spot.",
+    "ro": " locul."
+  },
+  "client.subtitle": {
+    "en": "Find the service. Tag the spot. Free up your day.",
+    "ro": "Găsește serviciul. Rezervă locul. Eliberează-ți ziua."
+  },
+  "client.logoAlt": {
+    "en": "TimeTag logo",
+    "ro": "Logo TimeTag"
+  },
+  "search.allCategories": {
+    "en": "All categories",
+    "ro": "Toate categoriile"
+  },
+  "search.allTreatments": {
+    "en": "All treatments",
+    "ro": "Toate serviciile"
+  },
+  "search.cityOrVillage": {
+    "en": "City or village",
+    "ro": "Oraș sau sat"
+  },
+  "search.selectCity": {
+    "en": "Please select a city from the list.",
+    "ro": "Te rugăm să alegi un oraș din listă."
+  },
+  "search.categories": {
+    "en": "Categories",
+    "ro": "Categorii"
+  },
+  "search.suggestions": {
+    "en": "Suggestions",
+    "ro": "Sugestii"
+  },
+  "search.noMatches": {
+    "en": "No matches. Press search to see all.",
+    "ro": "Niciun rezultat. Apasă căutare pentru a vedea tot."
+  },
+  "search.clearCategory": {
+    "en": "Clear category",
+    "ro": "Șterge categoria"
+  },
+  "datetime.today": {
+    "en": "Today",
+    "ro": "Azi"
+  },
+  "datetime.tomorrow": {
+    "en": "Tomorrow",
+    "ro": "Mâine"
+  },
+  "datetime.selectTime": {
+    "en": "Select time",
+    "ro": "Alege ora"
+  },
+  "datetime.clear": {
+    "en": "Clear",
+    "ro": "Șterge"
+  },
+  "datetime.done": {
+    "en": "Done",
+    "ro": "Gata"
+  },
+  "datetime.to": {
+    "en": "to",
+    "ro": "până la"
+  },
+  "datetime.fromTime": {
+    "en": "From time",
+    "ro": "Ora de început"
+  },
+  "datetime.toTime": {
+    "en": "To time",
+    "ro": "Ora de sfârșit"
+  },
+  "datetime.prevMonth": {
+    "en": "Previous month",
+    "ro": "Luna anterioară"
+  },
+  "datetime.nextMonth": {
+    "en": "Next month",
+    "ro": "Luna următoare"
+  },
+  "period.ANY": {
+    "en": "Any time",
+    "ro": "Oricând"
+  },
+  "period.MORNING": {
+    "en": "Morning",
+    "ro": "Dimineața"
+  },
+  "period.AFTERNOON": {
+    "en": "Afternoon",
+    "ro": "După-amiaza"
+  },
+  "period.EVENING": {
+    "en": "Evening",
+    "ro": "Seara"
+  },
+  "period.CUSTOM": {
+    "en": "Custom",
+    "ro": "Personalizat"
+  },
+  "periodHint.MORNING": {
+    "en": "9am - 12pm",
+    "ro": "9:00 - 12:00"
+  },
+  "periodHint.AFTERNOON": {
+    "en": "12pm - 5pm",
+    "ro": "12:00 - 17:00"
+  },
+  "periodHint.EVENING": {
+    "en": "5pm - 12am",
+    "ro": "17:00 - 00:00"
+  },
+  "cal.mon": {
+    "en": "Mon",
+    "ro": "Lun"
+  },
+  "cal.tue": {
+    "en": "Tue",
+    "ro": "Mar"
+  },
+  "cal.wed": {
+    "en": "Wed",
+    "ro": "Mie"
+  },
+  "cal.thu": {
+    "en": "Thu",
+    "ro": "Joi"
+  },
+  "cal.fri": {
+    "en": "Fri",
+    "ro": "Vin"
+  },
+  "cal.sat": {
+    "en": "Sat",
+    "ro": "Sâm"
+  },
+  "cal.sun": {
+    "en": "Sun",
+    "ro": "Dum"
+  },
+  "searchpage.title": {
+    "en": "Find a service",
+    "ro": "Găsește un serviciu"
+  },
+  "searchpage.searching": {
+    "en": "Searching...",
+    "ro": "Se caută..."
+  },
+  "searchpage.failed": {
+    "en": "Search failed. Please try again.",
+    "ro": "Căutarea a eșuat. Încearcă din nou."
+  },
+  "searchpage.noResults": {
+    "en": "No businesses found. Try a different search.",
+    "ro": "Niciun rezultat. Încearcă o altă căutare."
+  },
+  "searchpage.more": {
+    "en": "+{count} more",
+    "ro": "+{count} mai multe"
+  },
+  "searchpage.broadenedIn": {
+    "en": "No exact matches for \"{q}\" — showing all services in {city}.",
+    "ro": "Niciun rezultat exact pentru „{q}” — afișăm toate serviciile din {city}."
+  },
+  "searchpage.broadened": {
+    "en": "No exact matches for \"{q}\" — showing all services.",
+    "ro": "Niciun rezultat exact pentru „{q}” — afișăm toate serviciile."
+  },
+  "biz.services": {
+    "en": "Services",
+    "ro": "Servicii"
+  },
+  "biz.all": {
+    "en": "All",
+    "ro": "Toate"
+  },
+  "biz.noServices": {
+    "en": "No services available yet.",
+    "ro": "Niciun serviciu disponibil încă."
+  },
+  "biz.book": {
+    "en": "Book",
+    "ro": "Rezervă"
+  },
+  "biz.bookNow": {
+    "en": "Book now",
+    "ro": "Rezervă acum"
+  },
+  "biz.noReviews": {
+    "en": "No reviews yet",
+    "ro": "Încă fără recenzii"
+  },
+  "biz.getDirections": {
+    "en": "Get directions",
+    "ro": "Vezi traseul"
+  },
+  "biz.couldNotLoad": {
+    "en": "Could not load this business.",
+    "ro": "Nu am putut încărca acest business."
+  },
+  "phone.title": {
+    "en": "Verify your phone number",
+    "ro": "Verifică-ți numărul de telefon"
+  },
+  "phone.subtitlePhone": {
+    "en": "We'll text you a code to confirm your number.",
+    "ro": "Îți vom trimite un cod prin SMS pentru a confirma numărul."
+  },
+  "phone.subtitleCode": {
+    "en": "Enter the 6-digit code sent to {number}.",
+    "ro": "Introdu codul din 6 cifre trimis la {number}."
+  },
+  "phone.placeholder": {
+    "en": "07XX XXX XXX",
+    "ro": "07XX XXX XXX"
+  },
+  "phone.hint": {
+    "en": "Romanian mobile number (e.g. 0712 345 678).",
+    "ro": "Număr de mobil românesc (ex. 0712 345 678)."
+  },
+  "phone.sendCode": {
+    "en": "Send code",
+    "ro": "Trimite codul"
+  },
+  "phone.sending": {
+    "en": "Sending...",
+    "ro": "Se trimite..."
+  },
+  "phone.verify": {
+    "en": "Verify",
+    "ro": "Verifică"
+  },
+  "phone.verifying": {
+    "en": "Verifying...",
+    "ro": "Se verifică..."
+  },
+  "phone.differentNumber": {
+    "en": "Use a different number",
+    "ro": "Folosește alt număr"
+  },
+  "phone.resendIn": {
+    "en": "Resend in {seconds}s",
+    "ro": "Retrimite în {seconds}s"
+  },
+  "phone.resend": {
+    "en": "Resend code",
+    "ro": "Retrimite codul"
+  },
+  "phone.verified": {
+    "en": "Phone verified!",
+    "ro": "Telefon verificat!"
+  },
+  "phone.allSet": {
+    "en": "You're all set.",
+    "ro": "Totul e gata."
+  },
+  "phone.genericError": {
+    "en": "Something went wrong. Please try again.",
+    "ro": "A apărut o eroare. Încearcă din nou."
+  },
+  "cat.BEAUTY": {
+    "en": "Beauty",
+    "ro": "Înfrumusețare"
+  },
+  "cat.HAIR": {
+    "en": "Hair",
+    "ro": "Coafură"
+  },
+  "cat.BARBER": {
+    "en": "Barber",
+    "ro": "Frizerie"
+  },
+  "cat.NAILS": {
+    "en": "Nails",
+    "ro": "Unghii"
+  },
+  "cat.SKINCARE": {
+    "en": "Skincare",
+    "ro": "Îngrijirea pielii"
+  },
+  "cat.MASSAGE": {
+    "en": "Massage",
+    "ro": "Masaj"
+  },
+  "cat.WELLNESS": {
+    "en": "Wellness",
+    "ro": "Wellness"
+  },
+  "cat.FITNESS": {
+    "en": "Fitness",
+    "ro": "Fitness"
+  },
+  "cat.MEDICAL": {
+    "en": "Medical",
+    "ro": "Medical"
+  },
+  "cat.DENTAL": {
+    "en": "Dental",
+    "ro": "Stomatologie"
+  },
+  "cat.PET": {
+    "en": "Pet",
+    "ro": "Animale de companie"
+  },
+  "cat.HOME_SERVICES": {
+    "en": "Home services",
+    "ro": "Servicii la domiciliu"
+  },
+  "cat.AUTO": {
+    "en": "Auto",
+    "ro": "Auto"
+  },
+  "cat.EDUCATION": {
+    "en": "Education",
+    "ro": "Educație"
+  },
+  "cat.LEGAL": {
+    "en": "Legal",
+    "ro": "Juridic"
+  },
+  "cat.OTHER": {
+    "en": "Other",
+    "ro": "Altele"
+  },
+  "cat.CONSULTING": {
+    "en": "Consulting",
+    "ro": "Consultanță"
+  },
+  "cat.FINANCE": {
+    "en": "Finance",
+    "ro": "Finanțe"
+  },
+  "cat.REAL_ESTATE": {
+    "en": "Real estate",
+    "ro": "Imobiliare"
+  },
+  "cat.RESTAURANT": {
+    "en": "Restaurant",
+    "ro": "Restaurant"
+  },
+  "cat.RETAIL": {
+    "en": "Retail",
+    "ro": "Comerț"
+  },
+  "cat.TECHNOLOGY": {
+    "en": "Technology",
+    "ro": "Tehnologie"
+  },
+  "booking.confirmed": {
+    "en": "Booking confirmed",
+    "ro": "Rezervare confirmată"
+  },
+  "booking.serviceWith": {
+    "en": "{service} with {professional}",
+    "ro": "{service} cu {professional}"
+  },
+  "booking.atBusiness": {
+    "en": "at {business}",
+    "ro": "la {business}"
+  },
+  "booking.anyProfessional": {
+    "en": "any professional",
+    "ro": "orice profesionist"
+  },
+  "booking.professionalLower": {
+    "en": "professional",
+    "ro": "profesionist"
+  },
+  "booking.professional": {
+    "en": "Professional",
+    "ro": "Profesionist"
+  },
+  "booking.continue": {
+    "en": "Continue",
+    "ro": "Continuă"
+  },
+  "booking.confirmBooking": {
+    "en": "Confirm booking",
+    "ro": "Confirmă rezervarea"
+  },
+  "booking.err409": {
+    "en": "That time is no longer available. Please pick another.",
+    "ro": "Acel interval nu mai este disponibil. Te rugăm alege altul."
+  },
+  "booking.err422": {
+    "en": "This professional cannot perform the selected service.",
+    "ro": "Acest profesionist nu poate efectua serviciul selectat."
+  },
+  "booking.errGeneric": {
+    "en": "Could not complete the booking. Please try again.",
+    "ro": "Nu am putut finaliza rezervarea. Încearcă din nou."
+  },
+  "booking.errNoTime": {
+    "en": "Please choose a time first.",
+    "ro": "Te rugăm să alegi mai întâi o oră."
+  },
+  "booking.stepServices": {
+    "en": "Services",
+    "ro": "Servicii"
+  },
+  "booking.stepProfessional": {
+    "en": "Professional",
+    "ro": "Profesionist"
+  },
+  "booking.stepTime": {
+    "en": "Time",
+    "ro": "Oră"
+  },
+  "booking.stepConfirm": {
+    "en": "Confirm",
+    "ro": "Confirmare"
+  },
+  "booking.selectServices": {
+    "en": "Select services",
+    "ro": "Alege serviciile"
+  },
+  "booking.noServicesInCategory": {
+    "en": "No services in this category.",
+    "ro": "Niciun serviciu în această categorie."
+  },
+  "booking.selectProfessional": {
+    "en": "Select professional",
+    "ro": "Alege profesionistul"
+  },
+  "booking.noPreference": {
+    "en": "No preference",
+    "ro": "Fără preferință"
+  },
+  "booking.maxAvailability": {
+    "en": "Maximum availability",
+    "ro": "Disponibilitate maximă"
+  },
+  "booking.noProfessionals": {
+    "en": "No professionals are assigned to this service yet.",
+    "ro": "Niciun profesionist nu este alocat acestui serviciu încă."
+  },
+  "booking.select": {
+    "en": "Select",
+    "ro": "Alege"
+  },
+  "booking.errLoadTimes": {
+    "en": "Could not load available times.",
+    "ro": "Nu am putut încărca orele disponibile."
+  },
+  "booking.noAvailabilityDays": {
+    "en": "No availability in the next {days} days.",
+    "ro": "Nicio disponibilitate în următoarele {days} zile."
+  },
+  "booking.selectDateTime": {
+    "en": "Select date and time",
+    "ro": "Alege data și ora"
+  },
+  "booking.selectDate": {
+    "en": "Select a date",
+    "ro": "Alege o dată"
+  },
+  "booking.prevDays": {
+    "en": "Previous days",
+    "ro": "Zilele anterioare"
+  },
+  "booking.nextDays": {
+    "en": "Next days",
+    "ro": "Zilele următoare"
+  },
+  "booking.loadingTimes": {
+    "en": "Loading times...",
+    "ro": "Se încarcă orele..."
+  },
+  "booking.fullyBooked": {
+    "en": "{name} is fully booked on this date",
+    "ro": "{name} este complet rezervat în această zi"
+  },
+  "booking.tryAnotherDay": {
+    "en": "Try another day, or jump to the next free one.",
+    "ro": "Încearcă altă zi sau sari la următoarea liberă."
+  },
+  "booking.goNextAvailable": {
+    "en": "Go to next available date",
+    "ro": "Mergi la următoarea dată disponibilă"
+  },
+  "booking.pickTime": {
+    "en": "Pick a time",
+    "ro": "Alege o oră"
+  },
+  "booking.reviewConfirm": {
+    "en": "Review and confirm",
+    "ro": "Verifică și confirmă"
+  },
+  "booking.when": {
+    "en": "When: ",
+    "ro": "Când: "
+  },
+  "booking.serviceLabel": {
+    "en": "Service: ",
+    "ro": "Serviciu: "
+  },
+  "booking.withLabel": {
+    "en": "With: ",
+    "ro": "Cu: "
+  },
+  "booking.notesLabel": {
+    "en": "Notes (optional)",
+    "ro": "Note (opțional)"
+  },
+  "booking.notesPlaceholder": {
+    "en": "Anything the professional should know?",
+    "ro": "Ceva ce ar trebui să știe profesionistul?"
+  },
+  "booking.phoneNotice": {
+    "en": "You'll be asked to verify your phone number before the booking is placed.",
+    "ro": "Ți se va cere să îți verifici numărul de telefon înainte de finalizarea rezervării."
+  },
+  "booking.withName": {
+    "en": "with {name}",
+    "ro": "cu {name}"
+  },
+  "booking.total": {
+    "en": "Total",
+    "ro": "Total"
+  },
+  "booking.pleaseWait": {
+    "en": "Please wait...",
+    "ro": "Te rugăm așteaptă..."
+  },
+  "menu.ownerWorkspace": {
+    "en": "Owner workspace",
+    "ro": "Spațiu proprietar"
+  },
+  "menu.registerBusiness": {
+    "en": "Register Business",
+    "ro": "Înregistrează afacere"
+  },
+  "menu.myBusinesses": {
+    "en": "My Businesses",
+    "ro": "Afacerile mele"
+  },
+  "menu.manageServices": {
+    "en": "Manage Services",
+    "ro": "Gestionează servicii"
+  },
+  "menu.manageEmployees": {
+    "en": "Manage Employees",
+    "ro": "Gestionează angajați"
+  },
+  "menu.workingHours": {
+    "en": "Working Hours",
+    "ro": "Program de lucru"
+  },
+  "menu.calendar": {
+    "en": "Calendar",
+    "ro": "Calendar"
+  },
+  "menu.pendingApprovals": {
+    "en": "Pending Approvals",
+    "ro": "Aprobări în așteptare"
+  },
+  "menu.forClient": {
+    "en": "For Client",
+    "ro": "Pentru client"
+  },
+  "menu.selectOption": {
+    "en": "Select an option from the sidebar.",
+    "ro": "Selectează o opțiune din bara laterală."
+  },
+  "appt.loadError": {
+    "en": "Could not load your appointments.",
+    "ro": "Nu am putut încărca programările tale."
+  },
+  "appt.cancelConfirm": {
+    "en": "Cancel your {service} appointment on {date}?",
+    "ro": "Anulezi programarea {service} din {date}?"
+  },
+  "appt.err409": {
+    "en": "This appointment can no longer be cancelled.",
+    "ro": "Această programare nu mai poate fi anulată."
+  },
+  "appt.err403": {
+    "en": "You can only cancel your own appointments.",
+    "ro": "Poți anula doar propriile programări."
+  },
+  "appt.errGeneric": {
+    "en": "Could not cancel. Please try again.",
+    "ro": "Anularea a eșuat. Încearcă din nou."
+  },
+  "appt.upcoming": {
+    "en": "Upcoming",
+    "ro": "Următoarele"
+  },
+  "appt.noUpcoming": {
+    "en": "No upcoming appointments.",
+    "ro": "Nicio programare viitoare."
+  },
+  "appt.pastCancelled": {
+    "en": "Past & cancelled",
+    "ro": "Trecute și anulate"
+  },
+  "appt.nothingHere": {
+    "en": "Nothing here yet.",
+    "ro": "Nimic aici încă."
+  },
+  "appt.none": {
+    "en": "You have no appointments yet.",
+    "ro": "Nu ai nicio programare încă."
+  },
+  "appt.cancelling": {
+    "en": "Cancelling...",
+    "ro": "Se anulează..."
+  },
+  "status.CONFIRMED": {
+    "en": "Confirmed",
+    "ro": "Confirmată"
+  },
+  "status.CANCELLED": {
+    "en": "Cancelled",
+    "ro": "Anulată"
+  },
+  "status.COMPLETED": {
+    "en": "Completed",
+    "ro": "Finalizată"
+  },
+  "bizForm.required": {
+    "en": "Required",
+    "ro": "Obligatoriu"
+  },
+  "bizForm.max150": {
+    "en": "Max 150 characters",
+    "ro": "Maximum 150 de caractere"
+  },
+  "bizForm.max512": {
+    "en": "Max 512 characters",
+    "ro": "Maximum 512 caractere"
+  },
+  "bizForm.max254": {
+    "en": "Max 254 characters",
+    "ro": "Maximum 254 de caractere"
+  },
+  "bizForm.max50": {
+    "en": "Max 50 characters",
+    "ro": "Maximum 50 de caractere"
+  },
+  "bizForm.invalidEmail": {
+    "en": "Invalid email",
+    "ro": "Email invalid"
+  },
+  "bizForm.invalidPhone": {
+    "en": "Invalid phone number",
+    "ro": "Număr de telefon invalid"
+  },
+  "bizForm.streetNumberRange": {
+    "en": "Must be 1-500",
+    "ro": "Trebuie să fie între 1 și 500"
+  },
+  "bizForm.genericError": {
+    "en": "An error occurred.",
+    "ro": "A apărut o eroare."
+  },
+  "bizForm.networkError": {
+    "en": "Network error. Please try again.",
+    "ro": "Eroare de rețea. Te rugăm să încerci din nou."
+  },
+  "bizForm.identityLegend": {
+    "en": "Business Identity",
+    "ro": "Identitatea afacerii"
+  },
+  "bizForm.contactLegend": {
+    "en": "Contact Information",
+    "ro": "Informații de contact"
+  },
+  "bizForm.addressLegend": {
+    "en": "Physical Address",
+    "ro": "Adresă fizică"
+  },
+  "bizForm.financialLegend": {
+    "en": "Financial",
+    "ro": "Financiar"
+  },
+  "bizForm.businessName": {
+    "en": "Business Name",
+    "ro": "Numele afacerii"
+  },
+  "bizForm.legalName": {
+    "en": "Legal Name",
+    "ro": "Denumire juridică"
+  },
+  "bizForm.businessCategory": {
+    "en": "Business Category",
+    "ro": "Categoria afacerii"
+  },
+  "bizForm.selectCategory": {
+    "en": "Select category",
+    "ro": "Selectează categoria"
+  },
+  "bizForm.businessLogo": {
+    "en": "Business Logo",
+    "ro": "Logoul afacerii"
+  },
+  "bizForm.websiteUrl": {
+    "en": "Website URL",
+    "ro": "Adresa site-ului web"
+  },
+  "bizForm.primaryEmail": {
+    "en": "Primary Email",
+    "ro": "Email principal"
+  },
+  "bizForm.primaryPhoneNumber": {
+    "en": "Primary Phone Number",
+    "ro": "Număr de telefon principal"
+  },
+  "bizForm.streetName": {
+    "en": "Street Name",
+    "ro": "Numele străzii"
+  },
+  "bizForm.streetNumber": {
+    "en": "Street Number",
+    "ro": "Numărul străzii"
+  },
+  "bizForm.city": {
+    "en": "City",
+    "ro": "Oraș"
+  },
+  "bizForm.zipCode": {
+    "en": "Zip Code",
+    "ro": "Cod poștal"
+  },
+  "bizForm.country": {
+    "en": "Country",
+    "ro": "Țară"
+  },
+  "bizForm.taxVatId": {
+    "en": "Tax/VAT ID",
+    "ro": "Cod fiscal/TVA"
+  },
+  "bizForm.currency": {
+    "en": "Currency",
+    "ro": "Monedă"
+  },
+  "bizForm.selectCurrency": {
+    "en": "Select currency",
+    "ro": "Selectează moneda"
+  },
+  "regBiz.title": {
+    "en": "Register Business",
+    "ro": "Înregistrează afacerea"
+  },
+  "regBiz.subtitle": {
+    "en": "Create a polished office presence for your startup.",
+    "ro": "Creează o prezență profesionistă pentru afacerea ta."
+  },
+  "regBiz.submit": {
+    "en": "Register Business",
+    "ro": "Înregistrează afacerea"
+  },
+  "regBiz.submitting": {
+    "en": "Submitting...",
+    "ro": "Se trimite..."
+  },
+  "regBiz.success": {
+    "en": "Business \"{name}\" registered successfully!",
+    "ro": "Afacerea „{name}” a fost înregistrată cu succes!"
+  },
+  "regBiz.sessionLoading": {
+    "en": "Your session is still loading. Please wait a second and try again.",
+    "ro": "Sesiunea ta încă se încarcă. Te rugăm să aștepți o secundă și să încerci din nou."
+  },
+  "regBiz.apiUnreachable": {
+    "en": "API server is not reachable at http://localhost:8080. Start the backend and try again.",
+    "ro": "Serverul API nu este accesibil la http://localhost:8080. Pornește backend-ul și încearcă din nou."
+  },
+  "editBiz.title": {
+    "en": "Edit Business",
+    "ro": "Editează afacerea"
+  },
+  "editBiz.subtitle": {
+    "en": "Update your office profile and keep the branding polished.",
+    "ro": "Actualizează-ți profilul afacerii și menține o imagine îngrijită."
+  },
+  "editBiz.submit": {
+    "en": "Update Business",
+    "ro": "Actualizează afacerea"
+  },
+  "editBiz.updating": {
+    "en": "Updating...",
+    "ro": "Se actualizează..."
+  },
+  "editBiz.success": {
+    "en": "Business updated successfully!",
+    "ro": "Afacerea a fost actualizată cu succes!"
+  },
+  "editBiz.forbidden": {
+    "en": "You do not have permission to edit this business.",
+    "ro": "Nu ai permisiunea de a edita această afacere."
+  },
+  "editBiz.conflict": {
+    "en": "Conflict error.",
+    "ro": "Eroare de conflict."
+  },
+  "editBiz.unexpectedError": {
+    "en": "An unexpected error occurred. Please try again.",
+    "ro": "A apărut o eroare neașteptată. Te rugăm să încerci din nou."
+  },
+  "svc.title": {
+    "en": "Manage Services",
+    "ro": "Gestionează serviciile"
+  },
+  "svc.subtitle": {
+    "en": "Add the services a business offers — clients book these. Pick a business, then create or edit its services and assign staff.",
+    "ro": "Adaugă serviciile oferite de o afacere — clienții le pot rezerva. Alege o afacere, apoi creează sau editează serviciile și repartizează personalul."
+  },
+  "svc.loadingBusinesses": {
+    "en": "Loading businesses...",
+    "ro": "Se încarcă afacerile..."
+  },
+  "svc.loadBusinessesFailed": {
+    "en": "Failed to load businesses.",
+    "ro": "Încărcarea afacerilor a eșuat."
+  },
+  "svc.needBusiness": {
+    "en": "You need at least one business before adding services.",
+    "ro": "Ai nevoie de cel puțin o afacere înainte de a adăuga servicii."
+  },
+  "svc.business": {
+    "en": "Business",
+    "ro": "Afacere"
+  },
+  "svc.editService": {
+    "en": "Edit service",
+    "ro": "Editează serviciul"
+  },
+  "svc.newService": {
+    "en": "New service",
+    "ro": "Serviciu nou"
+  },
+  "svc.nameLabel": {
+    "en": "Name *",
+    "ro": "Nume *"
+  },
+  "svc.categoryLabel": {
+    "en": "Category *",
+    "ro": "Categorie *"
+  },
+  "svc.selectCategory": {
+    "en": "Select category",
+    "ro": "Selectează categoria"
+  },
+  "svc.priceLabel": {
+    "en": "Price *",
+    "ro": "Preț *"
+  },
+  "svc.priceLabelCurrency": {
+    "en": "Price ({currency}) *",
+    "ro": "Preț ({currency}) *"
+  },
+  "svc.durationLabel": {
+    "en": "Duration (minutes) *",
+    "ro": "Durată (minute) *"
+  },
+  "svc.descriptionLabel": {
+    "en": "Description",
+    "ro": "Descriere"
+  },
+  "svc.saving": {
+    "en": "Saving...",
+    "ro": "Se salvează..."
+  },
+  "svc.updateService": {
+    "en": "Update service",
+    "ro": "Actualizează serviciul"
+  },
+  "svc.createService": {
+    "en": "Create service",
+    "ro": "Creează serviciul"
+  },
+  "svc.required": {
+    "en": "Required",
+    "ro": "Obligatoriu"
+  },
+  "svc.nameMax": {
+    "en": "Max 150 characters",
+    "ro": "Maximum 150 de caractere"
+  },
+  "svc.descriptionMax": {
+    "en": "Max 1000 characters",
+    "ro": "Maximum 1000 de caractere"
+  },
+  "svc.priceInvalid": {
+    "en": "Enter a valid price (max 2 decimals)",
+    "ro": "Introdu un preț valid (maximum 2 zecimale)"
+  },
+  "svc.durationWhole": {
+    "en": "Whole minutes only",
+    "ro": "Doar minute întregi"
+  },
+  "svc.durationRange": {
+    "en": "Must be 5–480 minutes",
+    "ro": "Trebuie să fie între 5 și 480 de minute"
+  },
+  "svc.selectBusinessFirst": {
+    "en": "Select a business first.",
+    "ro": "Selectează mai întâi o afacere."
+  },
+  "svc.updated": {
+    "en": "Service \"{name}\" updated.",
+    "ro": "Serviciul „{name}” a fost actualizat."
+  },
+  "svc.created": {
+    "en": "Service \"{name}\" created.",
+    "ro": "Serviciul „{name}” a fost creat."
+  },
+  "svc.errForbidden": {
+    "en": "You do not have permission to manage this service.",
+    "ro": "Nu ai permisiunea de a gestiona acest serviciu."
+  },
+  "svc.errNotFound": {
+    "en": "The service or business was not found.",
+    "ro": "Serviciul sau afacerea nu a fost găsită."
+  },
+  "svc.errGeneric": {
+    "en": "An error occurred.",
+    "ro": "A apărut o eroare."
+  },
+  "svc.errNetwork": {
+    "en": "Network error. Please try again.",
+    "ro": "Eroare de rețea. Te rugăm să încerci din nou."
+  },
+  "svc.deleteConfirm": {
+    "en": "Delete \"{name}\"? It will no longer be bookable.",
+    "ro": "Ștergi „{name}”? Nu va mai putea fi rezervat."
+  },
+  "svc.deleted": {
+    "en": "\"{name}\" deleted.",
+    "ro": "„{name}” a fost șters."
+  },
+  "svc.deleteForbidden": {
+    "en": "You do not have permission to delete this service.",
+    "ro": "Nu ai permisiunea de a șterge acest serviciu."
+  },
+  "svc.deleteNotFound": {
+    "en": "Service not found.",
+    "ro": "Serviciul nu a fost găsit."
+  },
+  "svc.deleteGeneric": {
+    "en": "An unexpected error occurred.",
+    "ro": "A apărut o eroare neașteptată."
+  },
+  "svc.assignFailed": {
+    "en": "Could not update staff assignment. Please try again.",
+    "ro": "Nu s-a putut actualiza repartizarea personalului. Te rugăm să încerci din nou."
+  },
+  "svc.loadingServices": {
+    "en": "Loading services...",
+    "ro": "Se încarcă serviciile..."
+  },
+  "svc.loadServicesFailed": {
+    "en": "Failed to load services.",
+    "ro": "Încărcarea serviciilor a eșuat."
+  },
+  "svc.noServices": {
+    "en": "No services yet. Add your first one above.",
+    "ro": "Niciun serviciu încă. Adaugă primul serviciu mai sus."
+  },
+  "svc.minutesShort": {
+    "en": "{count} min",
+    "ro": "{count} min"
+  },
+  "svc.staffLabel": {
+    "en": "Staff:",
+    "ro": "Personal:"
+  },
+  "svc.staffNone": {
+    "en": "none yet",
+    "ro": "niciunul încă"
+  },
+  "svc.edit": {
+    "en": "Edit",
+    "ro": "Editează"
+  },
+  "svc.deleting": {
+    "en": "Deleting...",
+    "ro": "Se șterge..."
+  },
+  "svc.delete": {
+    "en": "Delete",
+    "ro": "Șterge"
+  },
+  "svc.hideStaff": {
+    "en": "Hide staff",
+    "ro": "Ascunde personalul"
+  },
+  "svc.assignStaff": {
+    "en": "Assign staff",
+    "ro": "Repartizează personal"
+  },
+  "svc.noEmployees": {
+    "en": "No employees yet. Add staff via Manage Employees.",
+    "ro": "Niciun angajat încă. Adaugă personal din Gestionează angajații."
+  },
+  "emp.title": {
+    "en": "Manage Employees",
+    "ro": "Gestionează angajații"
+  },
+  "emp.subtitle": {
+    "en": "Select a business, define how many employees you want to assign, then generate a link.",
+    "ro": "Selectează o afacere, stabilește câți angajați vrei să adaugi, apoi generează un link."
+  },
+  "emp.loadingBusinesses": {
+    "en": "Loading businesses...",
+    "ro": "Se încarcă afacerile..."
+  },
+  "emp.loadBusinessesFailed": {
+    "en": "Failed to load businesses.",
+    "ro": "Încărcarea afacerilor a eșuat."
+  },
+  "emp.needBusiness": {
+    "en": "You need at least one business before managing employees.",
+    "ro": "Ai nevoie de cel puțin o afacere înainte de a gestiona angajații."
+  },
+  "emp.business": {
+    "en": "Business",
+    "ro": "Afacere"
+  },
+  "emp.howMany": {
+    "en": "How many employees?",
+    "ro": "Câți angajați?"
+  },
+  "emp.generating": {
+    "en": "Generating...",
+    "ro": "Se generează..."
+  },
+  "emp.generateLink": {
+    "en": "Generate Link",
+    "ro": "Generează link"
+  },
+  "emp.generateFailed": {
+    "en": "Failed to generate link. Please try again.",
+    "ro": "Generarea linkului a eșuat. Te rugăm să încerci din nou."
+  },
+  "emp.generatedLink": {
+    "en": "Generated link",
+    "ro": "Link generat"
+  },
+  "emp.shareHint": {
+    "en": "Share this link with up to {count} employee(s). Each submission will require your approval before the employee gains access.",
+    "ro": "Distribuie acest link la maximum {count} angajat(i). Fiecare înscriere va necesita aprobarea ta înainte ca angajatul să obțină acces."
+  },
+  "emp.profilesTitle": {
+    "en": "Employee profiles",
+    "ro": "Profiluri angajați"
+  },
+  "emp.profilesHint": {
+    "en": "The description shows on the client's \"Select professional\" cards (e.g. \"Nails Artist\").",
+    "ro": "Descrierea apare pe cardurile „Selectează profesionistul” afișate clientului (de ex. „Specialist manichiură”)."
+  },
+  "emp.rolePlaceholder": {
+    "en": "Role / description",
+    "ro": "Rol / descriere"
+  },
+  "emp.save": {
+    "en": "Save",
+    "ro": "Salvează"
+  },
+  "emp.saved": {
+    "en": "Saved.",
+    "ro": "Salvat."
+  },
+  "emp.saveFailed": {
+    "en": "Could not save. Please try again.",
+    "ro": "Nu s-a putut salva. Te rugăm să încerci din nou."
+  },
+  "emp.openGenerate": {
+    "en": "Generate registration link",
+    "ro": "Generează link de înregistrare"
+  },
+  "emp.forBusiness": {
+    "en": "For {business}",
+    "ro": "Pentru {business}"
+  },
+  "emp.staffTitle": {
+    "en": "Staff",
+    "ro": "Personal"
+  },
+  "emp.requestsTitle": {
+    "en": "Join requests",
+    "ro": "Cereri de înscriere"
+  },
+  "emp.noStaff": {
+    "en": "No staff yet. Generate a registration link to invite employees.",
+    "ro": "Niciun angajat încă. Generează un link de înregistrare pentru a invita angajați."
+  },
+  "emp.noRequests": {
+    "en": "No join requests yet.",
+    "ro": "Nicio cerere de înscriere încă."
+  },
+  "emp.noRequestsFiltered": {
+    "en": "No requests with this status.",
+    "ro": "Nicio cerere cu această stare."
+  },
+  "emp.copy": {
+    "en": "Copy",
+    "ro": "Copiază"
+  },
+  "emp.copied": {
+    "en": "Copied to clipboard",
+    "ro": "Copiat în clipboard"
+  },
+  "emp.closingIn": {
+    "en": "Closing in {seconds}s",
+    "ro": "Se închide în {seconds}s"
+  },
+  "emp.close": {
+    "en": "Close",
+    "ro": "Închide"
+  },
+  "sched.title": {
+    "en": "Working Hours",
+    "ro": "Program de lucru"
+  },
+  "sched.subtitle": {
+    "en": "Set when each employee works. Clients can only book inside these hours.",
+    "ro": "Stabilește când lucrează fiecare angajat. Clienții pot rezerva doar în intervalul acestor ore."
+  },
+  "sched.loadingBusinesses": {
+    "en": "Loading businesses...",
+    "ro": "Se încarcă afacerile..."
+  },
+  "sched.loadBusinessesFailed": {
+    "en": "Failed to load businesses.",
+    "ro": "Încărcarea afacerilor a eșuat."
+  },
+  "sched.noBusinesses": {
+    "en": "You need at least one business before setting working hours.",
+    "ro": "Ai nevoie de cel puțin o afacere înainte de a seta programul de lucru."
+  },
+  "sched.business": {
+    "en": "Business",
+    "ro": "Afacere"
+  },
+  "sched.employee": {
+    "en": "Employee",
+    "ro": "Angajat"
+  },
+  "sched.noEmployees": {
+    "en": "No employees yet. Add staff via Manage Employees.",
+    "ro": "Niciun angajat încă. Adaugă personal din Gestionează angajații."
+  },
+  "sched.loadingSchedule": {
+    "en": "Loading schedule...",
+    "ro": "Se încarcă programul..."
+  },
+  "sched.loadScheduleFailed": {
+    "en": "Failed to load schedule.",
+    "ro": "Încărcarea programului a eșuat."
+  },
+  "sched.closed": {
+    "en": "Closed",
+    "ro": "Închis"
+  },
+  "sched.startBeforeEnd": {
+    "en": "{day}: start time must be before end time.",
+    "ro": "{day}: ora de început trebuie să fie înaintea orei de sfârșit."
+  },
+  "sched.saved": {
+    "en": "Schedule saved.",
+    "ro": "Program salvat."
+  },
+  "sched.saveFailed": {
+    "en": "Could not save schedule. Please try again.",
+    "ro": "Programul nu a putut fi salvat. Te rugăm să încerci din nou."
+  },
+  "sched.saving": {
+    "en": "Saving...",
+    "ro": "Se salvează..."
+  },
+  "sched.save": {
+    "en": "Save schedule",
+    "ro": "Salvează programul"
+  },
+  "sched.monday": {
+    "en": "Monday",
+    "ro": "Luni"
+  },
+  "sched.tuesday": {
+    "en": "Tuesday",
+    "ro": "Marți"
+  },
+  "sched.wednesday": {
+    "en": "Wednesday",
+    "ro": "Miercuri"
+  },
+  "sched.thursday": {
+    "en": "Thursday",
+    "ro": "Joi"
+  },
+  "sched.friday": {
+    "en": "Friday",
+    "ro": "Vineri"
+  },
+  "sched.saturday": {
+    "en": "Saturday",
+    "ro": "Sâmbătă"
+  },
+  "sched.sunday": {
+    "en": "Sunday",
+    "ro": "Duminică"
+  },
+  "ownerCal.title": {
+    "en": "Calendar",
+    "ro": "Calendar"
+  },
+  "ownerCal.subtitle": {
+    "en": "View each employee's week of bookings.",
+    "ro": "Vezi săptămâna de programări a fiecărui angajat."
+  },
+  "ownerCal.loadingBusinesses": {
+    "en": "Loading businesses...",
+    "ro": "Se încarcă afacerile..."
+  },
+  "ownerCal.loadBusinessesFailed": {
+    "en": "Failed to load businesses.",
+    "ro": "Încărcarea afacerilor a eșuat."
+  },
+  "ownerCal.noBusinesses": {
+    "en": "You need a business with employees to see a calendar.",
+    "ro": "Ai nevoie de o afacere cu angajați pentru a vedea un calendar."
+  },
+  "ownerCal.business": {
+    "en": "Business",
+    "ro": "Afacere"
+  },
+  "ownerCal.noEmployees": {
+    "en": "This business has no employees yet.",
+    "ro": "Această afacere nu are încă angajați."
+  },
+  "ownerCal.prevWeek": {
+    "en": "Previous week",
+    "ro": "Săptămâna precedentă"
+  },
+  "ownerCal.nextWeek": {
+    "en": "Next week",
+    "ro": "Săptămâna următoare"
+  },
+  "ownerCal.loadingWeek": {
+    "en": "Loading week...",
+    "ro": "Se încarcă săptămâna..."
+  },
+  "ownerCal.loadCalendarFailed": {
+    "en": "Failed to load the calendar.",
+    "ro": "Încărcarea calendarului a eșuat."
+  },
+  "ownerCal.closed": {
+    "en": "Closed",
+    "ro": "Închis"
+  },
+  "ownerCal.client": {
+    "en": "Client",
+    "ro": "Client"
+  },
+  "ownerCal.clientLabel": {
+    "en": "Client:",
+    "ro": "Client:"
+  },
+  "ownerCal.emailLabel": {
+    "en": "Email:",
+    "ro": "Email:"
+  },
+  "ownerCal.whenLabel": {
+    "en": "When:",
+    "ro": "Când:"
+  },
+  "ownerCal.timeLabel": {
+    "en": "Time:",
+    "ro": "Ora:"
+  },
+  "ownerCal.notesLabel": {
+    "en": "Notes:",
+    "ro": "Note:"
+  },
+  "ownerCal.close": {
+    "en": "Close",
+    "ro": "Închide"
+  },
+  "ownerCal.day": {
+    "en": "Day",
+    "ro": "Zi"
+  },
+  "ownerCal.week": {
+    "en": "Week",
+    "ro": "Săptămână"
+  },
+  "ownerCal.today": {
+    "en": "Today",
+    "ro": "Azi"
+  },
+  "ownerCal.allStaff": {
+    "en": "All staff",
+    "ro": "Tot personalul"
+  },
+  "ownerCal.granularity": {
+    "en": "Granularity",
+    "ro": "Granularitate"
+  },
+  "ownerCal.prevDay": {
+    "en": "Previous day",
+    "ro": "Ziua precedentă"
+  },
+  "ownerCal.nextDay": {
+    "en": "Next day",
+    "ro": "Ziua următoare"
+  },
+  "ownerCal.staffLabel": {
+    "en": "Staff:",
+    "ro": "Personal:"
+  },
+  "approvals.title": {
+    "en": "Pending Approvals",
+    "ro": "Aprobări în așteptare"
+  },
+  "approvals.subtitle": {
+    "en": "Review employee registration requests and approve or reject them.",
+    "ro": "Verifică cererile de înregistrare ale angajaților și aprobă-le sau respinge-le."
+  },
+  "approvals.loadingBusinesses": {
+    "en": "Loading businesses...",
+    "ro": "Se încarcă afacerile..."
+  },
+  "approvals.loadBusinessesFailed": {
+    "en": "Failed to load businesses.",
+    "ro": "Încărcarea afacerilor a eșuat."
+  },
+  "approvals.noBusinesses": {
+    "en": "You need at least one business to manage employee approvals.",
+    "ro": "Ai nevoie de cel puțin o afacere pentru a gestiona aprobările angajaților."
+  },
+  "approvals.business": {
+    "en": "Business",
+    "ro": "Afacere"
+  },
+  "approvals.selectedCount": {
+    "en": "{count} selected",
+    "ro": "{count} selectate"
+  },
+  "approvals.pendingCount": {
+    "en": "{count} pending",
+    "ro": "{count} în așteptare"
+  },
+  "approvals.approving": {
+    "en": "Approving...",
+    "ro": "Se aprobă..."
+  },
+  "approvals.approveSelected": {
+    "en": "Approve {count} selected",
+    "ro": "Aprobă {count} selectate"
+  },
+  "approvals.rejecting": {
+    "en": "Rejecting...",
+    "ro": "Se respinge..."
+  },
+  "approvals.rejectSelected": {
+    "en": "Reject {count} selected",
+    "ro": "Respinge {count} selectate"
+  },
+  "approvals.loadingRegistrations": {
+    "en": "Loading registrations...",
+    "ro": "Se încarcă înregistrările..."
+  },
+  "approvals.loadRegistrationsFailed": {
+    "en": "Failed to load pending registrations.",
+    "ro": "Încărcarea înregistrărilor în așteptare a eșuat."
+  },
+  "approvals.noRequests": {
+    "en": "No registration requests found for {business}.",
+    "ro": "Nu s-au găsit cereri de înregistrare pentru {business}."
+  },
+  "approvals.colEmployee": {
+    "en": "Employee",
+    "ro": "Angajat"
+  },
+  "approvals.colSubmitted": {
+    "en": "Submitted",
+    "ro": "Trimisă"
+  },
+  "approvals.colStatus": {
+    "en": "Status",
+    "ro": "Stare"
+  },
+  "approvals.colActions": {
+    "en": "Actions",
+    "ro": "Acțiuni"
+  },
+  "approvals.approve": {
+    "en": "Approve",
+    "ro": "Aprobă"
+  },
+  "approvals.reject": {
+    "en": "Reject",
+    "ro": "Respinge"
+  },
+  "approvals.approved": {
+    "en": "Employee approved.",
+    "ro": "Angajat aprobat."
+  },
+  "approvals.approveFailed": {
+    "en": "Failed to approve. Please try again.",
+    "ro": "Aprobarea a eșuat. Te rugăm să încerci din nou."
+  },
+  "approvals.rejected": {
+    "en": "Registration rejected.",
+    "ro": "Înregistrare respinsă."
+  },
+  "approvals.rejectFailed": {
+    "en": "Failed to reject. Please try again.",
+    "ro": "Respingerea a eșuat. Te rugăm să încerci din nou."
+  },
+  "approvals.bulkApprovePartial": {
+    "en": "{approved} approved. {failed} could not be processed.",
+    "ro": "{approved} aprobate. {failed} nu au putut fi procesate."
+  },
+  "approvals.bulkApproveSuccess": {
+    "en": "{count} employee(s) approved successfully.",
+    "ro": "{count} angajat(i) aprobat(i) cu succes."
+  },
+  "approvals.bulkApproveFailed": {
+    "en": "Bulk approve failed. Please try again.",
+    "ro": "Aprobarea în masă a eșuat. Te rugăm să încerci din nou."
+  },
+  "approvals.bulkRejectPartial": {
+    "en": "{rejected} rejected. {failed} could not be processed.",
+    "ro": "{rejected} respinse. {failed} nu au putut fi procesate."
+  },
+  "approvals.bulkRejectSuccess": {
+    "en": "{count} registration(s) rejected.",
+    "ro": "{count} înregistrare(i) respinsă(e)."
+  },
+  "approvals.bulkRejectFailed": {
+    "en": "Bulk reject failed. Please try again.",
+    "ro": "Respingerea în masă a eșuat. Te rugăm să încerci din nou."
+  },
+  "approvals.statusPENDING": {
+    "en": "Pending",
+    "ro": "În așteptare"
+  },
+  "approvals.statusAPPROVED": {
+    "en": "Approved",
+    "ro": "Aprobat"
+  },
+  "approvals.statusREJECTED": {
+    "en": "Rejected",
+    "ro": "Respins"
+  },
+  "home.subtitle": {
+    "en": "Manage your business appointments effortlessly",
+    "ro": "Gestionează-ți programările afacerii fără efort"
+  },
+  "loginPage.forClient": {
+    "en": "For client",
+    "ro": "Pentru client"
+  },
+  "loginPage.hero": {
+    "en": "Enroll your business right away and customer will come today!",
+    "ro": "Înscrie-ți afacerea acum și clienții vor veni chiar azi!"
+  },
+  "loginPage.registerBusiness": {
+    "en": "Register Business",
+    "ro": "Înregistrează afacerea"
+  },
+  "loginPage.signInToRegister": {
+    "en": "Sign in to register your business",
+    "ro": "Autentifică-te pentru a-ți înregistra afacerea"
+  },
+  "empLink.subtitle": {
+    "en": "Employee Registration",
+    "ro": "Înregistrare angajat"
+  },
+  "empLink.invalidTitle": {
+    "en": "Invalid Link",
+    "ro": "Link invalid"
+  },
+  "empLink.invalidBody": {
+    "en": "This registration link is missing required information. Please ask your manager for a valid link.",
+    "ro": "Acestui link de înregistrare îi lipsesc informații necesare. Solicită managerului tău un link valid."
+  },
+  "empLink.submittedTitle": {
+    "en": "Registration Submitted",
+    "ro": "Înregistrare trimisă"
+  },
+  "empLink.submittedBody": {
+    "en": "Your registration is pending approval from the business owner. You will be notified once your request has been reviewed.",
+    "ro": "Înregistrarea ta așteaptă aprobarea proprietarului afacerii. Vei fi notificat după ce cererea ta va fi analizată."
+  },
+  "empLink.confirmTitle": {
+    "en": "Confirm your registration",
+    "ro": "Confirmă-ți înregistrarea"
+  },
+  "empLink.confirmBody": {
+    "en": "Review your details and send the request. Your manager will review and approve it before you gain access.",
+    "ro": "Verifică-ți detaliile și trimite cererea. Managerul tău o va analiza și aproba înainte să primești acces."
+  },
+  "empLink.signInBody": {
+    "en": "Sign in with your Google account to send a registration request. Your name and email are taken from your account. Your manager will review and approve it before you gain access.",
+    "ro": "Autentifică-te cu contul tău Google pentru a trimite o cerere de înregistrare. Numele și emailul sunt preluate din contul tău. Managerul tău o va analiza și aproba înainte să primești acces."
+  },
+  "empLink.useDifferentPhoto": {
+    "en": "Use a different photo",
+    "ro": "Folosește o altă fotografie"
+  },
+  "empLink.optional": {
+    "en": "(optional)",
+    "ro": "(opțional)"
+  },
+  "empLink.requestToJoin": {
+    "en": "Request to join",
+    "ro": "Trimite cererea de înscriere"
+  },
+  "empLink.submitting": {
+    "en": "Submitting...",
+    "ro": "Se trimite..."
+  },
+  "empLink.switchAccount": {
+    "en": "Not you? Switch account",
+    "ro": "Nu ești tu? Schimbă contul"
+  },
+  "empLink.googleSignInFailed": {
+    "en": "Google sign-in failed. Please try again.",
+    "ro": "Autentificarea cu Google a eșuat. Încearcă din nou."
+  },
+  "empLink.err422": {
+    "en": "This registration link is invalid or has reached its usage limit.",
+    "ro": "Acest link de înregistrare este invalid sau și-a atins limita de utilizare."
+  },
+  "empLink.err409": {
+    "en": "You have already submitted a registration request for this business.",
+    "ro": "Ai trimis deja o cerere de înregistrare pentru această afacere."
+  },
+  "empLink.err404": {
+    "en": "This registration link was not found. Please ask your manager for a new link.",
+    "ro": "Acest link de înregistrare nu a fost găsit. Solicită managerului tău un link nou."
+  },
+  "empLink.errGeneric": {
+    "en": "Something went wrong. Please try again.",
+    "ro": "Ceva nu a mers bine. Încearcă din nou."
+  },
+  "bizList.title": {
+    "en": "My Businesses",
+    "ro": "Afacerile mele"
+  },
+  "bizList.subtitle": {
+    "en": "Manage each business from a polished office-style panel.",
+    "ro": "Gestionează fiecare afacere dintr-un panou elegant, în stil office."
+  },
+  "bizList.loading": {
+    "en": "Loading businesses...",
+    "ro": "Se încarcă afacerile..."
+  },
+  "bizList.empty": {
+    "en": "You have no businesses registered yet.",
+    "ro": "Nu ai nicio afacere înregistrată încă."
+  },
+  "bizList.created": {
+    "en": "Created:",
+    "ro": "Creată:"
+  },
+  "bizList.edit": {
+    "en": "Edit",
+    "ro": "Editează"
+  },
+  "bizList.delete": {
+    "en": "Delete",
+    "ro": "Șterge"
+  },
+  "bizList.deleting": {
+    "en": "Deleting...",
+    "ro": "Se șterge..."
+  },
+  "bizList.deleteConfirm": {
+    "en": "Are you sure you want to delete {name}? This action cannot be undone.",
+    "ro": "Sigur vrei să ștergi {name}? Această acțiune nu poate fi anulată."
+  },
+  "bizList.deleteSuccess": {
+    "en": "\"{name}\" deleted successfully.",
+    "ro": "„{name}” a fost ștearsă cu succes."
+  },
+  "bizList.loadFailed": {
+    "en": "Failed to load businesses.",
+    "ro": "Încărcarea afacerilor a eșuat."
+  },
+  "bizList.errForbidden": {
+    "en": "You do not have permission to delete this business.",
+    "ro": "Nu ai permisiunea de a șterge această afacere."
+  },
+  "bizList.errNotFound": {
+    "en": "Business not found.",
+    "ro": "Afacerea nu a fost găsită."
+  },
+  "bizList.errUnexpected": {
+    "en": "An unexpected error occurred.",
+    "ro": "A apărut o eroare neașteptată."
+  },
+  "logo.current": {
+    "en": "Current logo",
+    "ro": "Logo curent"
+  },
+  "logo.preview": {
+    "en": "Preview",
+    "ro": "Previzualizare"
+  },
+  "logo.previewAlt": {
+    "en": "Selected logo preview",
+    "ro": "Previzualizarea logo-ului selectat"
+  },
+  "logo.uploadLogo": {
+    "en": "Upload Logo",
+    "ro": "Încarcă logo"
+  },
+  "logo.uploading": {
+    "en": "Uploading...",
+    "ro": "Se încarcă..."
+  },
+  "logo.uploaded": {
+    "en": "Logo uploaded!",
+    "ro": "Logo încărcat!"
+  },
+  "logo.uploadFailed": {
+    "en": "Upload failed. Please try again.",
+    "ro": "Încărcarea a eșuat. Încearcă din nou."
+  },
+  "logo.errTooLarge": {
+    "en": "Image must be under 15 MB.",
+    "ro": "Imaginea trebuie să aibă sub 15 MB."
+  },
+  "logo.errBadType": {
+    "en": "Only JPG, PNG, WEBP or GIF files are accepted.",
+    "ro": "Sunt acceptate doar fișiere JPG, PNG, WEBP sau GIF."
+  },
+  "role.admin": {
+    "en": "Admin",
+    "ro": "Administrator"
+  },
+  "role.owner": {
+    "en": "Owner",
+    "ro": "Proprietar"
+  },
+  "role.employee": {
+    "en": "Employee",
+    "ro": "Angajat"
+  },
+  "role.client": {
+    "en": "Client",
+    "ro": "Client"
+  },
+  "admin.deleteSystemData": {
+    "en": "Delete System Data",
+    "ro": "Șterge datele sistemului"
+  },
+  "admin.confirmTitle": {
+    "en": "Delete all system data?",
+    "ro": "Ștergi toate datele sistemului?"
+  },
+  "admin.warningLead": {
+    "en": "This permanently deletes everything and cannot be undone:",
+    "ro": "Această acțiune șterge definitiv totul și nu poate fi anulată:"
+  },
+  "admin.bullet1": {
+    "en": "All businesses, services and staff",
+    "ro": "Toate afacerile, serviciile și personalul"
+  },
+  "admin.bullet2": {
+    "en": "All appointments and working hours",
+    "ro": "Toate programările și programul de lucru"
+  },
+  "admin.bullet3": {
+    "en": "All registration links, requests and user accounts",
+    "ro": "Toate linkurile de înregistrare, cererile și conturile"
+  },
+  "admin.bullet4": {
+    "en": "All uploaded images (logos and gallery)",
+    "ro": "Toate imaginile încărcate (logo-uri și galerie)"
+  },
+  "admin.typeToConfirm": {
+    "en": "Type \"{phrase}\" to confirm:",
+    "ro": "Tastează „{phrase}” pentru a confirma:"
+  },
+  "admin.confirmPhrase": {
+    "en": "delete all app related data",
+    "ro": "șterge toate datele aplicației"
+  },
+  "admin.deleteButton": {
+    "en": "Delete all data",
+    "ro": "Șterge toate datele"
+  },
+  "admin.deleting": {
+    "en": "Deleting all data…",
+    "ro": "Se șterg toate datele…"
+  },
+  "admin.success": {
+    "en": "All data deleted. Restarting…",
+    "ro": "Toate datele au fost șterse. Se repornește…"
+  },
+  "admin.error": {
+    "en": "Deletion failed. Please try again.",
+    "ro": "Ștergerea a eșuat. Încearcă din nou."
+  },
+  "account.title": {
+    "en": "Account details",
+    "ro": "Detalii cont"
+  },
+  "account.avatarHint": {
+    "en": "A profile photo helps people recognize you.",
+    "ro": "O poză de profil îi ajută pe ceilalți să te recunoască."
+  },
+  "account.changePhoto": {
+    "en": "Change photo",
+    "ro": "Schimbă poza"
+  },
+  "account.removePhoto": {
+    "en": "Remove photo",
+    "ro": "Elimină poza"
+  },
+  "account.uploading": {
+    "en": "Uploading...",
+    "ro": "Se încarcă..."
+  },
+  "account.avatarError": {
+    "en": "Could not update the photo.",
+    "ro": "Nu s-a putut actualiza poza."
+  },
+  "account.firstName": {
+    "en": "First name",
+    "ro": "Prenume"
+  },
+  "account.lastName": {
+    "en": "Last name",
+    "ro": "Nume"
+  },
+  "account.phone": {
+    "en": "Phone",
+    "ro": "Telefon"
+  },
+  "account.noPhone": {
+    "en": "Not set",
+    "ro": "Nesetat"
+  },
+  "account.phoneVerified": {
+    "en": "Verified",
+    "ro": "Verificat"
+  },
+  "account.phoneUnverified": {
+    "en": "Unverified",
+    "ro": "Neverificat"
+  },
+  "account.changePhone": {
+    "en": "Change",
+    "ro": "Modifică"
+  },
+  "account.addPhone": {
+    "en": "Add",
+    "ro": "Adaugă"
+  },
+  "account.role": {
+    "en": "Role",
+    "ro": "Rol"
+  },
+  "account.description": {
+    "en": "Description",
+    "ro": "Descriere"
+  },
+  "account.descriptionPlaceholder": {
+    "en": "A few words about you (optional)",
+    "ro": "Câteva cuvinte despre tine (opțional)"
+  },
+  "account.save": {
+    "en": "Save changes",
+    "ro": "Salvează modificările"
+  },
+  "account.saving": {
+    "en": "Saving...",
+    "ro": "Se salvează..."
+  },
+  "account.saved": {
+    "en": "Saved.",
+    "ro": "Salvat."
+  },
+  "account.saveError": {
+    "en": "Could not save. Please try again.",
+    "ro": "Nu s-a putut salva. Încearcă din nou."
+  },
+  "account.loadError": {
+    "en": "Could not load your profile.",
+    "ro": "Nu am putut încărca profilul."
+  }
+}

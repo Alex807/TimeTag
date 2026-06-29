@@ -18,13 +18,15 @@ import org.springframework.web.cors.CorsConfigurationSource;
  *
  * <p>Endpoint protection matrix:
  * <ul>
- *   <li>PUBLIC: only CORS preflight (OPTIONS /**). There are no other public endpoints.</li>
+ *   <li>PUBLIC (no token): CORS preflight (OPTIONS /**) and the client discovery surface —
+ *       GET /categories, GET /locations, GET /search/services, GET /services/suggestions,
+ *       GET /business/{id}, GET /businesses/{id}/services, GET /services/{id}/professionals.
+ *       These let anonymous visitors search and browse; only GET is opened, so owner writes under
+ *       the same prefixes stay protected.</li>
  *   <li>AUTHENTICATED (any signed-in user): every other /api/** request needs a valid Google token.
- *       This covers employee self-registration (POST /employee-registrations), logo upload, and the
- *       whole client booking surface — service search &amp; catalog reads (/search/services,
- *       GET /business/{id}, /businesses/{id}/services, /services/{id}/professionals,
- *       /services/{id}/available-slots) and the client's own appointments (POST /appointments,
- *       GET /appointments/me, PATCH /appointments/{id}/cancel).</li>
+ *       This covers employee self-registration (POST /employee-registrations), logo upload, the
+ *       booking actions (POST /appointments, GET /appointments/me, PATCH /appointments/{id}/cancel)
+ *       and the availability slot engine (GET /services/{id}/available-slots).</li>
  *   <li>OWNERSHIP (enforced in the service layer by comparing the verified email to the business
  *       owner, raising BusinessOwnershipException 403): business CRUD, registration tokens,
  *       pending-registration review, service CRUD + staff assignment, the employee directory/description
@@ -47,6 +49,15 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        // Public client discovery surface — anonymous visitors can search & browse.
+                        // Scoped to GET so owner write operations under the same prefixes stay protected.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/categories").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/locations").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/search/services").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/services/suggestions").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/business/{id}").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/businesses/{businessId}/services").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/services/{serviceId}/professionals").permitAll()
                         .anyRequest().authenticated()
                 )
                 // Return 401 instead of redirecting to a login page for unauthenticated requests.

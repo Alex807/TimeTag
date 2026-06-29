@@ -9,33 +9,28 @@ import {
   assignEmployeeToService,
   unassignEmployeeFromService,
   getEmployeesForBusiness,
+  getCategories,
 } from "../api/businessApi";
+import { categoryName } from "../utils/format";
+import { useLanguage } from "../context/LanguageContext";
 
-// Mirrors the backend ServiceCategory enum. Keep in sync with the backend.
-const SERVICE_CATEGORIES = [
-  "HAIR",
-  "NAILS",
-  "MASSAGE",
-  "MEDICAL_CONSULT",
-  "DENTAL",
-  "FITNESS_SESSION",
-  "LEGAL_CONSULT",
-  "OTHER",
-];
-
-// "MEDICAL_CONSULT" -> "Medical consult"
-const categoryLabel = (category) =>
-  category.charAt(0) + category.slice(1).toLowerCase().replace(/_/g, " ");
-
-// A soft colored pill per category, in the app's palette.
+// A soft colored pill per category (falls back to a neutral pill for any uncolored value).
 const CATEGORY_BADGE = {
+  BEAUTY: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200",
   HAIR: "bg-amber-50 text-amber-700 border-amber-200",
+  BARBER: "bg-orange-50 text-orange-700 border-orange-200",
   NAILS: "bg-pink-50 text-pink-700 border-pink-200",
+  SKINCARE: "bg-rose-50 text-rose-700 border-rose-200",
   MASSAGE: "bg-teal-50 text-teal-700 border-teal-200",
-  MEDICAL_CONSULT: "bg-red-50 text-red-700 border-red-200",
+  WELLNESS: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  FITNESS: "bg-lime-50 text-lime-700 border-lime-200",
+  MEDICAL: "bg-red-50 text-red-700 border-red-200",
   DENTAL: "bg-cyan-50 text-cyan-700 border-cyan-200",
-  FITNESS_SESSION: "bg-lime-50 text-lime-700 border-lime-200",
-  LEGAL_CONSULT: "bg-violet-50 text-violet-700 border-violet-200",
+  PET: "bg-yellow-50 text-yellow-700 border-yellow-200",
+  HOME_SERVICES: "bg-sky-50 text-sky-700 border-sky-200",
+  AUTO: "bg-zinc-50 text-zinc-700 border-zinc-200",
+  EDUCATION: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  LEGAL: "bg-violet-50 text-violet-700 border-violet-200",
   OTHER: "bg-slate-50 text-slate-700 border-slate-200",
 };
 const badgeClass = (category) => CATEGORY_BADGE[category] || CATEGORY_BADGE.OTHER;
@@ -50,6 +45,14 @@ const initials = (name) =>
     .join("")
     .toUpperCase();
 
+// A new service's category defaults to its business's category — but only when that BusinessCategory
+// also exists as a ServiceCategory. The two enums overlap on names like BEAUTY/FITNESS/MEDICAL/LEGAL/
+// EDUCATION/OTHER but not fully (e.g. RETAIL, CONSULTING have no service equivalent), so unmatched
+// business types leave the field blank for the owner to pick a fine-grained category. `categories` is
+// the ServiceCategory option list from GET /categories, so matching against it keeps the two in sync.
+const defaultServiceCategory = (business, categories) =>
+  categories.some((c) => c.value === business?.businessCategory) ? business.businessCategory : "";
+
 const initialForm = {
   name: "",
   description: "",
@@ -59,11 +62,16 @@ const initialForm = {
 };
 
 export default function ManageServicesForm({ ownerEmail }) {
+  const { t } = useLanguage();
+
   // Businesses (to pick which one we are managing services for)
   const [businesses, setBusinesses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedBusinessId, setSelectedBusinessId] = useState("");
+
+  // Service categories for the create/edit dropdown (from the backend enum). [{ value, label }]
+  const [categories, setCategories] = useState([]);
 
   // Services of the selected business
   const [services, setServices] = useState([]);
@@ -99,7 +107,7 @@ export default function ManageServicesForm({ ownerEmail }) {
           setSelectedBusinessId((current) => current || String(data[0].id));
         }
       } catch {
-        setError("Failed to load businesses.");
+        setError("svc.loadBusinessesFailed");
       } finally {
         setLoading(false);
       }
@@ -110,11 +118,32 @@ export default function ManageServicesForm({ ownerEmail }) {
     }
   }, [ownerEmail]);
 
+  // Load the category options once (shared with the client search bar).
+  useEffect(() => {
+    let ignore = false;
+    getCategories()
+      .then((data) => {
+        if (!ignore) setCategories(data);
+      })
+      .catch(() => {});
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
   const selectedBusiness = useMemo(
     () => businesses.find((business) => String(business.id) === String(selectedBusinessId)),
     [businesses, selectedBusinessId]
   );
   const currency = selectedBusiness?.currency || "";
+
+  // Pre-fill the New-service category from the selected business (still editable per service).
+  // Re-runs when the business or the category list changes; skipped while editing, which loads
+  // the service's own category via handleEdit.
+  useEffect(() => {
+    if (editingId) return;
+    setForm((prev) => ({ ...prev, category: defaultServiceCategory(selectedBusiness, categories) }));
+  }, [selectedBusiness, categories, editingId]);
 
   // Load the selected business's services and their staff assignments.
   const loadServices = useCallback(async () => {
@@ -141,7 +170,7 @@ export default function ManageServicesForm({ ownerEmail }) {
       );
       setAssignments(Object.fromEntries(entries));
     } catch {
-      setServicesError("Failed to load services.");
+      setServicesError("svc.loadServicesFailed");
     } finally {
       setLoadingServices(false);
     }
@@ -170,7 +199,9 @@ export default function ManageServicesForm({ ownerEmail }) {
   }, [loadEmployees]);
 
   const resetForm = () => {
-    setForm(initialForm);
+    // Back to a blank form, but keep the business-category default so creating another service
+    // after a save/cancel still starts pre-filled (this path doesn't re-trigger the effect above).
+    setForm({ ...initialForm, category: defaultServiceCategory(selectedBusiness, categories) });
     setEditingId(null);
     setErrors({});
   };
@@ -193,21 +224,21 @@ export default function ManageServicesForm({ ownerEmail }) {
   const validate = () => {
     const errs = {};
 
-    if (!form.name.trim()) errs.name = "Required";
-    else if (form.name.length > 150) errs.name = "Max 150 characters";
+    if (!form.name.trim()) errs.name = t("svc.required");
+    else if (form.name.length > 150) errs.name = t("svc.nameMax");
 
-    if (form.description.length > 1000) errs.description = "Max 1000 characters";
+    if (form.description.length > 1000) errs.description = t("svc.descriptionMax");
 
     const price = String(form.price).trim();
-    if (!price) errs.price = "Required";
-    else if (!/^\d+(\.\d{1,2})?$/.test(price)) errs.price = "Enter a valid price (max 2 decimals)";
+    if (!price) errs.price = t("svc.required");
+    else if (!/^\d+(\.\d{1,2})?$/.test(price)) errs.price = t("svc.priceInvalid");
 
     const duration = String(form.durationMinutes).trim();
-    if (!duration) errs.durationMinutes = "Required";
-    else if (!/^\d+$/.test(duration)) errs.durationMinutes = "Whole minutes only";
-    else if (Number(duration) < 5 || Number(duration) > 480) errs.durationMinutes = "Must be 5–480 minutes";
+    if (!duration) errs.durationMinutes = t("svc.required");
+    else if (!/^\d+$/.test(duration)) errs.durationMinutes = t("svc.durationWhole");
+    else if (Number(duration) < 5 || Number(duration) > 480) errs.durationMinutes = t("svc.durationRange");
 
-    if (!form.category) errs.category = "Required";
+    if (!form.category) errs.category = t("svc.required");
 
     return errs;
   };
@@ -218,7 +249,7 @@ export default function ManageServicesForm({ ownerEmail }) {
     setSuccessMessage("");
 
     if (!selectedBusinessId) {
-      setServerErrors(["Select a business first."]);
+      setServerErrors([t("svc.selectBusinessFirst")]);
       return;
     }
 
@@ -240,10 +271,10 @@ export default function ManageServicesForm({ ownerEmail }) {
     try {
       if (editingId) {
         await updateService(editingId, fields);
-        setSuccessMessage(`Service "${fields.name}" updated.`);
+        setSuccessMessage(t("svc.updated", { name: fields.name }));
       } else {
         await createService({ businessId: selectedBusinessId, ...fields });
-        setSuccessMessage(`Service "${fields.name}" created.`);
+        setSuccessMessage(t("svc.created", { name: fields.name }));
       }
       resetForm();
       loadServices();
@@ -253,14 +284,14 @@ export default function ManageServicesForm({ ownerEmail }) {
         if (err.response.status === 400 && data.validationErrors) {
           setServerErrors(data.validationErrors);
         } else if (err.response.status === 403) {
-          setServerErrors(["You do not have permission to manage this service."]);
+          setServerErrors([t("svc.errForbidden")]);
         } else if (err.response.status === 404) {
-          setServerErrors(["The service or business was not found."]);
+          setServerErrors([t("svc.errNotFound")]);
         } else {
-          setServerErrors([data.message || "An error occurred."]);
+          setServerErrors([data.message || t("svc.errGeneric")]);
         }
       } else {
-        setServerErrors(["Network error. Please try again."]);
+        setServerErrors([t("svc.errNetwork")]);
       }
     } finally {
       setSaving(false);
@@ -283,9 +314,7 @@ export default function ManageServicesForm({ ownerEmail }) {
   };
 
   const handleDelete = async (service) => {
-    const confirmed = window.confirm(
-      `Delete "${service.name}"? It will no longer be bookable.`
-    );
+    const confirmed = window.confirm(t("svc.deleteConfirm", { name: service.name }));
     if (!confirmed) return;
 
     setDeletingId(service.id);
@@ -293,14 +322,14 @@ export default function ManageServicesForm({ ownerEmail }) {
     setSuccessMessage("");
     try {
       await deleteService(service.id);
-      setSuccessMessage(`"${service.name}" deleted.`);
+      setSuccessMessage(t("svc.deleted", { name: service.name }));
       if (editingId === service.id) resetForm();
       loadServices();
     } catch (err) {
       const status = err.response?.status;
-      if (status === 403) setServicesError("You do not have permission to delete this service.");
-      else if (status === 404) setServicesError("Service not found.");
-      else setServicesError("An unexpected error occurred.");
+      if (status === 403) setServicesError("svc.deleteForbidden");
+      else if (status === 404) setServicesError("svc.deleteNotFound");
+      else setServicesError("svc.deleteGeneric");
     } finally {
       setDeletingId(null);
     }
@@ -332,7 +361,7 @@ export default function ManageServicesForm({ ownerEmail }) {
         }));
       }
     } catch {
-      setAssignError("Could not update staff assignment. Please try again.");
+      setAssignError("svc.assignFailed");
     } finally {
       setAssignBusy(null);
     }
@@ -344,27 +373,27 @@ export default function ManageServicesForm({ ownerEmail }) {
   return (
     <div className="max-w-3xl mx-auto">
       <div className="mb-6 rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-5">
-        <h2 className="text-2xl font-bold text-slate-900">Manage Services</h2>
+        <h2 className="text-2xl font-bold text-slate-900">{t("svc.title")}</h2>
         <p className="text-sm text-slate-600 mt-1">
-          Add the services a business offers — clients book these. Pick a business, then create or edit its services and assign staff.
+          {t("svc.subtitle")}
         </p>
       </div>
 
-      {loading && <p className="text-slate-600">Loading businesses...</p>}
+      {loading && <p className="text-slate-600">{t("svc.loadingBusinesses")}</p>}
 
       {!loading && error && (
-        <div className="mb-4 p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm shadow-sm">{error}</div>
+        <div className="mb-4 p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm shadow-sm">{t(error)}</div>
       )}
 
       {!loading && !error && businesses.length === 0 && (
-        <p className="text-slate-600">You need at least one business before adding services.</p>
+        <p className="text-slate-600">{t("svc.needBusiness")}</p>
       )}
 
       {!loading && !error && businesses.length > 0 && (
         <>
           {/* Business selector */}
           <div className="mb-4 rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-5">
-            <label className="block text-sm font-medium text-slate-700 mb-2">Business</label>
+            <label className="block text-sm font-medium text-slate-700 mb-2">{t("svc.business")}</label>
             <select
               value={selectedBusinessId}
               onChange={handleSelectBusiness}
@@ -392,10 +421,10 @@ export default function ManageServicesForm({ ownerEmail }) {
 
           {/* Create / edit form */}
           <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-6 mb-6">
-            <h3 className="text-lg font-semibold text-slate-800">{editingId ? "Edit service" : "New service"}</h3>
+            <h3 className="text-lg font-semibold text-slate-800">{editingId ? t("svc.editService") : t("svc.newService")}</h3>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Name *</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">{t("svc.nameLabel")}</label>
               <input
                 type="text"
                 name="name"
@@ -407,16 +436,16 @@ export default function ManageServicesForm({ ownerEmail }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Category *</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">{t("svc.categoryLabel")}</label>
               <select
                 name="category"
                 value={form.category}
                 onChange={handleChange}
                 className={`${inputClass("category")} bg-white`}
               >
-                <option value="">Select category</option>
-                {SERVICE_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>{categoryLabel(c)}</option>
+                <option value="">{t("svc.selectCategory")}</option>
+                {categories.map((c) => (
+                  <option key={c.value} value={c.value}>{categoryName(c.value, t)}</option>
                 ))}
               </select>
               {errors.category && <p className="text-red-500 text-xs mt-1">{errors.category}</p>}
@@ -425,7 +454,7 @@ export default function ManageServicesForm({ ownerEmail }) {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Price{currency ? ` (${currency})` : ""} *
+                  {currency ? t("svc.priceLabelCurrency", { currency }) : t("svc.priceLabel")}
                 </label>
                 <input
                   type="number"
@@ -439,7 +468,7 @@ export default function ManageServicesForm({ ownerEmail }) {
                 {errors.price && <p className="text-red-500 text-xs mt-1">{errors.price}</p>}
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Duration (minutes) *</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t("svc.durationLabel")}</label>
                 <input
                   type="number"
                   name="durationMinutes"
@@ -455,7 +484,7 @@ export default function ManageServicesForm({ ownerEmail }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">{t("svc.descriptionLabel")}</label>
               <textarea
                 name="description"
                 value={form.description}
@@ -472,7 +501,7 @@ export default function ManageServicesForm({ ownerEmail }) {
                 disabled={saving}
                 className="py-2 px-4 bg-slate-900 hover:bg-slate-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-slate-900/10"
               >
-                {saving ? "Saving..." : editingId ? "Update service" : "Create service"}
+                {saving ? t("svc.saving") : editingId ? t("svc.updateService") : t("svc.createService")}
               </button>
               {editingId && (
                 <button
@@ -480,7 +509,7 @@ export default function ManageServicesForm({ ownerEmail }) {
                   onClick={resetForm}
                   className="py-2 px-4 border border-slate-300 text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
                 >
-                  Cancel
+                  {t("common.cancel")}
                 </button>
               )}
             </div>
@@ -488,18 +517,18 @@ export default function ManageServicesForm({ ownerEmail }) {
 
           {/* Staff-assignment error (transient; does not hide the list) */}
           {assignError && (
-            <div className="mb-4 p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm shadow-sm">{assignError}</div>
+            <div className="mb-4 p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm shadow-sm">{t(assignError)}</div>
           )}
 
           {/* Services list */}
-          {loadingServices && <p className="text-slate-600">Loading services...</p>}
+          {loadingServices && <p className="text-slate-600">{t("svc.loadingServices")}</p>}
 
           {!loadingServices && servicesError && (
-            <div className="mb-4 p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm shadow-sm">{servicesError}</div>
+            <div className="mb-4 p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm shadow-sm">{t(servicesError)}</div>
           )}
 
           {!loadingServices && !servicesError && services.length === 0 && (
-            <p className="text-slate-600">No services yet. Add your first one above.</p>
+            <p className="text-slate-600">{t("svc.noServices")}</p>
           )}
 
           {!loadingServices && !servicesError && services.length > 0 && (
@@ -517,20 +546,20 @@ export default function ManageServicesForm({ ownerEmail }) {
                         <div className="flex items-center gap-2 flex-wrap">
                           <p className="font-bold text-slate-900 truncate">{service.name}</p>
                           <span className={`px-2 py-0.5 text-xs rounded-full border ${badgeClass(service.category)}`}>
-                            {categoryLabel(service.category)}
+                            {categoryName(service.category, t)}
                           </span>
                         </div>
                         {service.description && (
                           <p className="text-sm text-slate-600 mt-1">{service.description}</p>
                         )}
                         <p className="text-sm text-slate-700 mt-1 font-medium">
-                          {Number(service.price).toFixed(2)} {currency} · {service.durationMinutes} min
+                          {Number(service.price).toFixed(2)} {currency} · {t("svc.minutesShort", { count: service.durationMinutes })}
                         </p>
                         {/* Assigned staff chips */}
                         <div className="mt-2 flex items-center gap-1.5 flex-wrap">
-                          <span className="text-xs text-slate-500 mr-1">Staff:</span>
+                          <span className="text-xs text-slate-500 mr-1">{t("svc.staffLabel")}</span>
                           {assignedStaff.length === 0 ? (
-                            <span className="text-xs text-slate-400">none yet</span>
+                            <span className="text-xs text-slate-400">{t("svc.staffNone")}</span>
                           ) : (
                             assignedStaff.map((staff) => (
                               <span
@@ -553,14 +582,14 @@ export default function ManageServicesForm({ ownerEmail }) {
                           onClick={() => handleEdit(service)}
                           className="px-3 py-1 text-sm bg-blue-50 text-blue-800 hover:bg-blue-100 rounded-md transition-colors"
                         >
-                          Edit
+                          {t("svc.edit")}
                         </button>
                         <button
                           onClick={() => handleDelete(service)}
                           disabled={deletingId === service.id}
                           className="px-3 py-1 text-sm bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-md transition-colors disabled:opacity-50"
                         >
-                          {deletingId === service.id ? "Deleting..." : "Delete"}
+                          {deletingId === service.id ? t("svc.deleting") : t("svc.delete")}
                         </button>
                       </div>
                     </div>
@@ -572,14 +601,14 @@ export default function ManageServicesForm({ ownerEmail }) {
                         onClick={() => toggleExpand(service.id)}
                         className="text-sm font-medium text-blue-700 hover:text-blue-900 transition-colors"
                       >
-                        {expanded ? "Hide staff ▲" : "Assign staff ▼"}
+                        {expanded ? `${t("svc.hideStaff")} ▲` : `${t("svc.assignStaff")} ▼`}
                       </button>
 
                       {expanded && (
                         <div className="mt-3">
                           {employees.length === 0 ? (
                             <p className="text-xs text-slate-500">
-                              No employees yet. Add staff via Manage Employees.
+                              {t("svc.noEmployees")}
                             </p>
                           ) : (
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

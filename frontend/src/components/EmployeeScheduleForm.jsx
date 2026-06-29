@@ -5,16 +5,18 @@ import {
   getEmployeeSchedule,
   setEmployeeSchedule,
 } from "../api/businessApi";
+import { useLanguage } from "../context/LanguageContext";
 
 // Order matters: matches a Mon–Sun week. Keys mirror the backend java.time.DayOfWeek enum.
+// `labelKey` is the i18n key for the day's full name.
 const DAYS = [
-  { key: "MONDAY", label: "Monday" },
-  { key: "TUESDAY", label: "Tuesday" },
-  { key: "WEDNESDAY", label: "Wednesday" },
-  { key: "THURSDAY", label: "Thursday" },
-  { key: "FRIDAY", label: "Friday" },
-  { key: "SATURDAY", label: "Saturday" },
-  { key: "SUNDAY", label: "Sunday" },
+  { key: "MONDAY", labelKey: "sched.monday" },
+  { key: "TUESDAY", labelKey: "sched.tuesday" },
+  { key: "WEDNESDAY", labelKey: "sched.wednesday" },
+  { key: "THURSDAY", labelKey: "sched.thursday" },
+  { key: "FRIDAY", labelKey: "sched.friday" },
+  { key: "SATURDAY", labelKey: "sched.saturday" },
+  { key: "SUNDAY", labelKey: "sched.sunday" },
 ];
 
 const DEFAULT_ROW = { open: false, start: "09:00", end: "17:00" };
@@ -25,6 +27,7 @@ const buildEmptySchedule = () =>
 const fmtTime = (time) => (time ? time.slice(0, 5) : "09:00");
 
 export default function EmployeeScheduleForm({ ownerEmail }) {
+  const { t } = useLanguage();
   const [businesses, setBusinesses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -53,7 +56,7 @@ export default function EmployeeScheduleForm({ ownerEmail }) {
           setSelectedBusinessId((current) => current || String(data[0].id));
         }
       } catch {
-        setError("Failed to load businesses.");
+        setError("sched.loadBusinessesFailed");
       } finally {
         setLoading(false);
       }
@@ -103,7 +106,7 @@ export default function EmployeeScheduleForm({ ownerEmail }) {
       });
       setSchedule(next);
     } catch {
-      setScheduleError("Failed to load schedule.");
+      setScheduleError("sched.loadScheduleFailed");
     } finally {
       setLoadingSchedule(false);
     }
@@ -127,7 +130,7 @@ export default function EmployeeScheduleForm({ ownerEmail }) {
     for (const day of DAYS) {
       const row = schedule[day.key];
       if (row.open && !(row.start < row.end)) {
-        setSaveError(`${day.label}: start time must be before end time.`);
+        setSaveError(t("sched.startBeforeEnd", { day: t(day.labelKey) }));
         return;
       }
     }
@@ -141,7 +144,7 @@ export default function EmployeeScheduleForm({ ownerEmail }) {
     setSaving(true);
     try {
       await setEmployeeSchedule(selectedEmployeeId, days);
-      setSuccess("Schedule saved.");
+      setSuccess(t("sched.saved"));
     } catch (err) {
       const data = err.response?.data;
       if (err.response?.status === 400 && data?.validationErrors) {
@@ -149,7 +152,7 @@ export default function EmployeeScheduleForm({ ownerEmail }) {
       } else if (data?.message) {
         setSaveError(data.message);
       } else {
-        setSaveError("Could not save schedule. Please try again.");
+        setSaveError(t("sched.saveFailed"));
       }
     } finally {
       setSaving(false);
@@ -159,20 +162,20 @@ export default function EmployeeScheduleForm({ ownerEmail }) {
   return (
     <div className="max-w-2xl mx-auto">
       <div className="mb-6 rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-5">
-        <h2 className="text-2xl font-bold text-slate-900">Working Hours</h2>
+        <h2 className="text-2xl font-bold text-slate-900">{t("sched.title")}</h2>
         <p className="text-sm text-slate-600 mt-1">
-          Set when each employee works. Clients can only book inside these hours.
+          {t("sched.subtitle")}
         </p>
       </div>
 
-      {loading && <p className="text-slate-600">Loading businesses...</p>}
+      {loading && <p className="text-slate-600">{t("sched.loadingBusinesses")}</p>}
 
       {!loading && error && (
-        <div className="mb-4 p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm shadow-sm">{error}</div>
+        <div className="mb-4 p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm shadow-sm">{t(error)}</div>
       )}
 
       {!loading && !error && businesses.length === 0 && (
-        <p className="text-slate-600">You need at least one business before setting working hours.</p>
+        <p className="text-slate-600">{t("sched.noBusinesses")}</p>
       )}
 
       {!loading && !error && businesses.length > 0 && (
@@ -180,7 +183,7 @@ export default function EmployeeScheduleForm({ ownerEmail }) {
           {/* Selectors */}
           <div className="rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-5 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">Business</label>
+              <label className="block text-sm font-medium text-slate-700 mb-2">{t("sched.business")}</label>
               <select
                 value={selectedBusinessId}
                 onChange={(e) => setSelectedBusinessId(e.target.value)}
@@ -195,10 +198,10 @@ export default function EmployeeScheduleForm({ ownerEmail }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">Employee</label>
+              <label className="block text-sm font-medium text-slate-700 mb-2">{t("sched.employee")}</label>
               {employees.length === 0 ? (
                 <p className="text-sm text-slate-500">
-                  No employees yet. Add staff via Manage Employees.
+                  {t("sched.noEmployees")}
                 </p>
               ) : (
                 <select
@@ -219,10 +222,10 @@ export default function EmployeeScheduleForm({ ownerEmail }) {
           {/* Weekly grid */}
           {selectedEmployeeId && (
             <div className="rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-5">
-              {loadingSchedule && <p className="text-slate-600">Loading schedule...</p>}
+              {loadingSchedule && <p className="text-slate-600">{t("sched.loadingSchedule")}</p>}
 
               {!loadingSchedule && scheduleError && (
-                <div className="mb-4 p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm">{scheduleError}</div>
+                <div className="mb-4 p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm">{t(scheduleError)}</div>
               )}
 
               {!loadingSchedule && !scheduleError && (
@@ -239,7 +242,7 @@ export default function EmployeeScheduleForm({ ownerEmail }) {
                               onChange={(e) => setRow(day.key, { open: e.target.checked })}
                               className="accent-blue-600"
                             />
-                            <span className="text-sm font-medium text-slate-700">{day.label}</span>
+                            <span className="text-sm font-medium text-slate-700">{t(day.labelKey)}</span>
                           </label>
 
                           {row.open ? (
@@ -259,7 +262,7 @@ export default function EmployeeScheduleForm({ ownerEmail }) {
                               />
                             </div>
                           ) : (
-                            <span className="text-sm text-slate-400">Closed</span>
+                            <span className="text-sm text-slate-400">{t("sched.closed")}</span>
                           )}
                         </div>
                       );
@@ -272,6 +275,7 @@ export default function EmployeeScheduleForm({ ownerEmail }) {
                   {saveError && (
                     <div className="mt-4 p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm">{saveError}</div>
                   )}
+                  {/* `success` / `saveError` already hold translated strings */}
 
                   <button
                     type="button"
@@ -279,7 +283,7 @@ export default function EmployeeScheduleForm({ ownerEmail }) {
                     disabled={saving}
                     className="mt-5 py-2 px-4 bg-slate-900 hover:bg-slate-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-slate-900/10"
                   >
-                    {saving ? "Saving..." : "Save schedule"}
+                    {saving ? t("sched.saving") : t("sched.save")}
                   </button>
                 </>
               )}

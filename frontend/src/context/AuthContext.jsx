@@ -12,14 +12,20 @@ export function useAuth() {
 function AuthProviderInner({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem("google_token"));
   const [user, setUser] = useState(null);
-  // The backend account: { id, email, role, phoneVerified, phoneRequired }.
+  // The backend account: { id, email, role, phoneVerified, phoneRequired, firstName, lastName, imageUrl }.
   const [account, setAccount] = useState(null);
 
   useEffect(() => {
     if (token) {
       try {
         const decoded = jwtDecode(token);
-        setUser({ name: decoded.name, email: decoded.email, picture: decoded.picture });
+        setUser({
+          name: decoded.name,
+          email: decoded.email,
+          picture: decoded.picture,
+          firstName: decoded.given_name,
+          lastName: decoded.family_name,
+        });
       } catch {
         setToken(null);
         localStorage.removeItem("google_token");
@@ -36,11 +42,19 @@ function AuthProviderInner({ children }) {
     const email = user?.email;
     if (!email) return;
     let cancelled = false;
-    resolveAccount(email)
+    resolveAccount(email, user.firstName, user.lastName, user.picture)
       .then((data) => { if (!cancelled) setAccount(data); })
       .catch(() => { if (!cancelled) setAccount(null); });
     return () => { cancelled = true; };
-  }, [user?.email]);
+  }, [user?.email, user?.firstName, user?.lastName, user?.picture]);
+
+  // Re-fetch the account's display fields (e.g. after the user edits their profile) so the nav updates.
+  const refreshAccount = () => {
+    if (!user?.email) return;
+    resolveAccount(user.email, user.firstName, user.lastName, user.picture)
+      .then(setAccount)
+      .catch(() => {});
+  };
 
   // Called after a successful verification so the prompt closes and won't reappear.
   const markPhoneVerified = () => {
@@ -61,7 +75,7 @@ function AuthProviderInner({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, account, login, logout, markPhoneVerified }}>
+    <AuthContext.Provider value={{ user, token, account, login, logout, markPhoneVerified, refreshAccount }}>
       {children}
     </AuthContext.Provider>
   );

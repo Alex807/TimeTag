@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
 import {
   createAppointment,
   getBusinessProfile,
@@ -28,6 +29,7 @@ export default function BookingPage() {
   const preselectServiceId = searchParams.get("serviceId");
   const navigate = useNavigate();
   const { token, account, markPhoneVerified } = useAuth();
+  const { t, language } = useLanguage();
 
   const [step, setStep] = useState("services");
   const [business, setBusiness] = useState(null);
@@ -74,7 +76,7 @@ export default function BookingPage() {
           }
         }
       } catch {
-        if (!cancelled) setLoadError("Could not load this business.");
+        if (!cancelled) setLoadError("biz.couldNotLoad");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -109,8 +111,8 @@ export default function BookingPage() {
 
   const professionalLabel =
     selectedProfessionalId === "any"
-      ? "any professional"
-      : professionals.find((p) => p.employeeId === selectedProfessionalId)?.name || "professional";
+      ? t("booking.anyProfessional")
+      : professionals.find((p) => p.employeeId === selectedProfessionalId)?.name || t("booking.professionalLower");
 
   const phoneRequired = Boolean(account?.phoneRequired && !account.phoneVerified);
 
@@ -154,9 +156,9 @@ export default function BookingPage() {
     } catch (err) {
       const status = err.response?.status;
       const message = err.response?.data?.message;
-      if (status === 409) setConfirmError(message || "That time is no longer available. Please pick another.");
-      else if (status === 422) setConfirmError(message || "This professional cannot perform the selected service.");
-      else setConfirmError("Could not complete the booking. Please try again.");
+      if (status === 409) setConfirmError(message || t("booking.err409"));
+      else if (status === 422) setConfirmError(message || t("booking.err422"));
+      else setConfirmError(t("booking.errGeneric"));
     } finally {
       setConfirming(false);
     }
@@ -165,7 +167,7 @@ export default function BookingPage() {
   const handleConfirm = async () => {
     setConfirmError("");
     if (!selectedService || !selectedTime || !resolvedEmployeeId) {
-      setConfirmError("Please choose a time first.");
+      setConfirmError(t("booking.errNoTime"));
       return;
     }
     if (phoneRequired) {
@@ -177,15 +179,15 @@ export default function BookingPage() {
 
   const continueConfig = () => {
     if (step === "services") {
-      return { label: "Continue", disabled: !selectedService, onClick: () => setStep("professional") };
+      return { label: t("booking.continue"), disabled: !selectedService, onClick: () => setStep("professional") };
     }
     if (step === "professional") {
-      return { label: "Continue", disabled: false, onClick: () => setStep("time") };
+      return { label: t("booking.continue"), disabled: false, onClick: () => setStep("time") };
     }
     if (step === "time") {
-      return { label: "Continue", disabled: !selectedTime, onClick: () => setStep("confirm") };
+      return { label: t("booking.continue"), disabled: !selectedTime, onClick: () => setStep("confirm") };
     }
-    return { label: "Confirm booking", disabled: !selectedTime, loading: confirming, onClick: handleConfirm };
+    return { label: t("booking.confirmBooking"), disabled: !selectedTime, loading: confirming, onClick: handleConfirm };
   };
 
   if (!token) return null;
@@ -198,31 +200,31 @@ export default function BookingPage() {
           onClick={() => navigate(-1)}
           className="text-sm text-slate-500 hover:text-slate-800 mb-4"
         >
-          ← Back
+          ← {t("common.back")}
         </button>
 
-        {loading && <p className="text-slate-600">Loading...</p>}
+        {loading && <p className="text-slate-600">{t("common.loading")}</p>}
         {!loading && loadError && (
-          <div className="p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm">{loadError}</div>
+          <div className="p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm">{t(loadError)}</div>
         )}
 
         {!loading && !loadError && booked && (
           <div className="max-w-lg mx-auto rounded-2xl bg-white/90 backdrop-blur border border-emerald-200 shadow-lg p-8 text-center">
             <div className="text-4xl mb-3" aria-hidden>✅</div>
-            <h1 className="text-2xl font-bold text-slate-900">Booking confirmed</h1>
+            <h1 className="text-2xl font-bold text-slate-900">{t("booking.confirmed")}</h1>
             <p className="text-slate-600 mt-2">
-              {booked.serviceName} with {booked.employeeName}
+              {t("booking.serviceWith", { service: booked.serviceName, professional: booked.employeeName })}
             </p>
             <p className="text-slate-600">
-              {formatDateLong(new Date(booked.startTime))}, {formatTimeRange(booked.startTime, selectedService.durationMinutes)}
+              {formatDateLong(new Date(booked.startTime), language)}, {formatTimeRange(booked.startTime, selectedService.durationMinutes, language)}
             </p>
-            <p className="text-slate-500 text-sm mt-1">at {booked.businessName}</p>
+            <p className="text-slate-500 text-sm mt-1">{t("booking.atBusiness", { business: booked.businessName })}</p>
             <button
               type="button"
               onClick={() => navigate("/")}
               className="mt-6 py-2 px-6 bg-slate-900 hover:bg-slate-700 text-white font-medium rounded-full transition-colors"
             >
-              Done
+              {t("datetime.done")}
             </button>
           </div>
         )}

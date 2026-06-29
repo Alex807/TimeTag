@@ -25,6 +25,7 @@ public class AccountController {
      */
     @PostMapping("/resolve")
     public ResponseEntity<AccountResponse> resolve(@Valid @RequestBody ResolveAccountRequest request) {
-        return ResponseEntity.ok(accountService.resolveAccount(request.email()));
+        return ResponseEntity.ok(accountService.resolveAccount(
+                request.email(), request.firstName(), request.lastName(), request.picture()));
     }
 }

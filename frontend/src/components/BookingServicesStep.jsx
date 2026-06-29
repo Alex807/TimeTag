@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
-import { categoryLabel, formatDuration } from "../utils/format";
+import { categoryName, formatDuration } from "../utils/format";
+import { useLanguage } from "../context/LanguageContext";
 
 /**
  * Wizard step 1: pick exactly one service from the business's catalog, with category chips
  * to filter. Single-select — choosing a card replaces the previous choice.
  */
 export default function BookingServicesStep({ services, selectedServiceId, onSelect, currency }) {
+  const { t, language } = useLanguage();
   const categories = useMemo(() => {
     const seen = [];
     services.forEach((s) => {
@@ -20,21 +22,21 @@ export default function BookingServicesStep({ services, selectedServiceId, onSel
 
   return (
     <div>
-      <h1 className="text-3xl font-bold text-slate-900 mb-5">Select services</h1>
+      <h1 className="text-3xl font-bold text-slate-900 mb-5">{t("booking.selectServices")}</h1>
 
       <div className="flex flex-wrap gap-2 mb-5">
         <Chip active={activeCategory === "ALL"} onClick={() => setActiveCategory("ALL")}>
-          All
+          {t("biz.all")}
         </Chip>
         {categories.map((c) => (
           <Chip key={c} active={activeCategory === c} onClick={() => setActiveCategory(c)}>
-            {categoryLabel(c)}
+            {categoryName(c, t)}
           </Chip>
         ))}
       </div>
 
       <div className="space-y-3">
-        {visible.length === 0 && <p className="text-slate-600">No services in this category.</p>}
+        {visible.length === 0 && <p className="text-slate-600">{t("booking.noServicesInCategory")}</p>}
         {visible.map((service) => {
           const selected = service.id === selectedServiceId;
           return (
@@ -51,7 +53,7 @@ export default function BookingServicesStep({ services, selectedServiceId, onSel
               <div className="flex justify-between gap-4">
                 <div className="min-w-0">
                   <p className="font-semibold text-slate-900">{service.name}</p>
-                  <p className="text-sm text-slate-500 mt-0.5">{formatDuration(service.durationMinutes)}</p>
+                  <p className="text-sm text-slate-500 mt-0.5">{formatDuration(service.durationMinutes, language)}</p>
                   {service.description && (
                     <p className="text-sm text-slate-500 mt-2 line-clamp-2">{service.description}</p>
                   )}
