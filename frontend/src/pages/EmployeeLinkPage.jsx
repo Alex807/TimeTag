@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { GoogleLogin, googleLogout } from "@react-oauth/google";
-import { useAuth } from "../context/AuthContext";
+import { jwtDecode } from "jwt-decode";
+import { useLanguage } from "../context/LanguageContext";
 import { submitEmployeeRegistration, uploadBusinessLogo } from "../api/businessApi";
 import LogoUploader from "../components/LogoUploader";
 
@@ -10,8 +11,13 @@ export default function EmployeeLinkPage() {
   // The link carries the token's shareable value in the "token" query param.
   const tokenValue = searchParams.get("token");
 
-  const { user, login, logout } = useAuth();
+  const { t } = useLanguage();
 
+  // The employee's Google sign-in is kept LOCAL to this page — it is never written to the global
+  // auth context / localStorage. That way, registering from another account in the same browser does
+  // not replace the owner's session: when they go back to the workspace they're still logged in.
+  const [credential, setCredential] = useState(null); // raw Google ID token (JWT)
+  const [localUser, setLocalUser] = useState(null); // { name, email, picture } decoded from it
   const [imageFile, setImageFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -19,11 +25,24 @@ export default function EmployeeLinkPage() {
 
   const isValidLink = !!tokenValue;
 
-  // Clear our session and Google's cached account so the next sign-in shows the
-  // account chooser, letting the employee submit from a different account.
+  const handleSignIn = (credentialResponse) => {
+    try {
+      const cred = credentialResponse.credential;
+      const decoded = jwtDecode(cred);
+      setCredential(cred);
+      setLocalUser({ name: decoded.name, email: decoded.email, picture: decoded.picture });
+      setError("");
+    } catch {
+      setError(t("empLink.googleSignInFailed"));
+    }
+  };
+
+  // Clear the local sign-in and Google's cached account so the next sign-in shows the account
+  // chooser, letting the employee submit from a different account. The owner's session is untouched.
   const handleSwitchAccount = () => {
     googleLogout();
-    logout();
+    setCredential(null);
+    setLocalUser(null);
     setImageFile(null);
     setError("");
   };
@@ -32,30 +51,31 @@ export default function EmployeeLinkPage() {
     setError("");
     setLoading(true);
     try {
-      // Default to the Google avatar; let the employee override with an uploaded photo.
-      const employeeImage = imageFile ? await uploadBusinessLogo(imageFile) : user.picture;
+      // Default to the Google avatar; let the employee override with an uploaded photo. Both calls
+      // authenticate with the local `credential`, so the backend records THIS employee (not the owner).
+      const employeeImage = imageFile ? await uploadBusinessLogo(imageFile, credential) : localUser.picture;
 
-      await submitEmployeeRegistration({
-        tokenValue,
-        employeeImage,
-      });
+      await submitEmployeeRegistration(
+        {
+          tokenValue,
+          employeeImage,
+        },
+        credential
+      );
 
       setSubmitted(true);
     } catch (err) {
       const status = err?.response?.status;
       if (status === 422) {
-        setError("This registration link is invalid or has reached its usage limit.");
+        setError(t("empLink.err422"));
       } else if (status === 409) {
         // The backend distinguishes duplicate request, already-employee, and owner-cannot-enroll;
         // show its specific message and fall back to a generic one.
-        setError(
-          err?.response?.data?.message ||
-            "You have already submitted a registration request for this business."
-        );
+        setError(err?.response?.data?.message || t("empLink.err409"));
       } else if (status === 404) {
-        setError("This registration link was not found. Please ask your manager for a new link.");
+        setError(t("empLink.err404"));
       } else {
-        setError("Something went wrong. Please try again.");
+        setError(t("empLink.errGeneric"));
       }
     } finally {
       setLoading(false);
@@ -66,9 +86,9 @@ export default function EmployeeLinkPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[radial-gradient(circle_at_top_left,_#f4f8ff_0%,_#e8efff_42%,_#dce7fb_100%)] px-4">
         <div className="max-w-md w-full bg-white/80 backdrop-blur border border-rose-200 rounded-2xl shadow-lg p-8 text-center">
-          <p className="text-rose-700 font-semibold text-lg mb-2">Invalid Link</p>
+          <p className="text-rose-700 font-semibold text-lg mb-2">{t("empLink.invalidTitle")}</p>
           <p className="text-slate-600 text-sm">
-            This registration link is missing required information. Please ask your manager for a valid link.
+            {t("empLink.invalidBody")}
           </p>
         </div>
       </div>
@@ -84,9 +104,9 @@ export default function EmployeeLinkPage() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <p className="text-slate-900 font-bold text-xl mb-2">Registration Submitted</p>
+          <p className="text-slate-900 font-bold text-xl mb-2">{t("empLink.submittedTitle")}</p>
           <p className="text-slate-600 text-sm">
-            Your registration is pending approval from the business owner. You will be notified once your request has been reviewed.
+            {t("empLink.submittedBody")}
           </p>
         </div>
       </div>
@@ -100,7 +120,7 @@ export default function EmployeeLinkPage() {
           <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
             Time<span className="text-blue-500">Tag</span>
           </h1>
-          <p className="text-slate-500 text-sm mt-1">Employee Registration</p>
+          <p className="text-slate-500 text-sm mt-1">{t("empLink.subtitle")}</p>
         </div>
 
         <div className="bg-white/85 backdrop-blur border border-blue-200/60 rounded-2xl shadow-lg shadow-blue-950/5 p-6">
@@ -110,44 +130,42 @@ export default function EmployeeLinkPage() {
             </div>
           )}
 
-          {!user ? (
+          {!localUser ? (
             <>
-              <h2 className="text-lg font-bold text-slate-900 mb-1">Sign in to continue</h2>
+              <h2 className="text-lg font-bold text-slate-900 mb-1">{t("common.signInToContinue")}</h2>
               <p className="text-sm text-slate-500 mb-6">
-                Sign in with your Google account to send a registration request. Your name and email are
-                taken from your account. Your manager will review and approve it before you gain access.
+                {t("empLink.signInBody")}
               </p>
               <div className="flex justify-center">
                 <GoogleLogin
-                  onSuccess={login}
-                  onError={() => setError("Google sign-in failed. Please try again.")}
+                  onSuccess={handleSignIn}
+                  onError={() => setError(t("empLink.googleSignInFailed"))}
                 />
               </div>
             </>
           ) : (
             <>
-              <h2 className="text-lg font-bold text-slate-900 mb-1">Confirm your registration</h2>
+              <h2 className="text-lg font-bold text-slate-900 mb-1">{t("empLink.confirmTitle")}</h2>
               <p className="text-sm text-slate-500 mb-6">
-                Review your details and send the request. Your manager will review and approve it before
-                you gain access.
+                {t("empLink.confirmBody")}
               </p>
 
               <div className="space-y-5">
                 <div className="flex items-center gap-3">
                   <img
-                    src={user.picture}
-                    alt={user.name}
+                    src={localUser.picture}
+                    alt={localUser.name}
                     className="w-12 h-12 rounded-full object-cover border border-blue-100 shrink-0"
                   />
                   <div className="min-w-0">
-                    <p className="font-medium text-slate-800 truncate">{user.name}</p>
-                    <p className="text-sm text-slate-500 truncate">{user.email}</p>
+                    <p className="font-medium text-slate-800 truncate">{localUser.name}</p>
+                    <p className="text-sm text-slate-500 truncate">{localUser.email}</p>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-2">
-                    Use a different photo <span className="text-slate-400 font-normal">(optional)</span>
+                    {t("empLink.useDifferentPhoto")} <span className="text-slate-400 font-normal">{t("empLink.optional")}</span>
                   </label>
                   <LogoUploader
                     showUploadButton={false}
@@ -161,7 +179,7 @@ export default function EmployeeLinkPage() {
                   disabled={loading}
                   className="w-full py-2 px-4 bg-slate-900 hover:bg-slate-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-slate-900/10"
                 >
-                  {loading ? "Submitting..." : "Request to join"}
+                  {loading ? t("empLink.submitting") : t("empLink.requestToJoin")}
                 </button>
 
                 <button
@@ -170,7 +188,7 @@ export default function EmployeeLinkPage() {
                   disabled={loading}
                   className="w-full text-center text-sm text-slate-500 hover:text-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Not you? Switch account
+                  {t("empLink.switchAccount")}
                 </button>
               </div>
             </>

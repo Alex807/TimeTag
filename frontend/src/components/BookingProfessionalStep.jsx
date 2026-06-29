@@ -1,12 +1,15 @@
+import { useLanguage } from "../context/LanguageContext";
+
 /**
  * Wizard step 2: pick a professional. The first card is "No preference" (book any free
  * employee), then one card per qualified employee. Ratings are a later feature, so a muted
  * "No reviews yet" stands in for the stars.
  */
 export default function BookingProfessionalStep({ professionals, selectedProfessionalId, onSelect }) {
+  const { t } = useLanguage();
   return (
     <div>
-      <h1 className="text-3xl font-bold text-slate-900 mb-5">Select professional</h1>
+      <h1 className="text-3xl font-bold text-slate-900 mb-5">{t("booking.selectProfessional")}</h1>
 
       <div className="space-y-3">
         <ProCard selected={selectedProfessionalId === "any"} onClick={() => onSelect("any")}>
@@ -15,8 +18,8 @@ export default function BookingProfessionalStep({ professionals, selectedProfess
               ⇄
             </span>
             <div>
-              <p className="font-semibold text-slate-900">No preference</p>
-              <p className="text-sm text-slate-500">Maximum availability</p>
+              <p className="font-semibold text-slate-900">{t("booking.noPreference")}</p>
+              <p className="text-sm text-slate-500">{t("booking.maxAvailability")}</p>
             </div>
           </div>
         </ProCard>
@@ -43,14 +46,14 @@ export default function BookingProfessionalStep({ professionals, selectedProfess
               <div className="min-w-0">
                 <p className="font-semibold text-slate-900 truncate">{p.name}</p>
                 {p.description && <p className="text-sm text-slate-500 truncate">{p.description}</p>}
-                <p className="text-xs text-slate-400 mt-0.5">No reviews yet</p>
+                <p className="text-xs text-slate-400 mt-0.5">{t("biz.noReviews")}</p>
               </div>
             </div>
           </ProCard>
         ))}
 
         {professionals.length === 0 && (
-          <p className="text-slate-600">No professionals are assigned to this service yet.</p>
+          <p className="text-slate-600">{t("booking.noProfessionals")}</p>
         )}
       </div>
     </div>
@@ -58,6 +61,7 @@ export default function BookingProfessionalStep({ professionals, selectedProfess
 }
 
 function ProCard({ selected, onClick, children }) {
+  const { t } = useLanguage();
   return (
     <button
       type="button"
@@ -76,7 +80,7 @@ function ProCard({ selected, onClick, children }) {
             : "shrink-0 px-4 py-1.5 rounded-full border border-slate-300 text-sm text-slate-700"
         }
       >
-        {selected ? "✓" : "Select"}
+        {selected ? "✓" : t("booking.select")}
       </span>
     </button>
   );

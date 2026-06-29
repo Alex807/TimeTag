@@ -39,7 +39,7 @@ timetag:
   account:
     # Bootstrap ADMIN accounts: any email here resolves to ADMIN on login.
     # The role is then stored and sticky (never demoted even if removed here).
-    admin-emails: [andreiburada@gmail.com]
+    admin-emails: [andreiburada52@gmail.com]
   sms:
     provider: log            # "log" or "twilio"
     code-length: 6

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 import RegisterBusinessForm from "../components/RegisterBusinessForm";
 import BusinessList from "../components/BusinessList";
 import EditBusinessForm from "../components/EditBusinessForm";
@@ -8,11 +10,12 @@ import ManageServicesForm from "../components/ManageServicesForm";
 import ManageEmployeesForm from "../components/ManageEmployeesForm";
 import EmployeeScheduleForm from "../components/EmployeeScheduleForm";
 import OwnerCalendar from "../components/OwnerCalendar";
-import PendingEmployeeApprovals from "../components/PendingEmployeeApprovals";
 import PhoneVerificationModal from "../components/PhoneVerificationModal";
+import Avatar from "../components/Avatar";
 
 export default function MenuPage() {
   const { user, token, account, logout, markPhoneVerified } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -29,7 +32,7 @@ export default function MenuPage() {
     const requestedView = searchParams.get("view");
     if (!requestedView) return;
 
-    if (["register", "list", "services", "employees", "schedule", "calendar", "approvals"].includes(requestedView)) {
+    if (["register", "list", "services", "employees", "schedule", "calendar"].includes(requestedView)) {
       setActiveView(requestedView);
       setSearchParams({}, { replace: true });
     }
@@ -57,50 +60,44 @@ export default function MenuPage() {
           <h2 className="text-xl font-bold text-white tracking-tight">
             Time<span className="text-blue-300">Tag</span>
           </h2>
-          <p className="text-xs text-slate-300 mt-1">Owner workspace</p>
+          <p className="text-xs text-slate-300 mt-1">{t("menu.ownerWorkspace")}</p>
         </button>
         <nav className="flex flex-col gap-2">
           <button
             onClick={() => setActiveView("register")}
             className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
           >
-            Register Business
+            {t("menu.registerBusiness")}
           </button>
           <button
             onClick={() => setActiveView("list")}
             className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
           >
-            My Businesses
+            {t("menu.myBusinesses")}
           </button>
           <button
             onClick={() => setActiveView("services")}
             className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
           >
-            Manage Services
+            {t("menu.manageServices")}
           </button>
           <button
             onClick={() => setActiveView("employees")}
             className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
           >
-            Manage Employees
+            {t("menu.manageEmployees")}
           </button>
           <button
             onClick={() => setActiveView("schedule")}
             className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
           >
-            Working Hours
+            {t("menu.workingHours")}
           </button>
           <button
             onClick={() => setActiveView("calendar")}
             className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
           >
-            Calendar
-          </button>
-          <button
-            onClick={() => setActiveView("approvals")}
-            className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
-          >
-            Pending Approvals
+            {t("menu.calendar")}
           </button>
         </nav>
       </aside>
@@ -109,28 +106,34 @@ export default function MenuPage() {
       <div className="flex-1 flex flex-col">
         {/* Top bar */}
         <header className="flex items-center justify-end gap-3 px-6 py-3 bg-white/80 backdrop-blur border-b border-blue-200/50 shadow-sm">
+          <LanguageSwitcher />
           {user && (
             <>
-              <img
-                src={user.picture}
-                alt={user.name}
-                className="w-8 h-8 rounded-full"
-                referrerPolicy="no-referrer"
-              />
-              <span className="text-sm text-slate-700 font-medium">{user.name}</span>
+              <button type="button" onClick={() => navigate("/account")} aria-label={t("account.title")} className="cursor-pointer rounded-full">
+                <Avatar
+                  imageUrl={account?.imageUrl || user.picture}
+                  firstName={account?.firstName}
+                  lastName={account?.lastName}
+                  alt={user.name}
+                  className="w-8 h-8 rounded-full"
+                />
+              </button>
+              <span className="text-sm text-slate-700 font-medium">
+                {(account?.firstName || account?.lastName) ? `${account?.firstName ?? ""} ${account?.lastName ?? ""}`.trim() : user.name}
+              </span>
             </>
           )}
           <button
             onClick={() => navigate("/")}
             className="ml-2 px-3 py-1 text-sm border border-slate-300 text-slate-700 hover:bg-slate-100 rounded-md transition-colors"
           >
-            For Client
+            {t("menu.forClient")}
           </button>
           <button
             onClick={handleLogout}
             className="px-3 py-1 text-sm bg-slate-900 text-white hover:bg-slate-700 rounded-md transition-colors"
           >
-            Logout
+            {t("common.logOut")}
           </button>
         </header>
 
@@ -165,9 +168,8 @@ export default function MenuPage() {
           {activeView === "employees" && <ManageEmployeesForm ownerEmail={user.email} />}
           {activeView === "schedule" && <EmployeeScheduleForm ownerEmail={user.email} />}
           {activeView === "calendar" && <OwnerCalendar ownerEmail={user.email} />}
-          {activeView === "approvals" && <PendingEmployeeApprovals ownerEmail={user.email} />}
           {!activeView && (
-            <p className="text-gray-500">Select an option from the sidebar.</p>
+            <p className="text-gray-500">{t("menu.selectOption")}</p>
           )}
         </main>
       </div>

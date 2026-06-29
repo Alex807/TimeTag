@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getAvailableSlots } from "../api/businessApi";
 import { addDays, formatSlotTime, isSameDay, monthShort, toIsoDate, weekdayShort } from "../utils/format";
+import { useLanguage } from "../context/LanguageContext";
 
 const STRIP_DAYS = 8;
 const SCAN_LIMIT_DAYS = 30;
@@ -21,6 +22,7 @@ export default function BookingTimeStep({
   selectedTime,
   onTimeSelect,
 }) {
+  const { t, language } = useLanguage();
   const today = useMemo(() => {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -42,7 +44,7 @@ export default function BookingTimeStep({
       const data = await getAvailableSlots(serviceId, toIsoDate(selectedDate), employeeId);
       setSlotsData(data);
     } catch {
-      setError("Could not load available times.");
+      setError("booking.errLoadTimes");
       setSlotsData(null);
     } finally {
       setLoading(false);
@@ -81,19 +83,19 @@ export default function BookingTimeStep({
           return;
         }
       }
-      setError(`No availability in the next ${SCAN_LIMIT_DAYS} days.`);
+      setError("booking.noAvailabilityDays");
     } finally {
       setScanning(false);
     }
   };
 
   const proLabel = selectedProfessionalId === "any"
-    ? "No preference"
-    : professionals.find((p) => p.employeeId === selectedProfessionalId)?.name || "Professional";
+    ? t("booking.noPreference")
+    : professionals.find((p) => p.employeeId === selectedProfessionalId)?.name || t("booking.professional");
 
   return (
     <div>
-      <h1 className="text-3xl font-bold text-slate-900 mb-5">Select date and time</h1>
+      <h1 className="text-3xl font-bold text-slate-900 mb-5">{t("booking.selectDateTime")}</h1>
 
       {/* Professional selector + date jump */}
       <div className="flex items-center justify-between gap-3 mb-5">
@@ -101,9 +103,9 @@ export default function BookingTimeStep({
           value={selectedProfessionalId}
           onChange={(e) => onProfessionalChange(e.target.value)}
           className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-400"
-          aria-label="Professional"
+          aria-label={t("booking.professional")}
         >
-          <option value="any">No preference</option>
+          <option value="any">{t("booking.noPreference")}</option>
           {professionals.map((p) => (
             <option key={p.employeeId} value={p.employeeId}>{p.name}</option>
           ))}
@@ -129,14 +131,14 @@ export default function BookingTimeStep({
 
       {/* Date strip */}
       <div className="flex items-center justify-between mb-2">
-        <p className="font-semibold text-slate-800">Select a date</p>
+        <p className="font-semibold text-slate-800">{t("booking.selectDate")}</p>
         <div className="flex gap-1">
           <button
             type="button"
             disabled={!canGoPrev}
             onClick={() => canGoPrev && setStripStart(addDays(stripStart, -STRIP_DAYS))}
             className="w-8 h-8 rounded-full border border-slate-200 text-slate-600 disabled:opacity-30 hover:bg-slate-50"
-            aria-label="Previous days"
+            aria-label={t("booking.prevDays")}
           >
             ‹
           </button>
@@ -144,7 +146,7 @@ export default function BookingTimeStep({
             type="button"
             onClick={() => setStripStart(addDays(stripStart, STRIP_DAYS))}
             className="w-8 h-8 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50"
-            aria-label="Next days"
+            aria-label={t("booking.nextDays")}
           >
             ›
           </button>
@@ -169,39 +171,41 @@ export default function BookingTimeStep({
                     : "border-slate-200 text-slate-700 hover:border-blue-300"
               }`}
             >
-              <div className="text-xs">{weekdayShort(day)}</div>
+              <div className="text-xs">{weekdayShort(day, language)}</div>
               <div className="text-lg font-bold leading-tight">{day.getDate()}</div>
-              <div className="text-xs">{monthShort(day)}</div>
+              <div className="text-xs">{monthShort(day, language)}</div>
             </button>
           );
         })}
       </div>
 
       {/* Times */}
-      {loading && <p className="text-slate-600">Loading times...</p>}
+      {loading && <p className="text-slate-600">{t("booking.loadingTimes")}</p>}
       {!loading && error && (
-        <div className="p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm">{error}</div>
+        <div className="p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm">
+          {error === "booking.noAvailabilityDays" ? t(error, { days: SCAN_LIMIT_DAYS }) : t(error)}
+        </div>
       )}
 
       {!loading && !error && times.length === 0 && (
         <div className="text-center py-10">
           <div className="text-3xl mb-2" aria-hidden>📅</div>
-          <p className="font-semibold text-slate-800">{proLabel} is fully booked on this date</p>
-          <p className="text-sm text-slate-500 mt-1">Try another day, or jump to the next free one.</p>
+          <p className="font-semibold text-slate-800">{t("booking.fullyBooked", { name: proLabel })}</p>
+          <p className="text-sm text-slate-500 mt-1">{t("booking.tryAnotherDay")}</p>
           <button
             type="button"
             onClick={findNextAvailable}
             disabled={scanning}
             className="mt-4 px-4 py-2 rounded-full border border-slate-300 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
-            {scanning ? "Searching..." : "Go to next available date"}
+            {scanning ? t("searchpage.searching") : t("booking.goNextAvailable")}
           </button>
         </div>
       )}
 
       {!loading && !error && times.length > 0 && (
         <div>
-          <p className="font-semibold text-slate-800 mb-3">Pick a time</p>
+          <p className="font-semibold text-slate-800 mb-3">{t("booking.pickTime")}</p>
           <div className="space-y-3">
             {times.map((iso) => {
               const selected = iso === selectedTime;

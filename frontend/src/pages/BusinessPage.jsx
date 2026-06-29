@@ -2,9 +2,11 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
 
 export default function BusinessPage() {
   const { token, login } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [showLoginModal, setShowLoginModal] = useState(false);
 
@@ -28,7 +30,7 @@ export default function BusinessPage() {
 
   const handleError = () => {
     setShowLoginModal(false);
-    alert("Login failed. Please try again.");
+    alert(t("common.loginFailed"));
   };
 
   return (
@@ -40,7 +42,7 @@ export default function BusinessPage() {
         <div className="flex items-center gap-3">
           <img
             src="/logo.svg"
-            alt="TimeTag logo"
+            alt={t("client.logoAlt")}
             className="h-10 w-auto"
             style={{ transform: "translateZ(0)", willChange: "transform" }}
           />
@@ -51,7 +53,7 @@ export default function BusinessPage() {
             onClick={() => navigate("/")}
             className="px-4 py-1.5 rounded-md border border-white/30 text-white text-sm font-medium hover:bg-white/15 transition-colors cursor-pointer"
           >
-            For client
+            {t("loginPage.forClient")}
           </button>
         </div>
       </nav>
@@ -59,7 +61,7 @@ export default function BusinessPage() {
       <main className="max-w-4xl mx-auto px-6 pt-16 pb-10">
         <section className="office-card rounded-2xl border border-white/25 p-8 md:p-12 shadow-2xl">
           <p className="text-4xl md:text-5xl font-bold text-white leading-[1.12] drop-shadow">
-            Enroll your business right away and customer will come today!
+            {t("loginPage.hero")}
           </p>
 
           <div className="mt-10 flex justify-start">
@@ -67,7 +69,7 @@ export default function BusinessPage() {
               onClick={handleRegisterClick}
               className="px-8 py-3 rounded-md bg-[#1f57d6] border border-[#7fb0ff66] text-white text-base font-semibold hover:bg-[#2c66e8] transition-colors cursor-pointer shadow-lg"
             >
-              Register Business
+              {t("loginPage.registerBusiness")}
             </button>
           </div>
         </section>
@@ -83,16 +85,16 @@ export default function BusinessPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-2 mb-1">
-              <img src="/logo.svg" alt="TimeTag logo" className="h-7 w-auto" />
+              <img src="/logo.svg" alt={t("client.logoAlt")} className="h-7 w-auto" />
               <span className="text-white font-semibold text-base">TimeTag</span>
             </div>
-            <p className="text-white/80 text-sm">Sign in to register your business</p>
+            <p className="text-white/80 text-sm">{t("loginPage.signInToRegister")}</p>
             <GoogleLogin onSuccess={handleSuccess} onError={handleError} />
             <button
               onClick={() => setShowLoginModal(false)}
               className="text-xs text-white/60 hover:text-white/90 transition-colors cursor-pointer"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
           </div>
         </div>

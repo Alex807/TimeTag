@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { getCategories, getLocations, getServiceSuggestions } from "../api/businessApi";
+import { getCategories, getLocations } from "../api/businessApi";
 import DateTimePicker from "./DateTimePicker";
+import ServiceSearchField from "./ServiceSearchField";
+import { useLanguage } from "../context/LanguageContext";
 import {
   addDays,
-  categoryLabel,
   isSameDay,
   monthShort,
   PERIOD_WINDOWS,
@@ -32,20 +33,18 @@ const inferPeriod = (from, to) => {
 };
 
 /**
- * The client search bar: four controls (category · service name · location · time) plus a Search
- * button, mirroring the reference UI. Category options, service-name suggestions and locality
- * suggestions are all fetched from the public API (debounced for the two text inputs). On submit it
- * hands a criteria object { q, category, location, date, from, to } to the parent, which decides
- * navigation. Used on both the landing page and the results page (prefilled via `initial`).
+ * The client search bar: three controls (service · location · time) plus a Search button. The
+ * service control is combined — it lets the user pick a category (held as a chip) or type a free-text
+ * service name (see ServiceSearchField). Category options and locality suggestions come from the
+ * public API. On submit it hands a criteria object { q, category, location, date, from, to } to the
+ * parent, which decides navigation. Used on both the landing page and the results page (prefilled
+ * via `initial`). Category and free text are mutually exclusive, so only one of q / category is sent.
  */
 export default function SearchBar({ initial, onSubmit }) {
+  const { t, language } = useLanguage();
   const [categories, setCategories] = useState([]);
   const [category, setCategory] = useState(initial?.category || "");
-  const [categoryOpen, setCategoryOpen] = useState(false);
-
   const [q, setQ] = useState(initial?.q || "");
-  const [serviceSuggestions, setServiceSuggestions] = useState([]);
-  const [serviceFocused, setServiceFocused] = useState(false);
 
   const [location, setLocation] = useState(initial?.location || "");
   const [locationSuggestions, setLocationSuggestions] = useState([]);
@@ -76,24 +75,6 @@ export default function SearchBar({ initial, onSubmit }) {
     };
   }, []);
 
-  // Debounced service-name suggestions (only while the field is focused).
-  useEffect(() => {
-    if (!serviceFocused) return;
-    const term = q.trim();
-    if (term.length < 2) {
-      setServiceSuggestions([]);
-      return;
-    }
-    const handle = setTimeout(async () => {
-      try {
-        setServiceSuggestions(await getServiceSuggestions(term, category || undefined));
-      } catch {
-        setServiceSuggestions([]);
-      }
-    }, 250);
-    return () => clearTimeout(handle);
-  }, [q, category, serviceFocused]);
-
   // Debounced locality suggestions.
   useEffect(() => {
     if (!locationFocused) return;
@@ -112,37 +93,28 @@ export default function SearchBar({ initial, onSubmit }) {
     return () => clearTimeout(handle);
   }, [location, locationFocused]);
 
-  const categoryText = category ? categoryLabel(category) : "All categories";
-
   const today = startOfToday();
   const tomorrow = addDays(today, 1);
 
   const dayText = (d) => {
-    if (isSameDay(d, today)) return "Today";
-    if (isSameDay(d, tomorrow)) return "Tomorrow";
-    return `${weekdayShort(d)} ${d.getDate()} ${monthShort(d)}`;
+    if (isSameDay(d, today)) return t("datetime.today");
+    if (isSameDay(d, tomorrow)) return t("datetime.tomorrow");
+    return `${weekdayShort(d, language)} ${d.getDate()} ${monthShort(d, language)}`;
   };
 
   // Always reflect a chosen date in the control — even for "Any time" (this is the bug where picking
   // only Today left the label stuck on "Any time").
   const timeText = () => {
-    if (!time.date) return "Any time";
+    if (!time.date) return t("period.ANY");
     const periodText =
       time.period === "ANY"
-        ? "Any time"
+        ? t("period.ANY")
         : time.period === "CUSTOM"
           ? time.from && time.to
             ? `${time.from}–${time.to}`
-            : "Custom"
-          : time.period.charAt(0) + time.period.slice(1).toLowerCase();
+            : t("period.CUSTOM")
+          : t(`period.${time.period}`);
     return `${dayText(time.date)} · ${periodText}`;
-  };
-
-  // Commit a service-name choice (from a click or the Enter key): fill the box and close the list.
-  const selectService = (name) => {
-    setQ(name);
-    setServiceSuggestions([]);
-    setServiceFocused(false);
   };
 
   // Commit a city choice (from a click or the Enter key): fill the box and mark it valid.
@@ -181,6 +153,7 @@ export default function SearchBar({ initial, onSubmit }) {
     }
 
     onSubmit({
+      // Category chip and free text are mutually exclusive; send whichever the user set.
       q: q.trim() || undefined,
       category: category || undefined,
       location: location.trim() || undefined,
@@ -199,76 +172,16 @@ export default function SearchBar({ initial, onSubmit }) {
       }}
       className="bg-white rounded-2xl sm:rounded-full shadow-xl border border-slate-200 flex flex-col sm:flex-row sm:items-stretch sm:divide-x divide-slate-200"
     >
-      {/* 1. Category */}
-      <div className="relative flex-1">
-        <button
-          type="button"
-          onClick={() => setCategoryOpen((o) => !o)}
-          className="w-full flex items-center gap-2 px-5 py-3.5 text-left hover:bg-slate-50 transition-colors"
-        >
-          <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 6h16M4 12h10M4 18h6" />
-          </svg>
-          <span className="truncate text-sm text-slate-700">{categoryText}</span>
-        </button>
-        {categoryOpen && (
-          <>
-            <div className="fixed inset-0 z-40" onClick={() => setCategoryOpen(false)} />
-            <div className="absolute left-0 top-full mt-1 w-60 max-h-72 overflow-auto bg-white border border-slate-200 rounded-xl shadow-lg z-50 py-1">
-              <CategoryItem active={category === ""} onClick={() => { setCategory(""); setCategoryOpen(false); }}>
-                All categories
-              </CategoryItem>
-              {categories.map((c) => (
-                <CategoryItem key={c.value} active={category === c.value} onClick={() => { setCategory(c.value); setCategoryOpen(false); }}>
-                  {c.label}
-                </CategoryItem>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
+      {/* 1. Service (category chip or free-text name) */}
+      <ServiceSearchField
+        categories={categories}
+        category={category}
+        query={q}
+        onCategoryChange={setCategory}
+        onQueryChange={setQ}
+      />
 
-      {/* 2. Service name + live suggestions */}
-      <div className="relative flex-1">
-        <div className="flex items-center gap-2 px-5 py-3.5">
-          <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z" />
-          </svg>
-          <input
-            type="text"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => {
-              // Enter picks the first suggestion (instead of submitting the form).
-              if (e.key === "Enter" && serviceFocused && serviceSuggestions.length > 0) {
-                e.preventDefault();
-                selectService(serviceSuggestions[0]);
-              }
-            }}
-            onFocus={() => setServiceFocused(true)}
-            onBlur={() => setTimeout(() => setServiceFocused(false), 120)}
-            placeholder="All treatments"
-            className="w-full text-sm text-slate-700 placeholder-slate-400 focus:outline-none bg-transparent"
-          />
-        </div>
-        {serviceFocused && serviceSuggestions.length > 0 && (
-          <div className="absolute left-0 top-full mt-1 w-72 max-h-72 overflow-auto bg-white border border-slate-200 rounded-xl shadow-lg z-50 py-1">
-            {serviceSuggestions.map((name) => (
-              <button
-                key={name}
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => selectService(name)}
-                className="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-blue-50"
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* 3. Location + locality autocomplete */}
+      {/* 2. Location + locality autocomplete */}
       <div className="relative flex-1">
         <div className="flex items-center gap-2 px-5 py-3.5">
           <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -292,7 +205,7 @@ export default function SearchBar({ initial, onSubmit }) {
             }}
             onFocus={() => setLocationFocused(true)}
             onBlur={() => setTimeout(() => setLocationFocused(false), 120)}
-            placeholder="City or village"
+            placeholder={t("search.cityOrVillage")}
             className={`w-full text-sm focus:outline-none bg-transparent ${
               showLocationError ? "text-rose-600 placeholder-rose-400" : "text-slate-700 placeholder-slate-400"
             }`}
@@ -315,7 +228,7 @@ export default function SearchBar({ initial, onSubmit }) {
         )}
       </div>
 
-      {/* 4. Date / time */}
+      {/* 3. Date / time */}
       <div className="relative flex-1">
         <button
           type="button"
@@ -343,27 +256,13 @@ export default function SearchBar({ initial, onSubmit }) {
           type="submit"
           className="w-full sm:w-auto bg-slate-900 text-white px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-slate-700 transition-colors"
         >
-          Search
+          {t("common.search")}
         </button>
       </div>
     </form>
     {showLocationError && (
-      <p className="mt-2 px-3 text-sm text-rose-600">Please select a city from the list.</p>
+      <p className="mt-2 px-3 text-sm text-rose-600">{t("search.selectCity")}</p>
     )}
     </div>
-  );
-}
-
-function CategoryItem({ active, onClick, children }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`w-full text-left px-4 py-2 text-sm transition-colors ${
-        active ? "bg-blue-50 text-blue-800 font-medium" : "text-slate-700 hover:bg-blue-50"
-      }`}
-    >
-      {children}
-    </button>
   );
 }

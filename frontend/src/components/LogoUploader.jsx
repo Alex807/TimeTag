@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { uploadBusinessLogo } from "../api/businessApi";
+import { useLanguage } from "../context/LanguageContext";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const MAX_SIZE = 15 * 1024 * 1024; // 15 MB
@@ -11,6 +12,7 @@ export default function LogoUploader({
   onFileSelected,
   showUploadButton = true,
 }) {
+  const { t } = useLanguage();
   const [file, setFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -35,13 +37,13 @@ export default function LogoUploader({
     if (!selected) return;
 
     if (selected.size > MAX_SIZE) {
-      setError("Image must be under 15 MB.");
+      setError(t("logo.errTooLarge"));
       setFile(null);
       return;
     }
 
     if (!ACCEPTED_TYPES.includes(selected.type)) {
-      setError("Only JPG, PNG, WEBP or GIF files are accepted.");
+      setError(t("logo.errBadType"));
       setFile(null);
       return;
     }
@@ -67,10 +69,10 @@ export default function LogoUploader({
 
     try {
       const url = await uploadBusinessLogo(file);
-      setSuccessMsg("Logo uploaded!");
+      setSuccessMsg(t("logo.uploaded"));
       onUploadSuccess(url);
     } catch (err) {
-      const msg = err.response?.data?.message || "Upload failed. Please try again.";
+      const msg = err.response?.data?.message || t("logo.uploadFailed");
       setError(msg);
       onUploadError(msg);
     } finally {
@@ -83,10 +85,10 @@ export default function LogoUploader({
       {/* Current logo thumbnail shown only in edit mode when no new file is selected */}
       {currentLogoUrl && !previewUrl && (
         <div>
-          <p className="text-xs text-slate-500 mb-1">Current logo</p>
+          <p className="text-xs text-slate-500 mb-1">{t("logo.current")}</p>
           <img
             src={currentLogoUrl}
-            alt="Current logo"
+            alt={t("logo.current")}
             className="h-16 w-16 object-contain border border-blue-100 rounded-lg bg-white"
           />
         </div>
@@ -95,10 +97,10 @@ export default function LogoUploader({
       {/* Preview of the newly selected file */}
       {previewUrl && (
         <div>
-          <p className="text-xs text-slate-500 mb-1">Preview</p>
+          <p className="text-xs text-slate-500 mb-1">{t("logo.preview")}</p>
           <img
             src={previewUrl}
-            alt="Selected logo preview"
+            alt={t("logo.previewAlt")}
             className="h-16 w-16 object-contain border border-blue-100 rounded-lg bg-white"
           />
         </div>
@@ -125,7 +127,7 @@ export default function LogoUploader({
           disabled={uploading}
           className="px-4 py-1.5 bg-slate-900 hover:bg-slate-700 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
         >
-          {uploading ? "Uploading..." : "Upload Logo"}
+          {uploading ? t("logo.uploading") : t("logo.uploadLogo")}
         </button>
       )}
 

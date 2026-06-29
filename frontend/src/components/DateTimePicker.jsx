@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLanguage } from "../context/LanguageContext";
 import {
   addDays,
   daysInMonth,
@@ -11,18 +12,14 @@ import {
   weekdayShort,
 } from "../utils/format";
 
-const PERIODS = [
-  { key: "ANY", label: "Any time" },
-  { key: "MORNING", label: "Morning", hint: "9am – 12pm" },
-  { key: "AFTERNOON", label: "Afternoon", hint: "12pm – 5pm" },
-  { key: "EVENING", label: "Evening", hint: "5pm – 12am" },
-  { key: "CUSTOM", label: "Custom" },
-];
+// Period chips + the three keys that carry an "hours" hint. Labels/hints come from the dictionary.
+const PERIOD_KEYS = ["ANY", "MORNING", "AFTERNOON", "EVENING", "CUSTOM"];
+const PERIODS_WITH_HINT = ["MORNING", "AFTERNOON", "EVENING"];
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 const addMonths = (date, n) => new Date(date.getFullYear(), date.getMonth() + n, 1);
-const dayLabel = (date) => `${weekdayShort(date)} ${date.getDate()} ${monthShort(date)}`;
+const dayLabel = (date, lang) => `${weekdayShort(date, lang)} ${date.getDate()} ${monthShort(date, lang)}`;
 
 /**
  * Date + time-window picker for the search bar (mirrors the reference UI): Today/Tomorrow
@@ -31,6 +28,7 @@ const dayLabel = (date) => `${weekdayShort(date)} ${date.getDate()} ${monthShort
  * chosen window. Controlled via `value` ({ date, period, from, to }) + `onChange`.
  */
 export default function DateTimePicker({ value, onChange, onClose }) {
+  const { t, language } = useLanguage();
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const tomorrow = addDays(today, 1);
@@ -67,8 +65,8 @@ export default function DateTimePicker({ value, onChange, onClose }) {
     <div className="w-[20rem] sm:w-[22rem] p-4 text-slate-800">
       {/* Quick day chips */}
       <div className="flex gap-2 mb-4">
-        <DayChip selected={!!date && isSameDay(date, today)} onClick={() => setDate(today)} title="Today" sub={dayLabel(today)} />
-        <DayChip selected={!!date && isSameDay(date, tomorrow)} onClick={() => setDate(tomorrow)} title="Tomorrow" sub={dayLabel(tomorrow)} />
+        <DayChip selected={!!date && isSameDay(date, today)} onClick={() => setDate(today)} title={t("datetime.today")} sub={dayLabel(today, language)} />
+        <DayChip selected={!!date && isSameDay(date, tomorrow)} onClick={() => setDate(tomorrow)} title={t("datetime.tomorrow")} sub={dayLabel(tomorrow, language)} />
       </div>
 
       {/* Month header */}
@@ -78,16 +76,16 @@ export default function DateTimePicker({ value, onChange, onClose }) {
           disabled={!canGoPrevMonth}
           onClick={() => canGoPrevMonth && setViewMonth(addMonths(viewMonth, -1))}
           className="w-7 h-7 rounded-full border border-slate-200 text-slate-600 disabled:opacity-30 hover:bg-slate-50"
-          aria-label="Previous month"
+          aria-label={t("datetime.prevMonth")}
         >
           ‹
         </button>
-        <span className="text-sm font-semibold">{monthLong(viewMonth)}</span>
+        <span className="text-sm font-semibold">{monthLong(viewMonth, language)}</span>
         <button
           type="button"
           onClick={() => setViewMonth(addMonths(viewMonth, 1))}
           className="w-7 h-7 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50"
-          aria-label="Next month"
+          aria-label={t("datetime.nextMonth")}
         >
           ›
         </button>
@@ -95,8 +93,8 @@ export default function DateTimePicker({ value, onChange, onClose }) {
 
       {/* Weekday labels */}
       <div className="grid grid-cols-7 text-center text-[11px] text-slate-400 mb-1">
-        {WEEKDAYS.map((w) => (
-          <div key={w}>{w}</div>
+        {WEEKDAY_KEYS.map((w) => (
+          <div key={w}>{t(`cal.${w}`)}</div>
         ))}
       </div>
 
@@ -127,23 +125,26 @@ export default function DateTimePicker({ value, onChange, onClose }) {
       </div>
 
       {/* Time period */}
-      <p className="text-sm font-semibold mb-2">Select time</p>
+      <p className="text-sm font-semibold mb-2">{t("datetime.selectTime")}</p>
       <div className="flex flex-wrap gap-2 mb-3">
-        {PERIODS.map((p) => (
-          <button
-            key={p.key}
-            type="button"
-            onClick={() => setPeriod(p.key)}
-            className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${
-              period === p.key
-                ? "bg-blue-600 border-blue-600 text-white"
-                : "bg-white border-slate-200 text-slate-700 hover:border-blue-300"
-            }`}
-          >
-            {p.label}
-            {p.hint ? ` · ${p.hint}` : ""}
-          </button>
-        ))}
+        {PERIOD_KEYS.map((key) => {
+          const hint = PERIODS_WITH_HINT.includes(key) ? t(`periodHint.${key}`) : "";
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setPeriod(key)}
+              className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${
+                period === key
+                  ? "bg-blue-600 border-blue-600 text-white"
+                  : "bg-white border-slate-200 text-slate-700 hover:border-blue-300"
+              }`}
+            >
+              {t(`period.${key}`)}
+              {hint ? ` · ${hint}` : ""}
+            </button>
+          );
+        })}
       </div>
 
       {period === "CUSTOM" && (
@@ -153,15 +154,15 @@ export default function DateTimePicker({ value, onChange, onClose }) {
             value={from || ""}
             onChange={(e) => setCustom("from", e.target.value)}
             className="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-            aria-label="From time"
+            aria-label={t("datetime.fromTime")}
           />
-          <span className="text-slate-400 text-sm">to</span>
+          <span className="text-slate-400 text-sm">{t("datetime.to")}</span>
           <input
             type="time"
             value={to || ""}
             onChange={(e) => setCustom("to", e.target.value)}
             className="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-            aria-label="To time"
+            aria-label={t("datetime.toTime")}
           />
         </div>
       )}
@@ -172,14 +173,14 @@ export default function DateTimePicker({ value, onChange, onClose }) {
           onClick={() => onChange({ date: null, period: "ANY", from: null, to: null })}
           className="text-xs text-slate-500 hover:text-slate-800"
         >
-          Clear
+          {t("datetime.clear")}
         </button>
         <button
           type="button"
           onClick={onClose}
           className="px-4 py-1.5 rounded-full bg-slate-900 text-white text-sm hover:bg-slate-700 transition-colors"
         >
-          Done
+          {t("datetime.done")}
         </button>
       </div>
     </div>

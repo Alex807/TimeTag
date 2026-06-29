@@ -174,6 +174,26 @@ class CatalogSearchIntegrationTest {
                 .andExpect(jsonPath("$.length()").value(0));
     }
 
+    // ── Free-text matching (name OR category) ────────────────────────────────────
+
+    @Test
+    void search_freeTextMatchingCategory_returnsServiceByCategory() throws Exception {
+        // The seeded service is named "Tuns barbati" (category HAIR). Typing "hair" matches no NAME,
+        // but it matches the HAIR category, so the service is still found.
+        mockMvc.perform(get("/api/v1/search/services").param("q", "hair"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].business.businessName").value("Cluj Cuts"));
+    }
+
+    @Test
+    void search_freeTextMatchingNeitherNameNorCategory_returnsEmpty() throws Exception {
+        // "massage" matches neither the name "Tuns barbati" nor the HAIR category.
+        mockMvc.perform(get("/api/v1/search/services").param("q", "massage"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
     // ── Working-hours overlap (the core time filter) ─────────────────────────────
 
     @Test

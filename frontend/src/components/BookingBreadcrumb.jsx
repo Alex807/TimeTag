@@ -1,8 +1,10 @@
+import { useLanguage } from "../context/LanguageContext";
+
 const STEPS = [
-  { key: "services", label: "Services" },
-  { key: "professional", label: "Professional" },
-  { key: "time", label: "Time" },
-  { key: "confirm", label: "Confirm" },
+  { key: "services", labelKey: "booking.stepServices" },
+  { key: "professional", labelKey: "booking.stepProfessional" },
+  { key: "time", labelKey: "booking.stepTime" },
+  { key: "confirm", labelKey: "booking.stepConfirm" },
 ];
 
 /**
@@ -10,6 +12,7 @@ const STEPS = [
  * clickable to jump back; the current step is bold; later steps are muted and disabled.
  */
 export default function BookingBreadcrumb({ current, completed, onNavigate }) {
+  const { t } = useLanguage();
   return (
     <nav className="flex items-center gap-2 text-sm mb-4 flex-wrap">
       {STEPS.map((step, i) => {
@@ -31,7 +34,7 @@ export default function BookingBreadcrumb({ current, completed, onNavigate }) {
                     : "text-slate-300 cursor-default"
               }
             >
-              {step.label}
+              {t(step.labelKey)}
             </button>
           </span>
         );

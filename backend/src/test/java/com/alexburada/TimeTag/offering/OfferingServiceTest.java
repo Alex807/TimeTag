@@ -344,7 +344,7 @@ class OfferingServiceTest {
                 serviceId, businessId, "Haircut", "Men's haircut", new BigDecimal("50.00"),
                 30, ServiceCategory.HAIR, true, service.getCreatedAt());
 
-        when(serviceRepository.searchActiveServices(any(), any(), any())).thenReturn(List.of(service));
+        when(serviceRepository.searchActiveServices(any(), any(), any(), any())).thenReturn(List.of(service));
         when(businessMapper.toSummary(business)).thenReturn(summary);
         when(serviceMapper.toResponse(service)).thenReturn(serviceResponse);
 
@@ -355,9 +355,10 @@ class OfferingServiceTest {
         assertThat(result).hasSize(1);
         assertThat(result.get(0).business().businessName()).isEqualTo("Acme Salon");
         assertThat(result.get(0).matchingServices()).hasSize(1);
-        verify(serviceRepository).searchActiveServices("hair", null, null);
+        // "hair" matches the HAIR category by name, so it is forwarded as qCats with the raw term.
+        verify(serviceRepository).searchActiveServices("hair", null, List.of(ServiceCategory.HAIR), null);
         verify(serviceRepository, never())
-                .searchActiveServicesAvailable(any(), any(), any(), any(), any(), any());
+                .searchActiveServicesAvailable(any(), any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -370,7 +371,7 @@ class OfferingServiceTest {
         LocalDate monday = LocalDate.of(2026, 6, 22); // a Monday
 
         when(serviceRepository.searchActiveServicesAvailable(
-                any(), any(), any(), eq(DayOfWeek.MONDAY), eq(LocalTime.of(9, 0)), eq(LocalTime.of(12, 0))))
+                any(), any(), any(), any(), eq(DayOfWeek.MONDAY), eq(LocalTime.of(9, 0)), eq(LocalTime.of(12, 0))))
                 .thenReturn(List.of(service));
         when(businessMapper.toSummary(business)).thenReturn(summary);
         when(serviceMapper.toResponse(service)).thenReturn(serviceResponse);
@@ -380,8 +381,19 @@ class OfferingServiceTest {
 
         assertThat(result).hasSize(1);
         verify(serviceRepository).searchActiveServicesAvailable(
-                "hair", null, "Cluj-Napoca", DayOfWeek.MONDAY, LocalTime.of(9, 0), LocalTime.of(12, 0));
-        verify(serviceRepository, never()).searchActiveServices(any(), any(), any());
+                "hair", null, List.of(ServiceCategory.HAIR), "Cluj-Napoca", DayOfWeek.MONDAY, LocalTime.of(9, 0), LocalTime.of(12, 0));
+        verify(serviceRepository, never()).searchActiveServices(any(), any(), any(), any());
+    }
+
+    @Test
+    void searchServices_freeText_passesCategoriesMatchedByLabel() {
+        when(serviceRepository.searchActiveServices(any(), any(), any(), any())).thenReturn(List.of());
+
+        // "massage" matches no service NAME in this stub, but it matches the MASSAGE category and must
+        // be forwarded as qCats so the query can still find massage services by category.
+        offeringService.searchServices("massage", null, null, null, null, null);
+
+        verify(serviceRepository).searchActiveServices("massage", null, List.of(ServiceCategory.MASSAGE), null);
     }
 
     @Test

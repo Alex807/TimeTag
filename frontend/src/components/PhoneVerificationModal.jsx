@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { requestPhoneCode, confirmPhoneCode } from "../api/businessApi";
+import { useLanguage } from "../context/LanguageContext";
 
 // Mirrors the backend timetag.sms.resend-cooldown-seconds (default 60s).
 const RESEND_SECONDS = 60;
@@ -9,7 +10,8 @@ const RESEND_SECONDS = 60;
  * verified yet. Two steps (enter number -> enter code) plus a resend countdown,
  * then a short green success animation before it closes.
  */
-export default function PhoneVerificationModal({ accountId, onVerified }) {
+export default function PhoneVerificationModal({ accountId, onVerified, onClose }) {
+  const { t } = useLanguage();
   const [step, setStep] = useState("phone"); // "phone" | "code" | "done"
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -29,7 +31,7 @@ export default function PhoneVerificationModal({ accountId, onVerified }) {
     const data = err?.response?.data;
     if (data?.validationErrors?.length) return data.validationErrors.join(" ");
     if (data?.message) return data.message;
-    return "Something went wrong. Please try again.";
+    return t("phone.genericError");
   };
 
   const sendCode = async () => {
@@ -72,14 +74,26 @@ export default function PhoneVerificationModal({ accountId, onVerified }) {
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
-      <div className="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-sm p-7">
+      <div className="relative bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-sm p-7">
+        {onClose && step !== "done" && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("common.cancel")}
+            className="absolute top-3 right-3 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        )}
         {step !== "done" && (
           <>
-            <h2 className="text-lg font-semibold text-slate-800">Verify your phone number</h2>
+            <h2 className="text-lg font-semibold text-slate-800">{t("phone.title")}</h2>
             <p className="text-sm text-slate-500 mt-1">
               {step === "phone"
-                ? "We'll text you a code to confirm your number."
-                : `Enter the 6-digit code sent to ${maskedNumber}.`}
+                ? t("phone.subtitlePhone")
+                : t("phone.subtitleCode", { number: maskedNumber })}
             </p>
           </>
         )}
@@ -101,14 +115,14 @@ export default function PhoneVerificationModal({ accountId, onVerified }) {
             <input
               type="tel"
               className={input}
-              placeholder="07XX XXX XXX"
+              placeholder={t("phone.placeholder")}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               autoFocus
             />
-            <p className="text-xs text-slate-400">Romanian mobile number (e.g. 0712 345 678).</p>
+            <p className="text-xs text-slate-400">{t("phone.hint")}</p>
             <button type="submit" className={primaryBtn} disabled={loading || !phone.trim()}>
-              {loading ? "Sending…" : "Send code"}
+              {loading ? t("phone.sending") : t("phone.sendCode")}
             </button>
           </form>
         )}
@@ -136,7 +150,7 @@ export default function PhoneVerificationModal({ accountId, onVerified }) {
               autoFocus
             />
             <button type="submit" className={primaryBtn} disabled={loading || code.length < 6}>
-              {loading ? "Verifying…" : "Verify"}
+              {loading ? t("phone.verifying") : t("phone.verify")}
             </button>
 
             <div className="flex items-center justify-between text-sm pt-1">
@@ -149,10 +163,10 @@ export default function PhoneVerificationModal({ accountId, onVerified }) {
                   setCode("");
                 }}
               >
-                Use a different number
+                {t("phone.differentNumber")}
               </button>
               {secondsLeft > 0 ? (
-                <span className="text-slate-400">Resend in {secondsLeft}s</span>
+                <span className="text-slate-400">{t("phone.resendIn", { seconds: secondsLeft })}</span>
               ) : (
                 <button
                   type="button"
@@ -160,7 +174,7 @@ export default function PhoneVerificationModal({ accountId, onVerified }) {
                   onClick={sendCode}
                   disabled={loading}
                 >
-                  Resend code
+                  {t("phone.resend")}
                 </button>
               )}
             </div>
@@ -182,8 +196,8 @@ export default function PhoneVerificationModal({ accountId, onVerified }) {
                 <path className="check-draw" d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <p className="mt-4 text-lg font-semibold text-emerald-700">Phone verified!</p>
-            <p className="text-sm text-slate-500 mt-1">You're all set.</p>
+            <p className="mt-4 text-lg font-semibold text-emerald-700">{t("phone.verified")}</p>
+            <p className="text-sm text-slate-500 mt-1">{t("phone.allSet")}</p>
           </div>
         )}
       </div>

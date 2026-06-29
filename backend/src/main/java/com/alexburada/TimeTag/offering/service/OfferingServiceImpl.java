@@ -147,16 +147,19 @@ public class OfferingServiceImpl implements OfferingService {
                                                              LocalDate date, LocalTime from, LocalTime to) {
         String q = blankToNull(query);
         String city = blankToNull(location);
+        // Free text matches loosely: besides the service name, it also matches by category, so typing
+        // e.g. "massage" surfaces MASSAGE services even when the owner named one "Masaj suedez".
+        List<ServiceCategory> qCats = matchingCategories(q);
 
         // "Any time" = no date, or a date with no from/to window: skip the availability filter.
         List<Service> matches;
         if (date == null || (from == null && to == null)) {
-            matches = serviceRepository.searchActiveServices(q, category, city);
+            matches = serviceRepository.searchActiveServices(q, category, qCats, city);
         } else {
             DayOfWeek dow = date.getDayOfWeek();
             LocalTime windowStart = (from != null) ? from : LocalTime.MIN;
             LocalTime windowEnd = (to != null) ? to : LocalTime.MAX;
-            matches = serviceRepository.searchActiveServicesAvailable(q, category, city, dow, windowStart, windowEnd);
+            matches = serviceRepository.searchActiveServicesAvailable(q, category, qCats, city, dow, windowStart, windowEnd);
         }
 
         // Group the matching services by their business (query is ordered by business name).
@@ -212,6 +215,23 @@ public class OfferingServiceImpl implements OfferingService {
     /** Trims a query param, treating blank/empty as "not provided" (null) so JPQL skips the filter. */
     private static String blankToNull(String value) {
         return (value == null || value.isBlank()) ? null : value.trim();
+    }
+
+    /**
+     * Service categories whose enum name or display label contains the free-text query
+     * (case-insensitive). This lets a typed term match by category as well as by service name —
+     * e.g. "massage" surfaces every MASSAGE service even when the owner named it "Masaj suedez".
+     * Empty for a null/too-short (< 2 chars) query, where a contains-match would be too broad; the
+     * empty list binds to the {@code in :qCats} clause as a no-op.
+     */
+    private static List<ServiceCategory> matchingCategories(String q) {
+        if (q == null || q.length() < 2) {
+            return List.of();
+        }
+        String needle = q.toLowerCase();
+        return Arrays.stream(ServiceCategory.values())
+                .filter(c -> c.name().toLowerCase().contains(needle) || c.label().toLowerCase().contains(needle))
+                .toList();
     }
 
     /**
