@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getBusinessProfile, getBusinessServices } from "../api/businessApi";
-import { categoryName, formatDuration } from "../utils/format";
+import { categoryName, formatDuration, PRICE_CURRENCY } from "../utils/format";
 import { useLanguage } from "../context/LanguageContext";
 
 /**
@@ -57,7 +57,7 @@ export default function BusinessDetailPage() {
 
   const mapsUrl = business?.address
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-        `${business.address.streetName} ${business.address.streetNumber}, ${business.address.city}, ${business.address.country}`
+        `${business.address.streetName} ${business.address.streetNumber}, ${business.address.city}, ${business.address.district}`
       )}`
     : null;
 
@@ -104,7 +104,7 @@ export default function BusinessDetailPage() {
                           <p className="text-sm text-slate-500 mt-2 line-clamp-2">{service.description}</p>
                         )}
                         <p className="font-semibold text-slate-900 mt-2">
-                          {Number(service.price).toFixed(2)} {business.currency}
+                          {Number(service.price).toFixed(2)} {PRICE_CURRENCY}
                         </p>
                       </div>
                       <button
@@ -137,7 +137,7 @@ export default function BusinessDetailPage() {
                 <div className="mt-5 pt-5 border-t border-blue-100 text-sm text-slate-600">
                   <p className="flex items-start gap-2">
                     <span aria-hidden>📍</span>
-                    {business.address.streetName} {business.address.streetNumber}, {business.address.city}, {business.address.country}
+                    {business.address.streetName} {business.address.streetNumber}, {business.address.city}, {business.address.district}
                   </p>
                   {mapsUrl && (
                     <a

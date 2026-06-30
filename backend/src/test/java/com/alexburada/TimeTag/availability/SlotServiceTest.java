@@ -99,7 +99,7 @@ class SlotServiceTest {
     private void stubQualifiedSingleEmployee() {
         when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
         when(employeeServiceRepository.existsByEmployee_IdAndService_Id(employeeId, serviceId)).thenReturn(true);
-        when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
+        when(employeeRepository.findByIdAndActiveTrue(employeeId)).thenReturn(Optional.of(employee));
     }
 
     private void stubNoAppointments() {

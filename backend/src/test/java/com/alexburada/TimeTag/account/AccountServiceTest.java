@@ -45,7 +45,7 @@ class AccountServiceTest {
 
     @Test
     void resolve_ownerEmail_isOwnerAndPhoneNotRequired() {
-        when(businessRepository.existsByOwnerEmailIgnoreCase("owner@example.com")).thenReturn(true);
+        when(businessRepository.existsByOwnerEmailIgnoreCaseAndActiveTrue("owner@example.com")).thenReturn(true);
         when(accountRepository.findByEmailIgnoreCase("owner@example.com")).thenReturn(Optional.empty());
 
         AccountResponse response = service.resolveAccount("owner@example.com", null, null, null);
@@ -56,8 +56,8 @@ class AccountServiceTest {
 
     @Test
     void resolve_unknownEmail_isClientAndPhoneRequired() {
-        when(businessRepository.existsByOwnerEmailIgnoreCase("client@example.com")).thenReturn(false);
-        when(employeeRepository.existsByEmailIgnoreCase("client@example.com")).thenReturn(false);
+        when(businessRepository.existsByOwnerEmailIgnoreCaseAndActiveTrue("client@example.com")).thenReturn(false);
+        when(employeeRepository.existsByEmailIgnoreCaseAndActiveTrue("client@example.com")).thenReturn(false);
         when(accountRepository.findByEmailIgnoreCase("client@example.com")).thenReturn(Optional.empty());
 
         AccountResponse response = service.resolveAccount("client@example.com", null, null, null);
@@ -68,8 +68,8 @@ class AccountServiceTest {
 
     @Test
     void resolve_employeeEmail_isEmployeeAndPhoneRequired() {
-        when(businessRepository.existsByOwnerEmailIgnoreCase("emp@example.com")).thenReturn(false);
-        when(employeeRepository.existsByEmailIgnoreCase("emp@example.com")).thenReturn(true);
+        when(businessRepository.existsByOwnerEmailIgnoreCaseAndActiveTrue("emp@example.com")).thenReturn(false);
+        when(employeeRepository.existsByEmailIgnoreCaseAndActiveTrue("emp@example.com")).thenReturn(true);
         when(accountRepository.findByEmailIgnoreCase("emp@example.com")).thenReturn(Optional.empty());
 
         AccountResponse response = service.resolveAccount("emp@example.com", null, null, null);
@@ -92,8 +92,9 @@ class AccountServiceTest {
     }
 
     @Test
-    void resolve_existingAdmin_staysAdminAndIsNotDemoted() {
-        // Already ADMIN, not in the allowlist, and even owns a business — must stay ADMIN.
+    void resolve_existingAdmin_droppedFromAllowlist_isDemoted() {
+        // The allowlist is the single source of truth: an account no longer listed is demoted to its
+        // data-derived role on the next login (no sticky admin). Here it now owns a business -> OWNER.
         UserAccount existing = UserAccount.builder()
                 .id(UUID.randomUUID())
                 .email("boss@example.com")
@@ -101,13 +102,12 @@ class AccountServiceTest {
                 .phoneVerified(false)
                 .build();
         when(accountRepository.findByEmailIgnoreCase("boss@example.com")).thenReturn(Optional.of(existing));
+        when(businessRepository.existsByOwnerEmailIgnoreCaseAndActiveTrue("boss@example.com")).thenReturn(true);
 
         AccountResponse response = service.resolveAccount("boss@example.com", null, null, null);
 
-        assertThat(response.role()).isEqualTo(UserRole.ADMIN);
-        assertThat(existing.getRole()).isEqualTo(UserRole.ADMIN);
-        // Sticky short-circuit: role sources are never queried for an existing admin.
-        verifyNoInteractions(businessRepository, employeeRepository);
+        assertThat(response.role()).isEqualTo(UserRole.OWNER);
+        assertThat(existing.getRole()).isEqualTo(UserRole.OWNER);
     }
 
     @Test
@@ -121,7 +121,7 @@ class AccountServiceTest {
                 .phoneNumber("+40712345678")
                 .phoneVerified(true)
                 .build();
-        when(businessRepository.existsByOwnerEmailIgnoreCase("grown@example.com")).thenReturn(true);
+        when(businessRepository.existsByOwnerEmailIgnoreCaseAndActiveTrue("grown@example.com")).thenReturn(true);
         when(accountRepository.findByEmailIgnoreCase("grown@example.com")).thenReturn(Optional.of(existing));
 
         AccountResponse response = service.resolveAccount("grown@example.com", null, null, null);
@@ -133,8 +133,8 @@ class AccountServiceTest {
 
     @Test
     void resolve_newAccount_seedsNameAndAvatarFromGoogle() {
-        when(businessRepository.existsByOwnerEmailIgnoreCase("new@example.com")).thenReturn(false);
-        when(employeeRepository.existsByEmailIgnoreCase("new@example.com")).thenReturn(false);
+        when(businessRepository.existsByOwnerEmailIgnoreCaseAndActiveTrue("new@example.com")).thenReturn(false);
+        when(employeeRepository.existsByEmailIgnoreCaseAndActiveTrue("new@example.com")).thenReturn(false);
         when(accountRepository.findByEmailIgnoreCase("new@example.com")).thenReturn(Optional.empty());
 
         AccountResponse response = service.resolveAccount("new@example.com", "Alex", "Burada", "https://pic");
@@ -155,8 +155,8 @@ class AccountServiceTest {
                 .imageUrl(null) // the user removed their photo
                 .phoneVerified(false)
                 .build();
-        when(businessRepository.existsByOwnerEmailIgnoreCase("set@example.com")).thenReturn(false);
-        when(employeeRepository.existsByEmailIgnoreCase("set@example.com")).thenReturn(false);
+        when(businessRepository.existsByOwnerEmailIgnoreCaseAndActiveTrue("set@example.com")).thenReturn(false);
+        when(employeeRepository.existsByEmailIgnoreCaseAndActiveTrue("set@example.com")).thenReturn(false);
         when(accountRepository.findByEmailIgnoreCase("set@example.com")).thenReturn(Optional.of(existing));
 
         AccountResponse response = service.resolveAccount("set@example.com", "Google", "Person", "https://pic");

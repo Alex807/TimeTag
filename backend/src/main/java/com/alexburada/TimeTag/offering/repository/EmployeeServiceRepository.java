@@ -19,6 +19,6 @@ public interface EmployeeServiceRepository extends JpaRepository<EmployeeService
      * Assignments for a service with the employee eagerly fetched, so the mapper can read each
      * employee's name/image without triggering an N+1 query.
      */
-    @Query("select es from EmployeeService es join fetch es.employee where es.service.id = :serviceId")
+    @Query("select es from EmployeeService es join fetch es.employee e where es.service.id = :serviceId and e.active = true")
     List<EmployeeService> findWithEmployeeByServiceId(UUID serviceId);
 }

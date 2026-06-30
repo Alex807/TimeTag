@@ -19,5 +19,7 @@ public record AppointmentResponse(
         Instant endTime,
         AppointmentStatus status,
         String notes,
-        Instant createdAt
+        Instant createdAt,
+        /** True when the assigned professional has since been removed from their business. */
+        boolean professionalRemoved
 ) {}

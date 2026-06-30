@@ -11,7 +11,7 @@ import {
   getEmployeesForBusiness,
   getCategories,
 } from "../api/businessApi";
-import { categoryName } from "../utils/format";
+import { categoryName, PRICE_CURRENCY } from "../utils/format";
 import { useLanguage } from "../context/LanguageContext";
 
 // A soft colored pill per category (falls back to a neutral pill for any uncolored value).
@@ -135,7 +135,7 @@ export default function ManageServicesForm({ ownerEmail }) {
     () => businesses.find((business) => String(business.id) === String(selectedBusinessId)),
     [businesses, selectedBusinessId]
   );
-  const currency = selectedBusiness?.currency || "";
+  const currency = PRICE_CURRENCY;
 
   // Pre-fill the New-service category from the selected business (still editable per service).
   // Re-runs when the business or the category list changes; skipped while editing, which loads

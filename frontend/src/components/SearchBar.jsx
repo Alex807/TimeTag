@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { getCategories, getLocations } from "../api/businessApi";
+import { getCategories, getLocationNames } from "../api/businessApi";
+import Autocomplete from "./Autocomplete";
 import DateTimePicker from "./DateTimePicker";
 import ServiceSearchField from "./ServiceSearchField";
 import { useLanguage } from "../context/LanguageContext";
@@ -47,8 +48,6 @@ export default function SearchBar({ initial, onSubmit }) {
   const [q, setQ] = useState(initial?.q || "");
 
   const [location, setLocation] = useState(initial?.location || "");
-  const [locationSuggestions, setLocationSuggestions] = useState([]);
-  const [locationFocused, setLocationFocused] = useState(false);
   // A search is only allowed once a city is picked from the dropdown (a prefilled value counts).
   const [locationValid, setLocationValid] = useState(!!initial?.location);
   const [showLocationError, setShowLocationError] = useState(false);
@@ -75,24 +74,6 @@ export default function SearchBar({ initial, onSubmit }) {
     };
   }, []);
 
-  // Debounced locality suggestions.
-  useEffect(() => {
-    if (!locationFocused) return;
-    const term = location.trim();
-    if (term.length < 2) {
-      setLocationSuggestions([]);
-      return;
-    }
-    const handle = setTimeout(async () => {
-      try {
-        setLocationSuggestions(await getLocations(term));
-      } catch {
-        setLocationSuggestions([]);
-      }
-    }, 250);
-    return () => clearTimeout(handle);
-  }, [location, locationFocused]);
-
   const today = startOfToday();
   const tomorrow = addDays(today, 1);
 
@@ -117,20 +98,10 @@ export default function SearchBar({ initial, onSubmit }) {
     return `${dayText(time.date)} · ${periodText}`;
   };
 
-  // Commit a city choice (from a click or the Enter key): fill the box and mark it valid.
-  const selectLocation = (name) => {
-    setLocation(name);
-    setLocationValid(true);
-    setShowLocationError(false);
-    setLocationSuggestions([]);
-    setLocationFocused(false);
-  };
-
   const submit = () => {
     // A valid city must be selected from the dropdown before searching.
     if (!locationValid) {
       setShowLocationError(true);
-      setLocationFocused(true);
       locationInputRef.current?.focus();
       return;
     }
@@ -170,10 +141,11 @@ export default function SearchBar({ initial, onSubmit }) {
         e.preventDefault();
         submit();
       }}
-      className="bg-white rounded-2xl sm:rounded-full shadow-xl border border-slate-200 flex flex-col sm:flex-row sm:items-stretch sm:divide-x divide-slate-200"
+      className="bg-white rounded-2xl sm:rounded-full shadow-[0_16px_44px_-12px_rgba(40,36,90,0.28)] border border-slate-200/80 flex flex-col sm:flex-row sm:items-stretch divide-y divide-slate-200/70 sm:divide-y-0 sm:divide-x sm:divide-slate-200/70"
     >
       {/* 1. Service (category chip or free-text name) */}
       <ServiceSearchField
+        label={t("search.labelService")}
         categories={categories}
         category={category}
         query={q}
@@ -181,51 +153,38 @@ export default function SearchBar({ initial, onSubmit }) {
         onQueryChange={setQ}
       />
 
-      {/* 2. Location + locality autocomplete */}
+      {/* 2. Location + locality autocomplete (shared typeahead; the search requires a picked city) */}
       <div className="relative flex-1">
-        <div className="flex items-center gap-2 px-5 py-3.5">
-          <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 2C8.686 2 6 4.686 6 8c0 4.5 6 12 6 12s6-7.5 6-12c0-3.314-2.686-6-6-6zm0 8a2 2 0 110-4 2 2 0 010 4z" />
-          </svg>
-          <input
-            ref={locationInputRef}
-            type="text"
+        <div className="px-5 py-2.5">
+          <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">
+            {t("search.labelLocation")}
+          </span>
+          <Autocomplete
+            inputRef={locationInputRef}
             value={location}
-            onChange={(e) => {
-              setLocation(e.target.value);
+            onChange={(v) => {
+              setLocation(v);
               setLocationValid(false); // re-typing invalidates until a city is re-picked
               setShowLocationError(false);
             }}
-            onKeyDown={(e) => {
-              // Enter picks the first suggestion (instead of submitting the form).
-              if (e.key === "Enter" && locationFocused && locationSuggestions.length > 0) {
-                e.preventDefault();
-                selectLocation(locationSuggestions[0].name);
-              }
+            onSelect={(v) => {
+              setLocation(v);
+              setLocationValid(true);
+              setShowLocationError(false);
             }}
-            onFocus={() => setLocationFocused(true)}
-            onBlur={() => setTimeout(() => setLocationFocused(false), 120)}
+            getSuggestions={getLocationNames}
+            minChars={2}
             placeholder={t("search.cityOrVillage")}
+            icon={
+              <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 2C8.686 2 6 4.686 6 8c0 4.5 6 12 6 12s6-7.5 6-12c0-3.314-2.686-6-6-6zm0 8a2 2 0 110-4 2 2 0 010 4z" />
+              </svg>
+            }
             className={`w-full text-sm focus:outline-none bg-transparent ${
               showLocationError ? "text-rose-600 placeholder-rose-400" : "text-slate-700 placeholder-slate-400"
             }`}
           />
         </div>
-        {locationFocused && locationSuggestions.length > 0 && (
-          <div className="absolute left-0 top-full mt-1 w-64 max-h-72 overflow-auto bg-white border border-slate-200 rounded-xl shadow-lg z-50 py-1">
-            {locationSuggestions.map((loc) => (
-              <button
-                key={loc.name}
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => selectLocation(loc.name)}
-                className="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-blue-50"
-              >
-                {loc.name}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
 
       {/* 3. Date / time */}
@@ -233,12 +192,17 @@ export default function SearchBar({ initial, onSubmit }) {
         <button
           type="button"
           onClick={() => setTimeOpen((o) => !o)}
-          className="w-full flex items-center gap-2 px-5 py-3.5 text-left hover:bg-slate-50 transition-colors"
+          className="w-full px-5 py-2.5 text-left hover:bg-slate-50/70 transition-colors"
         >
-          <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-          <span className="truncate text-sm text-slate-700">{timeText()}</span>
+          <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">
+            {t("search.labelWhen")}
+          </span>
+          <span className="flex items-center gap-2">
+            <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span className="truncate text-sm text-slate-700">{timeText()}</span>
+          </span>
         </button>
         {timeOpen && (
           <>
@@ -254,8 +218,11 @@ export default function SearchBar({ initial, onSubmit }) {
       <div className="flex items-center p-2">
         <button
           type="submit"
-          className="w-full sm:w-auto bg-slate-900 text-white px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-slate-700 transition-colors"
+          className="btn-indigo w-full sm:w-auto px-6 py-2.5 rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2"
         >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z" />
+          </svg>
           {t("common.search")}
         </button>
       </div>

@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -46,5 +47,18 @@ public class EmployeeController {
             @Valid @RequestBody UpdateEmployeeRequest request
     ) {
         return ResponseEntity.ok(employeeDirectoryService.updateEmployee(employeeId, user.email(), request));
+    }
+
+    /**
+     * DELETE /api/v1/employees/{employeeId}
+     * Soft-remove an employee from the business. Owner-only. Their past appointments are preserved.
+     */
+    @DeleteMapping("/api/v1/employees/{employeeId}")
+    public ResponseEntity<Void> removeEmployee(
+            @PathVariable UUID employeeId,
+            @AuthenticationPrincipal AuthenticatedUser user
+    ) {
+        employeeDirectoryService.deactivateEmployee(employeeId, user.email());
+        return ResponseEntity.noContent().build();
     }
 }

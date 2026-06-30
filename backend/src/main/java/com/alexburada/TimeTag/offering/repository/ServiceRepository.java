@@ -40,6 +40,7 @@ public interface ServiceRepository extends JpaRepository<Service, UUID> {
             select s from Service s
             join fetch s.business b
             where s.active = true
+              and b.active = true
               and (:category is null or s.category = :category)
               and (:q is null
                    or lower(s.name) like lower(concat('%', cast(:q as string), '%'))
@@ -67,6 +68,7 @@ public interface ServiceRepository extends JpaRepository<Service, UUID> {
             select s from Service s
             join fetch s.business b
             where s.active = true
+              and b.active = true
               and (:category is null or s.category = :category)
               and (:q is null
                    or lower(s.name) like lower(concat('%', cast(:q as string), '%'))
@@ -76,6 +78,7 @@ public interface ServiceRepository extends JpaRepository<Service, UUID> {
                   select 1 from EmployeeService es
                   join WorkingHours wh on wh.employee = es.employee
                   where es.service = s
+                    and es.employee.active = true
                     and wh.dayOfWeek = :dow
                     and wh.startTime < :windowEnd
                     and :windowStart < wh.endTime

@@ -5,7 +5,6 @@ import com.alexburada.TimeTag.availability.repository.WorkingHoursRepository;
 import com.alexburada.TimeTag.business.entity.Address;
 import com.alexburada.TimeTag.business.entity.Business;
 import com.alexburada.TimeTag.business.enums.BusinessCategory;
-import com.alexburada.TimeTag.business.enums.SupportedCurrency;
 import com.alexburada.TimeTag.business.repository.BusinessRepository;
 import com.alexburada.TimeTag.location.dto.LocationResponse;
 import com.alexburada.TimeTag.offering.dto.CategoryResponse;
@@ -73,14 +72,13 @@ class CatalogSearchIntegrationTest {
     void seed() {
         Address address = Address.builder()
                 .streetName("Strada Memorandumului").streetNumber(10).city("Cluj-Napoca")
-                .zipCode("400114").country("Romania").build();
+                .zipCode("400114").district("Cluj").build();
         business = businessRepository.save(Business.builder()
                 .businessName("Cluj Cuts")
                 .businessCategory(BusinessCategory.BEAUTY)
                 .primaryEmail("contact@clujcuts.ro")
                 .primaryPhoneNumber("0700000001")
                 .physicalAddress(address)
-                .currency(SupportedCurrency.RON)
                 .ownerEmail("owner@example.com")
                 .build());
 
@@ -237,8 +235,7 @@ class CatalogSearchIntegrationTest {
                 .primaryPhoneNumber("0700000002")
                 .physicalAddress(Address.builder()
                         .streetName("Strada Noua").streetNumber(2).city("Cluj-Napoca")
-                        .zipCode("400115").country("Romania").build())
-                .currency(SupportedCurrency.RON)
+                        .zipCode("400115").district("Cluj").build())
                 .ownerEmail("owner2@example.com")
                 .build());
         Service unstaffed = serviceRepository.save(Service.builder()

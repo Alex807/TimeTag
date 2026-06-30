@@ -39,6 +39,15 @@ public class Employee {
     @Column(length = 255)
     private String description;
 
+    /**
+     * Soft-delete flag: an employee owns appointment history, so "remove" flips this to false and
+     * queries filter on active = true instead of deleting the row. The DB column default backfills
+     * existing rows to true under ddl-auto.
+     */
+    @Column(nullable = false, columnDefinition = "boolean not null default true")
+    @Builder.Default
+    private boolean active = true;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private Instant createdAt;

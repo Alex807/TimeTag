@@ -176,7 +176,6 @@ export default function MenuPage() {
 
       {needsPhoneVerification && (
         <PhoneVerificationModal
-          accountId={account.id}
           onVerified={markPhoneVerified}
         />
       )}

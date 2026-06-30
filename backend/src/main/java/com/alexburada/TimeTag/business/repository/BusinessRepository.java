@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -12,7 +13,9 @@ public interface BusinessRepository extends JpaRepository<Business, UUID> {
 
     boolean existsByPrimaryEmail(String primaryEmail);
 
-    boolean existsByOwnerEmailIgnoreCase(String ownerEmail);
+    boolean existsByOwnerEmailIgnoreCaseAndActiveTrue(String ownerEmail);
 
-    List<Business> findByOwnerEmail(String ownerEmail);
+    List<Business> findByOwnerEmailAndActiveTrue(String ownerEmail);
+
+    Optional<Business> findByIdAndActiveTrue(UUID id);
 }

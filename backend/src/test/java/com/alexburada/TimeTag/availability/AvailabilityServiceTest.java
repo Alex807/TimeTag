@@ -9,7 +9,6 @@ import com.alexburada.TimeTag.availability.repository.WorkingHoursRepository;
 import com.alexburada.TimeTag.availability.service.AvailabilityServiceImpl;
 import com.alexburada.TimeTag.business.entity.Business;
 import com.alexburada.TimeTag.business.enums.BusinessCategory;
-import com.alexburada.TimeTag.business.enums.SupportedCurrency;
 import com.alexburada.TimeTag.business.repository.BusinessRepository;
 import com.alexburada.TimeTag.exception.BusinessOwnershipException;
 import com.alexburada.TimeTag.exception.EmployeeNotFoundException;
@@ -71,7 +70,6 @@ class AvailabilityServiceTest {
                 .primaryEmail("contact@acme.com")
                 .primaryPhoneNumber("0700000000")
                 .businessCategory(BusinessCategory.BEAUTY)
-                .currency(SupportedCurrency.RON)
                 .build();
 
         employee = Employee.builder()

@@ -1,7 +1,6 @@
 package com.alexburada.TimeTag.business.dto;
 
 import com.alexburada.TimeTag.business.enums.BusinessCategory;
-import com.alexburada.TimeTag.business.enums.SupportedCurrency;
 
 import java.util.UUID;
 
@@ -13,6 +12,5 @@ public record BusinessSummaryResponse(
         String businessName,
         String businessLogo,
         BusinessCategory category,
-        AddressDto address,
-        SupportedCurrency currency
+        AddressDto address
 ) {}

@@ -3,7 +3,6 @@ package com.alexburada.TimeTag.offering;
 import com.alexburada.TimeTag.business.dto.BusinessSummaryResponse;
 import com.alexburada.TimeTag.business.entity.Business;
 import com.alexburada.TimeTag.business.enums.BusinessCategory;
-import com.alexburada.TimeTag.business.enums.SupportedCurrency;
 import com.alexburada.TimeTag.business.mapper.BusinessMapper;
 import com.alexburada.TimeTag.business.repository.BusinessRepository;
 import com.alexburada.TimeTag.exception.BusinessNotFoundException;
@@ -87,7 +86,6 @@ class OfferingServiceTest {
                 .primaryEmail("contact@acme.com")
                 .primaryPhoneNumber("0700000000")
                 .businessCategory(BusinessCategory.BEAUTY)
-                .currency(SupportedCurrency.RON)
                 .build();
 
         service = Service.builder()
@@ -339,7 +337,7 @@ class OfferingServiceTest {
     @Test
     void searchServices_anyTime_groupsByBusinessUsingPlainQuery() {
         BusinessSummaryResponse summary = new BusinessSummaryResponse(
-                businessId, "Acme Salon", null, BusinessCategory.BEAUTY, null, SupportedCurrency.RON);
+                businessId, "Acme Salon", null, BusinessCategory.BEAUTY, null);
         ServiceResponse serviceResponse = new ServiceResponse(
                 serviceId, businessId, "Haircut", "Men's haircut", new BigDecimal("50.00"),
                 30, ServiceCategory.HAIR, true, service.getCreatedAt());
@@ -364,7 +362,7 @@ class OfferingServiceTest {
     @Test
     void searchServices_withTimeWindow_usesAvailabilityQueryWithDerivedDayAndWindow() {
         BusinessSummaryResponse summary = new BusinessSummaryResponse(
-                businessId, "Acme Salon", null, BusinessCategory.BEAUTY, null, SupportedCurrency.RON);
+                businessId, "Acme Salon", null, BusinessCategory.BEAUTY, null);
         ServiceResponse serviceResponse = new ServiceResponse(
                 serviceId, businessId, "Haircut", "Men's haircut", new BigDecimal("50.00"),
                 30, ServiceCategory.HAIR, true, service.getCreatedAt());
@@ -422,6 +420,7 @@ class OfferingServiceTest {
                 serviceId, businessId, "Haircut", "Men's haircut", new BigDecimal("50.00"),
                 30, ServiceCategory.HAIR, true, service.getCreatedAt());
 
+        when(businessRepository.findByIdAndActiveTrue(businessId)).thenReturn(Optional.of(business));
         when(serviceRepository.findByBusiness_IdAndActiveTrue(businessId)).thenReturn(List.of(service));
         when(serviceMapper.toResponse(service)).thenReturn(serviceResponse);
 

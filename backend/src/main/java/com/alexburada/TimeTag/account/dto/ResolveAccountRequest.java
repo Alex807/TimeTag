@@ -1,20 +1,13 @@
 package com.alexburada.TimeTag.account.dto;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Sent right after Google login to find-or-create the caller's account and learn its role and
- * phone-verification state. The optional name/picture come from the Google token and are used to
- * seed the profile on first login only (they never overwrite a value the user has since edited).
+ * Sent right after Google login to seed the caller's profile. The identity (email) is taken from the
+ * verified Google token, never from this body — so the optional name/picture here are just display
+ * seeds the backend applies on first login only (they never overwrite a value the user has since edited).
  */
 public record ResolveAccountRequest(
-        @NotBlank(message = "Email is required")
-        @Email(message = "Email must be valid")
-        @Size(max = 254, message = "Email must not exceed 254 characters")
-        String email,
-
         @Size(max = 100, message = "First name must not exceed 100 characters")
         String firstName,
 

@@ -35,7 +35,7 @@ public class AccountServiceImpl implements AccountService {
                 .phoneVerified(false)
                 .build());
 
-        account.setRole(resolveRole(email, account.getRole()));
+        account.setRole(resolveRole(email));
 
         // Seed the display name from Google only when we don't already have one — never overwrites a
         // value the user has edited. The avatar is seeded on creation only, so a later "remove photo"
@@ -87,21 +87,20 @@ public class AccountServiceImpl implements AccountService {
     /**
      * Determines the role, respecting the hierarchy ADMIN &gt; OWNER &gt; EMPLOYEE &gt; CLIENT.
      *
-     * <p>ADMIN is <b>sticky</b>: once an account is ADMIN, a later login never demotes it. New/non-admin
-     * accounts are (re)assigned: configured admin emails become ADMIN, then business owners are OWNER,
-     * existing employees are EMPLOYEE, and everyone else is CLIENT.
+     * <p>The configured admin allowlist is the single source of truth for ADMIN — no stickiness, so an
+     * account dropped from the list is demoted to its data-derived role on its next login. Otherwise the
+     * role is derived from the data: an owner of an <b>active</b> business is OWNER, an <b>active</b>
+     * employee is EMPLOYEE, everyone else is CLIENT. Only active (non-soft-deleted) records count, so
+     * "deleting" the last business / removing the employee demotes the account.
      */
-    private UserRole resolveRole(String email, UserRole currentRole) {
-        if (currentRole == UserRole.ADMIN) {
-            return UserRole.ADMIN;
-        }
+    private UserRole resolveRole(String email) {
         if (isConfiguredAdmin(email)) {
             return UserRole.ADMIN;
         }
-        if (businessRepository.existsByOwnerEmailIgnoreCase(email)) {
+        if (businessRepository.existsByOwnerEmailIgnoreCaseAndActiveTrue(email)) {
             return UserRole.OWNER;
         }
-        if (employeeRepository.existsByEmailIgnoreCase(email)) {
+        if (employeeRepository.existsByEmailIgnoreCaseAndActiveTrue(email)) {
             return UserRole.EMPLOYEE;
         }
         return UserRole.CLIENT;

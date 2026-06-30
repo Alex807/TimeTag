@@ -15,4 +15,7 @@ public interface EmployeeDirectoryService {
     List<EmployeeResponse> getEmployeesByBusiness(UUID businessId, String ownerEmail);
 
     EmployeeResponse updateEmployee(UUID employeeId, String ownerEmail, UpdateEmployeeRequest request);
+
+    /** Soft-removes an employee from the business (owner-only). Their appointment history is kept. */
+    void deactivateEmployee(UUID employeeId, String ownerEmail);
 }

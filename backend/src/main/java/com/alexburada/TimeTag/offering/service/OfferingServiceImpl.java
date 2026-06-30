@@ -193,6 +193,10 @@ public class OfferingServiceImpl implements OfferingService {
 
     @Override
     public List<ServiceResponse> getActiveServicesForBusiness(UUID businessId) {
+        // Reject a soft-deleted (or missing) business so its booking pages can't be reached by deep link.
+        businessRepository.findByIdAndActiveTrue(businessId)
+                .orElseThrow(() -> new BusinessNotFoundException(
+                        "Business with id '" + businessId + "' not found."));
         return serviceRepository.findByBusiness_IdAndActiveTrue(businessId)
                 .stream()
                 .map(serviceMapper::toResponse)

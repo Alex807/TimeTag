@@ -61,9 +61,10 @@ export const registerBusiness = async (data) => {
 
 // --- Account / role (called right after Google login) ---
 
-export const resolveAccount = async (email, firstName, lastName, picture) => {
-  // firstName/lastName/picture come from the Google token; the backend seeds them on first login only.
-  const response = await api.post("/accounts/resolve", { email, firstName, lastName, picture });
+export const resolveAccount = async (firstName, lastName, picture) => {
+  // Identity (email) comes from the verified Google token, not the body; firstName/lastName/picture are
+  // just display seeds the backend applies on first login only.
+  const response = await api.post("/accounts/resolve", { firstName, lastName, picture });
   // { id, email, role, phoneVerified, phoneRequired, firstName, lastName, imageUrl }
   return response.data;
 };
@@ -94,14 +95,15 @@ export const deleteMyAvatar = async () => {
 
 // --- Phone verification ---
 
-export const requestPhoneCode = async (accountId, phoneNumber) => {
-  const response = await api.post(`/accounts/${accountId}/phone/verification`, { phoneNumber });
+export const requestPhoneCode = async (phoneNumber) => {
+  // Operates on the caller's own account; the backend derives identity from the verified token.
+  const response = await api.post("/accounts/me/phone/verification", { phoneNumber });
   // { status, maskedPhoneNumber, expiresAt }
   return response.data;
 };
 
-export const confirmPhoneCode = async (accountId, code) => {
-  const response = await api.post(`/accounts/${accountId}/phone/verification/confirm`, { code });
+export const confirmPhoneCode = async (code) => {
+  const response = await api.post("/accounts/me/phone/verification/confirm", { code });
   // { status, maskedPhoneNumber, expiresAt }
   return response.data;
 };
@@ -230,7 +232,7 @@ export const searchServices = async ({ q, category, location, date, from, to } =
   if (from) params.from = from; // "HH:mm"
   if (to) params.to = to; // "HH:mm"
   const response = await api.get("/search/services", { params });
-  // [{ business: { id, businessName, businessLogo, category, address, currency }, matchingServices: [...] }]
+  // [{ business: { id, businessName, businessLogo, category, address }, matchingServices: [...] }]
   return response.data;
 };
 
@@ -255,9 +257,15 @@ export const getLocations = async (q) => {
   return response.data;
 };
 
+// Same as getLocations but flattened to just the locality names — for the typeahead inputs.
+export const getLocationNames = async (q) => {
+  const list = await getLocations(q);
+  return list.map((loc) => loc.name);
+};
+
 export const getBusinessProfile = async (businessId) => {
   const response = await api.get(`/business/${businessId}`);
-  return response.data; // { id, businessName, businessLogo, category, address, currency }
+  return response.data; // { id, businessName, businessLogo, category, address }
 };
 
 export const getBusinessServices = async (businessId) => {

@@ -57,7 +57,7 @@ public class AppointmentServiceImpl implements AppointmentService {
         Service service = serviceRepository.findByIdAndActiveTrue(request.serviceId())
                 .orElseThrow(() -> new ServiceNotFoundException(
                         "Service with id '" + request.serviceId() + "' not found."));
-        Employee employee = employeeRepository.findById(request.employeeId())
+        Employee employee = employeeRepository.findByIdAndActiveTrue(request.employeeId())
                 .orElseThrow(() -> new EmployeeNotFoundException(
                         "Employee with id '" + request.employeeId() + "' not found."));
 

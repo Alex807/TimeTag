@@ -111,6 +111,26 @@
     "en": "Clear category",
     "ro": "Șterge categoria"
   },
+  "search.labelService": {
+    "en": "Service",
+    "ro": "Serviciu"
+  },
+  "search.labelLocation": {
+    "en": "Location",
+    "ro": "Locație"
+  },
+  "search.labelWhen": {
+    "en": "When",
+    "ro": "Când"
+  },
+  "client.recentSearches": {
+    "en": "Recent searches",
+    "ro": "Căutări recente"
+  },
+  "client.clearHistory": {
+    "en": "Clear",
+    "ro": "Șterge"
+  },
   "datetime.today": {
     "en": "Today",
     "ro": "Azi"
@@ -743,10 +763,6 @@
     "en": "Physical Address",
     "ro": "Adresă fizică"
   },
-  "bizForm.financialLegend": {
-    "en": "Financial",
-    "ro": "Financiar"
-  },
   "bizForm.businessName": {
     "en": "Business Name",
     "ro": "Numele afacerii"
@@ -795,21 +811,21 @@
     "en": "Zip Code",
     "ro": "Cod poștal"
   },
-  "bizForm.country": {
-    "en": "Country",
-    "ro": "Țară"
+  "bizForm.district": {
+    "en": "District",
+    "ro": "Județ"
   },
-  "bizForm.taxVatId": {
-    "en": "Tax/VAT ID",
-    "ro": "Cod fiscal/TVA"
+  "bizForm.cityPlaceholder": {
+    "en": "Start typing a city...",
+    "ro": "Începe să scrii orașul..."
   },
-  "bizForm.currency": {
-    "en": "Currency",
-    "ro": "Monedă"
+  "bizForm.districtPlaceholder": {
+    "en": "Start typing a county...",
+    "ro": "Începe să scrii județul..."
   },
-  "bizForm.selectCurrency": {
-    "en": "Select currency",
-    "ro": "Selectează moneda"
+  "bizForm.selectValidDistrict": {
+    "en": "Please select a district from the list.",
+    "ro": "Te rugăm să alegi un județ din listă."
   },
   "regBiz.title": {
     "en": "Register Business",

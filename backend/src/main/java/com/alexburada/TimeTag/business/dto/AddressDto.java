@@ -18,6 +18,6 @@ public record AddressDto(
         @NotBlank(message = "Zip code is required")
         String zipCode,
 
-        @NotBlank(message = "Country is required")
-        String country
+        @NotBlank(message = "District is required")
+        String district
 ) {}

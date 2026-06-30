@@ -3,7 +3,6 @@ package com.alexburada.TimeTag.registration;
 import com.alexburada.TimeTag.business.entity.Address;
 import com.alexburada.TimeTag.business.entity.Business;
 import com.alexburada.TimeTag.business.enums.BusinessCategory;
-import com.alexburada.TimeTag.business.enums.SupportedCurrency;
 import com.alexburada.TimeTag.business.repository.BusinessRepository;
 import com.alexburada.TimeTag.registration.dto.CreatePendingRegistrationRequest;
 import com.alexburada.TimeTag.registration.dto.CreateRegistrationTokenRequest;
@@ -82,7 +81,7 @@ class EmployeeRegistrationIntegrationTest {
                 .streetNumber(10)
                 .city("Bucuresti")
                 .zipCode("010101")
-                .country("Romania")
+                .district("Bucuresti")
                 .build();
 
         business = businessRepository.save(Business.builder()
@@ -91,7 +90,6 @@ class EmployeeRegistrationIntegrationTest {
                 .primaryEmail("contact@acme.com")
                 .primaryPhoneNumber("0700000000")
                 .physicalAddress(address)
-                .currency(SupportedCurrency.RON)
                 .ownerEmail("owner@example.com")
                 .build());
     }

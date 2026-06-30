@@ -1,4 +1,4 @@
-import { formatDateLong, formatDuration, formatTimeRange } from "../utils/format";
+import { formatDateLong, formatDuration, formatTimeRange, PRICE_CURRENCY } from "../utils/format";
 import { useLanguage } from "../context/LanguageContext";
 
 /**
@@ -17,7 +17,7 @@ export default function BookingSummaryCard({
   continueLoading = false,
 }) {
   const { t, language } = useLanguage();
-  const currency = business?.currency || "";
+  const currency = PRICE_CURRENCY;
 
   return (
     <aside className="rounded-2xl bg-white/90 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-6 flex flex-col min-h-[28rem]">

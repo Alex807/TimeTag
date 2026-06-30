@@ -13,7 +13,6 @@ import com.alexburada.TimeTag.availability.dto.EmployeeSlots;
 import com.alexburada.TimeTag.availability.service.SlotService;
 import com.alexburada.TimeTag.business.entity.Business;
 import com.alexburada.TimeTag.business.enums.BusinessCategory;
-import com.alexburada.TimeTag.business.enums.SupportedCurrency;
 import com.alexburada.TimeTag.business.repository.BusinessRepository;
 import com.alexburada.TimeTag.exception.AppointmentAccessException;
 import com.alexburada.TimeTag.exception.AppointmentNotCancellableException;
@@ -103,7 +102,6 @@ class AppointmentServiceTest {
                 .primaryEmail("contact@acme.com")
                 .primaryPhoneNumber("0700000000")
                 .businessCategory(BusinessCategory.BEAUTY)
-                .currency(SupportedCurrency.RON)
                 .build();
         service.setBusiness(business); // so booking-confirmed notification can read the business name
 
@@ -122,10 +120,10 @@ class AppointmentServiceTest {
         Appointment entity = Appointment.builder().id(UUID.randomUUID()).build();
         AppointmentResponse expected = new AppointmentResponse(
                 entity.getId(), UUID.randomUUID(), "Acme", serviceId, "Haircut", new BigDecimal("50.00"),
-                employeeId, "Ana Pop", start, start.plusSeconds(1800), AppointmentStatus.CONFIRMED, "note", Instant.now());
+                employeeId, "Ana Pop", start, start.plusSeconds(1800), AppointmentStatus.CONFIRMED, "note", Instant.now(), false);
 
         when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
-        when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
+        when(employeeRepository.findByIdAndActiveTrue(employeeId)).thenReturn(Optional.of(employee));
         when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class)))
                 .thenReturn(slotsFor(List.of(start)));
         when(appointmentRepository.countClientOverlapping(
@@ -154,7 +152,7 @@ class AppointmentServiceTest {
     @Test
     void createAppointment_employeeNotFound_throws() {
         when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
-        when(employeeRepository.findById(employeeId)).thenReturn(Optional.empty());
+        when(employeeRepository.findByIdAndActiveTrue(employeeId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> appointmentService.createAppointment(request, CLIENT_EMAIL, CLIENT_NAME))
                 .isInstanceOf(EmployeeNotFoundException.class);
@@ -164,7 +162,7 @@ class AppointmentServiceTest {
     @Test
     void createAppointment_employeeNotQualified_propagates() {
         when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
-        when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
+        when(employeeRepository.findByIdAndActiveTrue(employeeId)).thenReturn(Optional.of(employee));
         when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class)))
                 .thenThrow(new EmployeeNotQualifiedException("not qualified"));
 
@@ -176,7 +174,7 @@ class AppointmentServiceTest {
     @Test
     void createAppointment_slotNotFree_throwsSlotUnavailable() {
         when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
-        when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
+        when(employeeRepository.findByIdAndActiveTrue(employeeId)).thenReturn(Optional.of(employee));
         // The requested start is not among the employee's free slots.
         when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class)))
                 .thenReturn(slotsFor(List.of()));
@@ -190,7 +188,7 @@ class AppointmentServiceTest {
     @Test
     void createAppointment_clientHasOverlappingAppointment_throwsConflict() {
         when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
-        when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
+        when(employeeRepository.findByIdAndActiveTrue(employeeId)).thenReturn(Optional.of(employee));
         when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class)))
                 .thenReturn(slotsFor(List.of(start)));
         // Client already booked elsewhere at this time.
@@ -211,7 +209,7 @@ class AppointmentServiceTest {
                 .startTime(start).endTime(start.plusSeconds(1800)).build();
         AppointmentResponse resp = new AppointmentResponse(
                 appt.getId(), UUID.randomUUID(), "Acme", serviceId, "Haircut", new BigDecimal("50.00"),
-                employeeId, "Ana Pop", start, start.plusSeconds(1800), AppointmentStatus.CONFIRMED, null, Instant.now());
+                employeeId, "Ana Pop", start, start.plusSeconds(1800), AppointmentStatus.CONFIRMED, null, Instant.now(), false);
 
         when(appointmentRepository.findByClientEmailIgnoreCaseOrderByStartTimeDesc(CLIENT_EMAIL))
                 .thenReturn(List.of(appt));

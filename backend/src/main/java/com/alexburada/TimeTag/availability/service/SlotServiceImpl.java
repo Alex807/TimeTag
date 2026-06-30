@@ -77,7 +77,7 @@ public class SlotServiceImpl implements SlotService {
                 throw new EmployeeNotQualifiedException(
                         "This employee does not perform the requested service.");
             }
-            Employee employee = employeeRepository.findById(employeeId)
+            Employee employee = employeeRepository.findByIdAndActiveTrue(employeeId)
                     .orElseThrow(() -> new EmployeeNotFoundException(
                             "Employee with id '" + employeeId + "' not found."));
             return List.of(employee);

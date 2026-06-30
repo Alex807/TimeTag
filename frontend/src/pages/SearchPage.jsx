@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { searchServices } from "../api/businessApi";
-import { categoryName, formatDuration, formatPriceRange } from "../utils/format";
+import { recordSearch } from "../utils/searchHistory";
+import { categoryName, formatDuration, formatPriceRange, PRICE_CURRENCY } from "../utils/format";
 import SearchBar from "../components/SearchBar";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 import { useLanguage } from "../context/LanguageContext";
@@ -65,6 +66,7 @@ export default function SearchPage() {
 
   // Submitting the bar writes the criteria to the URL, which re-triggers the search above.
   const handleSubmit = (criteria) => {
+    recordSearch(criteria);
     const params = {};
     Object.entries(criteria).forEach(([key, value]) => {
       if (value) params[key] = value;
@@ -106,8 +108,7 @@ export default function SearchPage() {
         <div className="space-y-4">
           {results.map((result) => {
             const priceRange = formatPriceRange(
-              result.matchingServices.map((s) => s.price),
-              result.business.currency
+              result.matchingServices.map((s) => s.price)
             );
             return (
               <button
@@ -139,14 +140,14 @@ export default function SearchPage() {
                     )}
                     {result.business.address && (
                       <span className="text-xs text-slate-500">
-                        {result.business.address.city}, {result.business.address.country}
+                        {result.business.address.city}, {result.business.address.district}
                       </span>
                     )}
                   </div>
                   <div className="mt-2 space-y-0.5">
                     {result.matchingServices.slice(0, 3).map((s) => (
                       <p key={s.id} className="text-sm text-slate-600">
-                        {s.name} · {formatDuration(s.durationMinutes, language)} · {Number(s.price).toFixed(2)} {result.business.currency}
+                        {s.name} · {formatDuration(s.durationMinutes, language)} · {Number(s.price).toFixed(2)} {PRICE_CURRENCY}
                       </p>
                     ))}
                     {result.matchingServices.length > 3 && (

@@ -218,3 +218,42 @@
   stroke-dashoffset: 24;
   animation: checkDraw 0.4s 0.2s ease-out forwards;
 }
+
+/* ── Client landing — "Fresha Light" treatment ── */
+
+/* Frosted white nav bar that floats over the gradient */
+.nav-glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+/* Primary action button — brand indigo with a soft glow */
+.btn-indigo {
+  background-image: linear-gradient(180deg, #6175ee 0%, #3f54d8 100%);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(63, 84, 216, 0.35);
+  transition: box-shadow 0.18s ease, transform 0.12s ease, filter 0.18s ease;
+}
+
+.btn-indigo:hover {
+  box-shadow: 0 8px 26px rgba(63, 84, 216, 0.48);
+  filter: brightness(1.05);
+}
+
+.btn-indigo:active {
+  transform: translateY(1px);
+  box-shadow: 0 4px 12px rgba(63, 84, 216, 0.40);
+}
+
+/* Indigo shimmer for the Time / Tag words on the light hero (reuses brandShimmer) */
+.brand-shine-indigo {
+  font-weight: 800;
+  background: linear-gradient(120deg, #6175ee 0%, #8a7bf0 32%, #3f54d8 68%, #6175ee 100%);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: brandShimmer 4.8s ease-in-out infinite;
+}

@@ -37,10 +37,11 @@ public class PhoneVerificationServiceImpl implements PhoneVerificationService {
 
     @Override
     @Transactional
-    public PhoneVerificationResponse requestCode(UUID accountId, String rawPhoneNumber) {
-        UserAccount account = accountRepository.findById(accountId)
+    public PhoneVerificationResponse requestCode(String email, String rawPhoneNumber) {
+        UserAccount account = accountRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new AccountNotFoundException(
-                        "Account with id '" + accountId + "' not found."));
+                        "Account for '" + email + "' was not found."));
+        UUID accountId = account.getId();
 
         String e164 = toRomanianE164(rawPhoneNumber);
 
@@ -92,10 +93,11 @@ public class PhoneVerificationServiceImpl implements PhoneVerificationService {
             InvalidPhoneCodeException.class,
             PhoneCodeAttemptsExceededException.class
     })
-    public PhoneVerificationResponse confirmCode(UUID accountId, String submittedCode) {
-        UserAccount account = accountRepository.findById(accountId)
+    public PhoneVerificationResponse confirmCode(String email, String submittedCode) {
+        UserAccount account = accountRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new AccountNotFoundException(
-                        "Account with id '" + accountId + "' not found."));
+                        "Account for '" + email + "' was not found."));
+        UUID accountId = account.getId();
 
         PhoneVerificationCode code = codeRepository
                 .findFirstByAccount_IdAndConsumedFalseOrderByCreatedAtDesc(accountId)

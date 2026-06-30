@@ -42,7 +42,7 @@ function AuthProviderInner({ children }) {
     const email = user?.email;
     if (!email) return;
     let cancelled = false;
-    resolveAccount(email, user.firstName, user.lastName, user.picture)
+    resolveAccount(user.firstName, user.lastName, user.picture)
       .then((data) => { if (!cancelled) setAccount(data); })
       .catch(() => { if (!cancelled) setAccount(null); });
     return () => { cancelled = true; };
@@ -51,7 +51,7 @@ function AuthProviderInner({ children }) {
   // Re-fetch the account's display fields (e.g. after the user edits their profile) so the nav updates.
   const refreshAccount = () => {
     if (!user?.email) return;
-    resolveAccount(user.email, user.firstName, user.lastName, user.picture)
+    resolveAccount(user.firstName, user.lastName, user.picture)
       .then(setAccount)
       .catch(() => {});
   };

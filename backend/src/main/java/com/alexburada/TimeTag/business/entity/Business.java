@@ -1,7 +1,6 @@
 package com.alexburada.TimeTag.business.entity;
 
 import  com.alexburada.TimeTag.business.enums.BusinessCategory;
-import com.alexburada.TimeTag.business.enums.SupportedCurrency;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.Column;
@@ -72,18 +71,9 @@ public class Business {
             @AttributeOverride(name = "streetNumber",  column = @Column(name = "address_number",   nullable = false)),
             @AttributeOverride(name = "city",    column = @Column(name = "address_city",     nullable = false)),
             @AttributeOverride(name = "zipCode", column = @Column(name = "address_zip_code")),
-            @AttributeOverride(name = "country", column = @Column(name = "address_country",  nullable = false))
+            @AttributeOverride(name = "district", column = @Column(name = "address_district",  nullable = false))
     })
     private Address physicalAddress;
-
-    // ── Financial ─────────────────────────────────────────────────────────────
-
-    @Column(length = 50)
-    private String taxVatId;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 10)
-    private SupportedCurrency currency;
 
     // ── Audit ─────────────────────────────────────────────────────────────────
 
@@ -92,6 +82,15 @@ public class Business {
      */
     @Column(nullable = false, length = 254)
     private String ownerEmail;
+
+    /**
+     * Soft-delete flag: a business owns booking history, so "delete" flips this to false (cascading
+     * to its employees) and queries filter on active = true instead of removing the row. The DB column
+     * default backfills existing rows to true under ddl-auto.
+     */
+    @Column(nullable = false, columnDefinition = "boolean not null default true")
+    @Builder.Default
+    private boolean active = true;
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)

@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { getMyBusinesses, deleteBusiness } from "../api/businessApi";
+import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { categoryName, formatDateLong } from "../utils/format";
 
 export default function BusinessList({
     ownerEmail, onSelectBusiness, onDeleteSuccess
   }) {
+  const { refreshAccount } = useAuth();
   const { t, language } = useLanguage();
   const [businesses, setBusinesses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -42,6 +44,8 @@ export default function BusinessList({
     setSuccessMsg("");
     try {
       await deleteBusiness(business.id);
+      // Deleting your last business demotes OWNER -> CLIENT; refresh the role so the UI updates.
+      refreshAccount();
       setSuccessMsg(t("bizList.deleteSuccess", { name: business.businessName }));
       onDeleteSuccess();
       fetchBusinesses();
@@ -85,7 +89,7 @@ export default function BusinessList({
               <div>
                 <p className="font-bold text-slate-900">{biz.businessName}</p>
                 <p className="text-sm text-slate-600">
-                  {categoryName(biz.businessCategory, t)} · {biz.primaryEmail} · {biz.currency}
+                  {categoryName(biz.businessCategory, t)} · {biz.primaryEmail}
                 </p>
                 <p className="text-xs text-slate-500">
                   {t("bizList.created")} {formatDateLong(new Date(biz.createdAt), language)}
