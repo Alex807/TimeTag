@@ -2,7 +2,6 @@ package com.alexburada.TimeTag.registration;
 
 import com.alexburada.TimeTag.business.entity.Business;
 import com.alexburada.TimeTag.business.enums.BusinessCategory;
-import com.alexburada.TimeTag.business.enums.SupportedCurrency;
 import com.alexburada.TimeTag.business.repository.BusinessRepository;
 import com.alexburada.TimeTag.exception.BusinessNotFoundException;
 import com.alexburada.TimeTag.exception.BusinessOwnershipException;
@@ -56,7 +55,6 @@ class EmployeeDirectoryServiceTest {
                 .primaryEmail("contact@acme.com")
                 .primaryPhoneNumber("0700000000")
                 .businessCategory(BusinessCategory.BEAUTY)
-                .currency(SupportedCurrency.RON)
                 .build();
         employee = Employee.builder()
                 .id(UUID.randomUUID())
@@ -74,7 +72,7 @@ class EmployeeDirectoryServiceTest {
                 employee.getId(), businessId, "Ana Pop", "https://img/ana.png", "ana@acme.com", "Stylist", employee.getCreatedAt());
 
         when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
-        when(employeeRepository.findByBusinessId(businessId)).thenReturn(List.of(employee));
+        when(employeeRepository.findByBusinessIdAndActiveTrue(businessId)).thenReturn(List.of(employee));
         when(registrationMapper.toEmployeeResponse(employee)).thenReturn(mapped);
 
         List<EmployeeResponse> result = service.getEmployeesByBusiness(businessId, OWNER);
@@ -126,5 +124,27 @@ class EmployeeDirectoryServiceTest {
 
         assertThatThrownBy(() -> service.getEmployeesByBusiness(businessId, "hacker@evil.com"))
                 .isInstanceOf(BusinessOwnershipException.class);
+    }
+
+    @Test
+    void deactivateEmployee_succeeds() {
+        when(employeeRepository.findById(employee.getId())).thenReturn(Optional.of(employee));
+        when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
+        when(employeeRepository.save(employee)).thenReturn(employee);
+
+        service.deactivateEmployee(employee.getId(), OWNER);
+
+        assertThat(employee.isActive()).isFalse();
+        verify(employeeRepository).save(employee);
+    }
+
+    @Test
+    void deactivateEmployee_wrongOwner_throws() {
+        when(employeeRepository.findById(employee.getId())).thenReturn(Optional.of(employee));
+        when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
+
+        assertThatThrownBy(() -> service.deactivateEmployee(employee.getId(), "hacker@evil.com"))
+                .isInstanceOf(BusinessOwnershipException.class);
+        verify(employeeRepository, never()).save(any());
     }
 }

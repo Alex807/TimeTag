@@ -7,6 +7,7 @@ import com.alexburada.TimeTag.business.dto.BusinessSummaryResponse;
 import com.alexburada.TimeTag.business.dto.BusinessUpdateRequest;
 import com.alexburada.TimeTag.business.entity.Address;
 import com.alexburada.TimeTag.business.entity.Business;
+import com.alexburada.TimeTag.business.entity.Coordinates;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -18,7 +19,7 @@ public class BusinessMapper {
                 .streetNumber(request.physicalAddress().streetNumber())
                 .city(request.physicalAddress().city())
                 .zipCode(request.physicalAddress().zipCode())
-                .country(request.physicalAddress().country())
+                .district(request.physicalAddress().district())
                 .build();
 
         return Business.builder()
@@ -31,8 +32,6 @@ public class BusinessMapper {
                 .primaryEmail(request.primaryEmail())
                 .primaryPhoneNumber(request.primaryPhoneNumber())
                 .physicalAddress(address)
-                .taxVatId(request.taxVatId())
-                .currency(request.currency())
                 .build();
     }
 
@@ -44,15 +43,13 @@ public class BusinessMapper {
         business.setWebsiteUrl(request.websiteUrl());
         business.setPrimaryEmail(request.primaryEmail());
         business.setPrimaryPhoneNumber(request.primaryPhoneNumber());
-        business.setTaxVatId(request.taxVatId());
-        business.setCurrency(request.currency());
 
         Address address = Address.builder()
                 .streetName(request.physicalAddress().streetName())
                 .streetNumber(request.physicalAddress().streetNumber())
                 .city(request.physicalAddress().city())
                 .zipCode(request.physicalAddress().zipCode())
-                .country(request.physicalAddress().country())
+                .district(request.physicalAddress().district())
                 .build();
         business.setPhysicalAddress(address);
     }
@@ -63,18 +60,20 @@ public class BusinessMapper {
                 address.getStreetNumber(),
                 address.getCity(),
                 address.getZipCode(),
-                address.getCountry()
+                address.getDistrict()
         );
     }
 
     public BusinessSummaryResponse toSummary(Business business) {
+        Coordinates coordinates = business.getCoordinates();
         return new BusinessSummaryResponse(
                 business.getId(),
                 business.getBusinessName(),
                 business.getBusinessLogo(),
                 business.getBusinessCategory(),
                 toAddressDto(business.getPhysicalAddress()),
-                business.getCurrency()
+                coordinates != null ? coordinates.getLatitude() : null,
+                coordinates != null ? coordinates.getLongitude() : null
         );
     }
 
@@ -92,8 +91,6 @@ public class BusinessMapper {
                 business.getPrimaryEmail(),
                 business.getPrimaryPhoneNumber(),
                 addressDto,
-                business.getTaxVatId(),
-                business.getCurrency(),
                 business.getCreatedAt()
         );
     }

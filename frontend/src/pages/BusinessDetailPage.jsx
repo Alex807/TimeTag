@@ -1,8 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getBusinessProfile, getBusinessServices } from "../api/businessApi";
-import { categoryName, formatDuration } from "../utils/format";
+import { categoryName, formatDuration, PRICE_CURRENCY } from "../utils/format";
 import { useLanguage } from "../context/LanguageContext";
+
+// Lazy so the ~160 kB Leaflet map only loads when a client actually opens a business page.
+const BusinessMap = lazy(() => import("../components/BusinessMap"));
 
 /**
  * A business's public page (browsable without login): its service list (filterable by category)
@@ -57,7 +60,7 @@ export default function BusinessDetailPage() {
 
   const mapsUrl = business?.address
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-        `${business.address.streetName} ${business.address.streetNumber}, ${business.address.city}, ${business.address.country}`
+        `${business.address.streetName} ${business.address.streetNumber}, ${business.address.city}, ${business.address.district}`
       )}`
     : null;
 
@@ -74,6 +77,7 @@ export default function BusinessDetailPage() {
         )}
 
         {!loading && !error && business && (
+          <>
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_22rem] gap-8 items-start">
             {/* Services */}
             <div>
@@ -104,7 +108,7 @@ export default function BusinessDetailPage() {
                           <p className="text-sm text-slate-500 mt-2 line-clamp-2">{service.description}</p>
                         )}
                         <p className="font-semibold text-slate-900 mt-2">
-                          {Number(service.price).toFixed(2)} {business.currency}
+                          {Number(service.price).toFixed(2)} {PRICE_CURRENCY}
                         </p>
                       </div>
                       <button
@@ -137,7 +141,7 @@ export default function BusinessDetailPage() {
                 <div className="mt-5 pt-5 border-t border-blue-100 text-sm text-slate-600">
                   <p className="flex items-start gap-2">
                     <span aria-hidden>📍</span>
-                    {business.address.streetName} {business.address.streetNumber}, {business.address.city}, {business.address.country}
+                    {business.address.streetName} {business.address.streetNumber}, {business.address.city}, {business.address.district}
                   </p>
                   {mapsUrl && (
                     <a
@@ -153,6 +157,18 @@ export default function BusinessDetailPage() {
               )}
             </aside>
           </div>
+
+          {business.latitude != null && business.longitude != null && (
+            <div className="mt-8">
+              <Suspense fallback={<div className="h-[28rem] w-full rounded-2xl bg-white/60 border border-blue-200/60 animate-pulse" />}>
+                <BusinessMap
+                  points={[{ latitude: business.latitude, longitude: business.longitude, label: business.businessName }]}
+                  heightClass="h-[28rem]"
+                />
+              </Suspense>
+            </div>
+          )}
+          </>
         )}
       </div>
     </div>

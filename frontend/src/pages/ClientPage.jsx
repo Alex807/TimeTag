@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import SearchBar from "../components/SearchBar";
+import RecentSearches from "../components/RecentSearches";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 import DeleteSystemDataModal from "../components/DeleteSystemDataModal";
 import Avatar from "../components/Avatar";
+import { recordSearch } from "../utils/searchHistory";
 
 export default function ClientPage() {
   const { token, user, account, login, logout } = useAuth();
@@ -15,6 +17,11 @@ export default function ClientPage() {
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+
+  // Employees have their own dashboard as their home; send them there from the client landing.
+  useEffect(() => {
+    if (account?.role === "EMPLOYEE") navigate("/employee", { replace: true });
+  }, [account?.role, navigate]);
 
   // Prefer the edited profile name/avatar; fall back to the Google identity.
   const displayName = (account?.firstName || account?.lastName)
@@ -33,6 +40,7 @@ export default function ClientPage() {
 
   // Anonymous search: carry the criteria in the query string to the results page.
   const handleSearch = (criteria) => {
+    recordSearch(criteria);
     const params = new URLSearchParams();
     Object.entries(criteria).forEach(([key, value]) => {
       if (value) params.set(key, value);
@@ -46,23 +54,21 @@ export default function ClientPage() {
       <div className="orb3" />
       <div className="orb4" />
 
-      <nav className="px-6 py-2 flex items-center justify-between border-b border-white/10" style={{ background: "rgba(30,28,55,0.30)", isolation: "isolate", zIndex: 10, position: "relative" }}>
-        <div className="flex items-center gap-3">
-          <img
-            src="/logo.svg"
-            alt={t("client.logoAlt")}
-            className="h-10 w-auto"
-            style={{ transform: "translateZ(0)", willChange: "transform" }}
-          />
-          <span className="text-white font-semibold text-lg tracking-tight drop-shadow">TimeTag</span>
+      <nav
+        className="nav-glass px-6 py-2.5 flex items-center justify-between"
+        style={{ position: "relative", zIndex: 20 }}
+      >
+        <div className="flex items-center gap-2.5">
+          <img src="/logo.svg" alt={t("client.logoAlt")} className="h-9 w-auto" />
+          <span className="text-slate-800 font-semibold text-lg tracking-tight">TimeTag</span>
         </div>
         <div className="flex items-center gap-3">
-          <LanguageSwitcher variant="onDark" />
+          <LanguageSwitcher />
           {token ? (
             <>
               <button
                 onClick={() => navigate("/menu")}
-                className="px-4 py-1.5 rounded-md bg-white/20 border border-white/25 text-white text-sm font-medium hover:bg-white/30 transition-colors cursor-pointer"
+                className="btn-indigo px-4 py-1.5 rounded-lg text-sm font-medium cursor-pointer"
               >
                 {t("common.forBusiness")}
               </button>
@@ -73,21 +79,21 @@ export default function ClientPage() {
                     type="button"
                     onClick={() => navigate("/account")}
                     aria-label={t("account.title")}
-                    className="rounded-full focus:outline-none cursor-pointer"
+                    className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 cursor-pointer"
                   >
                     <Avatar
                       imageUrl={account?.imageUrl || user?.picture}
                       firstName={account?.firstName}
                       lastName={account?.lastName}
                       alt={user?.name}
-                      className="h-8 w-8 rounded-full border border-white/30 text-xs"
+                      className="h-8 w-8 rounded-full border border-slate-300 text-xs"
                     />
                   </button>
                   <button
                     onClick={() => setMenuOpen((open) => !open)}
                     aria-label={t("nav.openAccountMenu")}
                     aria-expanded={menuOpen}
-                    className="p-1.5 rounded-md border border-white/30 text-white hover:bg-white/15 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -99,23 +105,20 @@ export default function ClientPage() {
                   <>
                     {/* Click-away catcher closes the menu when clicking elsewhere. */}
                     <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
-                    <div
-                      className="absolute right-0 mt-2 w-60 rounded-lg border border-white/15 shadow-2xl z-50 overflow-hidden"
-                      style={{ background: "rgba(30,28,55,0.95)", backdropFilter: "blur(12px)" }}
-                    >
-                      <div className="flex items-center gap-3 px-4 py-3 border-b border-white/10">
+                    <div className="absolute right-0 mt-2 w-60 rounded-xl border border-slate-200 bg-white shadow-xl z-50 overflow-hidden">
+                      <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100">
                         <Avatar
                           imageUrl={account?.imageUrl || user?.picture}
                           firstName={account?.firstName}
                           lastName={account?.lastName}
                           alt={user?.name}
-                          className="h-10 w-10 rounded-full border border-white/30 text-sm"
+                          className="h-10 w-10 rounded-full border border-slate-300 text-sm"
                         />
                         <div className="min-w-0">
-                          <p className="text-white text-sm font-medium truncate">{displayName}</p>
-                          <p className="text-white/60 text-xs truncate">{user?.email}</p>
+                          <p className="text-slate-800 text-sm font-medium truncate">{displayName}</p>
+                          <p className="text-slate-500 text-xs truncate">{user?.email}</p>
                           {account?.role && (
-                            <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/15 text-blue-200 border border-white/15">
+                            <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
                               {t(`role.${account.role.toLowerCase()}`)}
                             </span>
                           )}
@@ -126,7 +129,7 @@ export default function ClientPage() {
                           setMenuOpen(false);
                           navigate("/appointments");
                         }}
-                        className="w-full text-left px-4 py-2.5 text-sm text-white hover:bg-white/10 transition-colors cursor-pointer"
+                        className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
                       >
                         {t("nav.myAppointments")}
                       </button>
@@ -135,7 +138,7 @@ export default function ClientPage() {
                           setMenuOpen(false);
                           logout();
                         }}
-                        className="w-full text-left px-4 py-2.5 text-sm text-white hover:bg-white/10 transition-colors cursor-pointer"
+                        className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
                       >
                         {t("common.logOut")}
                       </button>
@@ -145,7 +148,7 @@ export default function ClientPage() {
                             setMenuOpen(false);
                             setShowDeleteModal(true);
                           }}
-                          className="w-full text-left px-4 py-2.5 text-sm font-medium text-rose-300 hover:bg-rose-500/20 border-t border-white/10 transition-colors cursor-pointer"
+                          className="w-full text-left px-4 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50 border-t border-slate-100 transition-colors cursor-pointer"
                         >
                           {t("admin.deleteSystemData")}
                         </button>
@@ -159,13 +162,13 @@ export default function ClientPage() {
             <>
               <button
                 onClick={() => setShowLoginModal(true)}
-                className="px-4 py-1.5 rounded-md border border-white/30 text-white text-sm font-medium hover:bg-white/15 transition-colors cursor-pointer"
+                className="px-4 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-100 transition-colors cursor-pointer"
               >
                 {t("common.logIn")}
               </button>
               <button
                 onClick={() => navigate("/business")}
-                className="px-4 py-1.5 rounded-md bg-white/20 border border-white/25 text-white text-sm font-medium hover:bg-white/30 transition-colors cursor-pointer"
+                className="btn-indigo px-4 py-1.5 rounded-lg text-sm font-medium cursor-pointer"
               >
                 {t("common.forBusiness")}
               </button>
@@ -174,27 +177,29 @@ export default function ClientPage() {
         </div>
       </nav>
 
-      <main className="max-w-[52.8rem] mx-auto px-6 pt-10 pb-6">
-        <div className="mb-12">
-          <h1 className="text-5xl md:text-6xl font-bold text-white leading-[1.05] drop-shadow">
-            <span className="brand-shine brand-word-time">Time</span>{t("client.heroSuffix1")}<br />
-            <span className="brand-shine brand-word-tag">Tag</span>{t("client.heroSuffix2")}
+      <main className="max-w-[52.8rem] mx-auto px-6 pt-16 pb-12">
+        <div className="text-center mb-10">
+          <h1 className="text-5xl md:text-6xl font-bold leading-[1.05] text-[#211d52]">
+            <span className="brand-shine-indigo">Time</span>{t("client.heroSuffix1")}<br />
+            <span className="brand-shine-indigo">Tag</span>{t("client.heroSuffix2")}
           </h1>
-          <p className="mt-3 text-white/70 text-base font-normal">
+          <p className="mt-4 text-slate-600 text-base md:text-lg font-normal">
             {t("client.subtitle")}
           </p>
         </div>
 
         <SearchBar onSubmit={handleSearch} />
+        <RecentSearches onSelect={handleSearch} />
       </main>
 
       {showLoginModal && (
         <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50"
+          className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4"
+          style={{ zIndex: 60 }}
           onClick={() => setShowLoginModal(false)}
         >
           <div
-            className="bg-white/10 backdrop-blur-xl rounded-lg border border-white/20 shadow-2xl px-10 py-10 flex flex-col items-center gap-5 min-w-72"
+            className="bg-white rounded-2xl border border-slate-200 shadow-2xl px-10 py-10 flex flex-col items-center gap-5 min-w-72"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-2 mb-1">
@@ -203,13 +208,13 @@ export default function ClientPage() {
                 alt={t("client.logoAlt")}
                 className="h-7 w-auto"
               />
-              <span className="text-white font-semibold text-base">TimeTag</span>
+              <span className="text-slate-800 font-semibold text-base">TimeTag</span>
             </div>
-            <p className="text-white/70 text-sm">{t("common.signInToContinue")}</p>
+            <p className="text-slate-500 text-sm">{t("common.signInToContinue")}</p>
             <GoogleLogin onSuccess={handleSuccess} onError={handleError} />
             <button
               onClick={() => setShowLoginModal(false)}
-              className="text-xs text-white/50 hover:text-white/80 transition-colors cursor-pointer"
+              className="text-xs text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
             >
               {t("common.cancel")}
             </button>

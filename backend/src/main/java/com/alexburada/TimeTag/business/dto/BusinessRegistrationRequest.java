@@ -1,7 +1,6 @@
 package com.alexburada.TimeTag.business.dto;
 
 import com.alexburada.TimeTag.business.enums.BusinessCategory;
-import com.alexburada.TimeTag.business.enums.SupportedCurrency;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -41,11 +40,5 @@ public record BusinessRegistrationRequest(
 
         @NotNull(message = "Physical address is required")
         @Valid
-        AddressDto physicalAddress,
-
-        @Size(max = 50, message = "Tax/VAT ID must not exceed 50 characters")
-        String taxVatId,
-
-        @NotNull(message = "Currency is required")
-        SupportedCurrency currency
+        AddressDto physicalAddress
 ) {}

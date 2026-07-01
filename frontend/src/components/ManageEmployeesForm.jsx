@@ -4,6 +4,7 @@ import {
   generateRegistrationToken,
   getEmployeesForBusiness,
   updateEmployeeDescription,
+  removeEmployee,
 } from "../api/businessApi";
 import { useLanguage } from "../context/LanguageContext";
 import PendingEmployeeApprovals from "./PendingEmployeeApprovals";
@@ -99,6 +100,20 @@ export default function ManageEmployeesForm({ ownerEmail }) {
       setEmpMsg(t("emp.saved"));
     } catch {
       setEmpMsg(t("emp.saveFailed"));
+    } finally {
+      setSavingEmpId(null);
+    }
+  };
+
+  const handleRemoveEmployee = async (emp) => {
+    if (!window.confirm(t("emp.removeConfirm", { name: emp.name }))) return;
+    setSavingEmpId(emp.id);
+    setEmpMsg("");
+    try {
+      await removeEmployee(emp.id);
+      await loadEmployees();
+    } catch {
+      setEmpMsg(t("emp.removeFailed"));
     } finally {
       setSavingEmpId(null);
     }
@@ -234,6 +249,14 @@ export default function ManageEmployeesForm({ ownerEmail }) {
                       className="px-3 py-1.5 text-sm bg-slate-900 hover:bg-slate-700 text-white rounded-lg transition-colors disabled:opacity-50"
                     >
                       {savingEmpId === emp.id ? "..." : t("emp.save")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveEmployee(emp)}
+                      disabled={savingEmpId === emp.id}
+                      className="shrink-0 px-3 py-1.5 text-sm bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-lg transition-colors disabled:opacity-50"
+                    >
+                      {t("emp.remove")}
                     </button>
                   </div>
                 ))}

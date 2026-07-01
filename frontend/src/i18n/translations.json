@@ -111,6 +111,26 @@
     "en": "Clear category",
     "ro": "Șterge categoria"
   },
+  "search.labelService": {
+    "en": "Service",
+    "ro": "Serviciu"
+  },
+  "search.labelLocation": {
+    "en": "Location",
+    "ro": "Locație"
+  },
+  "search.labelWhen": {
+    "en": "When",
+    "ro": "Când"
+  },
+  "client.recentSearches": {
+    "en": "Recent searches",
+    "ro": "Căutări recente"
+  },
+  "client.clearHistory": {
+    "en": "Clear",
+    "ro": "Șterge"
+  },
   "datetime.today": {
     "en": "Today",
     "ro": "Azi"
@@ -231,6 +251,18 @@
     "en": "+{count} more",
     "ro": "+{count} mai multe"
   },
+  "searchpage.viewOther": {
+    "en": "View other {count} matching services",
+    "ro": "Vezi alte {count} servicii"
+  },
+  "searchpage.hideMap": {
+    "en": "Hide map",
+    "ro": "Ascunde harta"
+  },
+  "searchpage.showMap": {
+    "en": "Show map",
+    "ro": "Arată harta"
+  },
   "searchpage.broadenedIn": {
     "en": "No exact matches for \"{q}\" — showing all services in {city}.",
     "ro": "Niciun rezultat exact pentru „{q}” — afișăm toate serviciile din {city}."
@@ -238,6 +270,10 @@
   "searchpage.broadened": {
     "en": "No exact matches for \"{q}\" — showing all services.",
     "ro": "Niciun rezultat exact pentru „{q}” — afișăm toate serviciile."
+  },
+  "searchpage.widenedToCounty": {
+    "en": "No businesses in {city} — showing services from other towns in {county} county.",
+    "ro": "Niciun business în {city} — afișăm servicii din alte localități din județul {county}."
   },
   "biz.services": {
     "en": "Services",
@@ -555,6 +591,22 @@
     "en": "Pick a time",
     "ro": "Alege o oră"
   },
+  "booking.slotSpacing": {
+    "en": "Time slot spacing",
+    "ro": "Intervalul sloturilor"
+  },
+  "booking.gran15": {
+    "en": "15 min",
+    "ro": "15 min"
+  },
+  "booking.gran30": {
+    "en": "30 min",
+    "ro": "30 min"
+  },
+  "booking.gran60": {
+    "en": "1 h",
+    "ro": "1 h"
+  },
   "booking.reviewConfirm": {
     "en": "Review and confirm",
     "ro": "Verifică și confirmă"
@@ -659,6 +711,130 @@
     "en": "Upcoming",
     "ro": "Următoarele"
   },
+  "appt.professionalRemoved": {
+    "en": "This professional is no longer available.",
+    "ro": "Acest profesionist nu mai este disponibil."
+  },
+  "nav.account": {
+    "en": "Account",
+    "ro": "Cont"
+  },
+  "emp.remove": {
+    "en": "Remove",
+    "ro": "Elimină"
+  },
+  "emp.removeConfirm": {
+    "en": "Remove {name} from this business? Their past appointments are kept.",
+    "ro": "Elimini pe {name} din această afacere? Programările trecute se păstrează."
+  },
+  "emp.removeFailed": {
+    "en": "Could not remove the employee. Please try again.",
+    "ro": "Angajatul nu a putut fi eliminat. Încearcă din nou."
+  },
+  "empDash.title": {
+    "en": "My dashboard",
+    "ro": "Panoul meu"
+  },
+  "empDash.book": {
+    "en": "Book",
+    "ro": "Programează"
+  },
+  "empDash.prevWeek": {
+    "en": "Prev week",
+    "ro": "Săpt. anterioară"
+  },
+  "empDash.thisWeek": {
+    "en": "This week",
+    "ro": "Săptămâna curentă"
+  },
+  "empDash.nextWeek": {
+    "en": "Next week",
+    "ro": "Săpt. următoare"
+  },
+  "empDash.day": {
+    "en": "Day",
+    "ro": "Zi"
+  },
+  "empDash.week": {
+    "en": "Week",
+    "ro": "Săptămână"
+  },
+  "empDash.addBreak": {
+    "en": "Add a break",
+    "ro": "Adaugă o pauză"
+  },
+  "empDash.from": {
+    "en": "From",
+    "ro": "De la"
+  },
+  "empDash.to": {
+    "en": "To",
+    "ro": "Până la"
+  },
+  "empDash.reason": {
+    "en": "Reason",
+    "ro": "Motiv"
+  },
+  "empDash.reasonPlaceholder": {
+    "en": "Optional (e.g. Lunch)",
+    "ro": "Opțional (ex. Prânz)"
+  },
+  "empDash.adding": {
+    "en": "Adding…",
+    "ro": "Se adaugă…"
+  },
+  "empDash.addBreakBtn": {
+    "en": "Add break",
+    "ro": "Adaugă pauză"
+  },
+  "empDash.dayOff": {
+    "en": "Day off",
+    "ro": "Zi liberă"
+  },
+  "empDash.nothing": {
+    "en": "Nothing scheduled.",
+    "ro": "Nimic programat."
+  },
+  "empDash.appointment": {
+    "en": "Appointment",
+    "ro": "Programare"
+  },
+  "empDash.break": {
+    "en": "Break",
+    "ro": "Pauză"
+  },
+  "empDash.removeBreak": {
+    "en": "Remove break",
+    "ro": "Elimină pauza"
+  },
+  "empDash.loadError": {
+    "en": "Could not load your dashboard. Please try again.",
+    "ro": "Panoul nu a putut fi încărcat. Încearcă din nou."
+  },
+  "empDash.breakIncomplete": {
+    "en": "Pick a day, start and end time.",
+    "ro": "Alege ziua, ora de început și de sfârșit."
+  },
+  "empDash.breakStartBeforeEnd": {
+    "en": "The start must be before the end.",
+    "ro": "Ora de început trebuie să fie înaintea celei de sfârșit."
+  },
+  "empDash.breakConflict": {
+    "en": "That break overlaps a confirmed appointment.",
+    "ro": "Pauza se suprapune cu o programare confirmată."
+  },
+  "empDash.breakInvalid": {
+    "en": "That break time isn't valid.",
+    "ro": "Intervalul pauzei nu este valid."
+  },
+  "empDash.breakFailed": {
+    "en": "Could not add the break. Please try again.",
+    "ro": "Pauza nu a putut fi adăugată. Încearcă din nou."
+  },
+  "empDash.deleteBreakFailed": {
+    "en": "Could not remove the break. Please try again.",
+    "ro": "Pauza nu a putut fi eliminată. Încearcă din nou."
+  },
   "appt.noUpcoming": {
     "en": "No upcoming appointments.",
     "ro": "Nicio programare viitoare."
@@ -743,10 +919,6 @@
     "en": "Physical Address",
     "ro": "Adresă fizică"
   },
-  "bizForm.financialLegend": {
-    "en": "Financial",
-    "ro": "Financiar"
-  },
   "bizForm.businessName": {
     "en": "Business Name",
     "ro": "Numele afacerii"
@@ -795,21 +967,21 @@
     "en": "Zip Code",
     "ro": "Cod poștal"
   },
-  "bizForm.country": {
-    "en": "Country",
-    "ro": "Țară"
+  "bizForm.district": {
+    "en": "District",
+    "ro": "Județ"
   },
-  "bizForm.taxVatId": {
-    "en": "Tax/VAT ID",
-    "ro": "Cod fiscal/TVA"
+  "bizForm.cityPlaceholder": {
+    "en": "Start typing a city...",
+    "ro": "Începe să scrii orașul..."
   },
-  "bizForm.currency": {
-    "en": "Currency",
-    "ro": "Monedă"
+  "bizForm.districtPlaceholder": {
+    "en": "Start typing a county...",
+    "ro": "Începe să scrii județul..."
   },
-  "bizForm.selectCurrency": {
-    "en": "Select currency",
-    "ro": "Selectează moneda"
+  "bizForm.selectValidDistrict": {
+    "en": "Please select a district from the list.",
+    "ro": "Te rugăm să alegi un județ din listă."
   },
   "regBiz.title": {
     "en": "Register Business",
@@ -1322,6 +1494,10 @@
   "ownerCal.closed": {
     "en": "Closed",
     "ro": "Închis"
+  },
+  "ownerCal.break": {
+    "en": "Break",
+    "ro": "Pauză"
   },
   "ownerCal.client": {
     "en": "Client",

@@ -31,5 +31,5 @@ public class Address {
 
     @NotBlank
     @Size(max = 30)
-    private String country;
+    private String district;
 }

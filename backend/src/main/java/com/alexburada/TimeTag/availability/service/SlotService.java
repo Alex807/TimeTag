@@ -10,6 +10,12 @@ public interface SlotService {
     /**
      * Bookable start times for a service on a date. If {@code employeeId} is null, returns slots for
      * every employee qualified to perform the service; otherwise just that (qualified) employee.
+     * When {@code clientEmail} is given, slots overlapping that client's own CONFIRMED appointments
+     * (at any business) are also dropped, so a client is never offered a time they're already booked.
+     * Pass {@code null} to skip that personal filter (e.g. anonymous view, or booking validation).
+     * {@code granularityMinutes} sets the spacing between offered start times (15, 30 or 60; any other
+     * value falls back to 15) — a coarser grid simply thins the list.
      */
-    AvailableSlotsResponse getAvailableSlots(UUID serviceId, UUID employeeId, LocalDate date);
+    AvailableSlotsResponse getAvailableSlots(UUID serviceId, UUID employeeId, LocalDate date, String clientEmail,
+                                             int granularityMinutes);
 }

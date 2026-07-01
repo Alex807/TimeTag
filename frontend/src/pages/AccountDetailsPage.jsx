@@ -237,7 +237,7 @@ export default function AccountDetailsPage() {
       </div>
 
       {showPhoneModal && profile && (
-        <PhoneVerificationModal accountId={profile.id} onVerified={handlePhoneVerified} onClose={() => setShowPhoneModal(false)} />
+        <PhoneVerificationModal onVerified={handlePhoneVerified} onClose={() => setShowPhoneModal(false)} />
       )}
     </div>
   );

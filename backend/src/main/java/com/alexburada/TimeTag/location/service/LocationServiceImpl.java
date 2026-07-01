@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -43,13 +44,18 @@ public class LocationServiceImpl implements LocationService {
                 if (line.isBlank() || line.startsWith("#")) {
                     continue;
                 }
-                String[] parts = line.split(",", 3);
+                String[] parts = line.split(",");
                 if (parts.length < 3) {
                     continue;
                 }
                 try {
-                    long population = Long.parseLong(parts[2].trim());
-                    loaded.add(new Locality(parts[0].trim(), parts[1].trim(), population));
+                    // Format: name,asciiname,county,population (older rows omit county -> blank).
+                    String name = parts[0].trim();
+                    String asciiName = parts[1].trim();
+                    boolean hasCounty = parts.length >= 4;
+                    String county = hasCounty ? parts[2].trim() : "";
+                    long population = Long.parseLong(parts[hasCounty ? 3 : 2].trim());
+                    loaded.add(new Locality(name, asciiName, county, population));
                 } catch (NumberFormatException ignored) {
                     // Skips the header row and any malformed line without failing startup.
                 }
@@ -90,6 +96,19 @@ public class LocationServiceImpl implements LocationService {
             }
         }
         return List.copyOf(results);
+    }
+
+    @Override
+    public Optional<String> countyOf(String cityName) {
+        if (cityName == null || cityName.isBlank()) {
+            return Optional.empty();
+        }
+        String needle = normalize(cityName);
+        return localities.stream()
+                .filter(l -> normalize(l.name()).equals(needle) || normalize(l.asciiName()).equals(needle))
+                .map(Locality::county)
+                .filter(c -> c != null && !c.isBlank())
+                .findFirst();
     }
 
     /**

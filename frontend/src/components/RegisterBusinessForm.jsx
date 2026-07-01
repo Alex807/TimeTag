@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { registerBusiness, uploadBusinessLogo } from "../api/businessApi";
+import { registerBusiness, uploadBusinessLogo, getLocationNames } from "../api/businessApi";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { categoryName } from "../utils/format";
+import { ROMANIAN_COUNTIES, filterCounties } from "../utils/counties";
+import Autocomplete from "./Autocomplete";
 import LogoUploader from "./LogoUploader";
 
 const BUSINESS_CATEGORIES = [
@@ -10,8 +12,6 @@ const BUSINESS_CATEGORIES = [
   "EDUCATION", "FINANCE", "REAL_ESTATE", "RESTAURANT", "RETAIL",
   "TECHNOLOGY", "OTHER",
 ];
-
-const CURRENCIES = ["USD", "EUR", "GBP", "RON", "CAD", "AUD", "CHF", "JPY"];
 
 const PHONE_REGEX = /^\+?[0-9\s\-().]{7,30}$/;
 
@@ -26,13 +26,11 @@ const initialForm = {
   streetNumber: "",
   city: "",
   zipCode: "",
-  country: "",
-  taxVatId: "",
-  currency: "",
+  district: "",
 };
 
 export default function RegisterBusinessForm() {
-  const { user } = useAuth();
+  const { user, refreshAccount } = useAuth();
   const { t } = useLanguage();
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
@@ -73,11 +71,8 @@ export default function RegisterBusinessForm() {
 
     if (!form.city.trim()) errs.city = t("bizForm.required");
     if (!form.zipCode.trim()) errs.zipCode = t("bizForm.required");
-    if (!form.country.trim()) errs.country = t("bizForm.required");
-
-    if (form.taxVatId.length > 50) errs.taxVatId = t("bizForm.max50");
-
-    if (!form.currency) errs.currency = t("bizForm.required");
+    if (!form.district.trim()) errs.district = t("bizForm.required");
+    else if (!ROMANIAN_COUNTIES.includes(form.district)) errs.district = t("bizForm.selectValidDistrict");
 
     return errs;
   };
@@ -109,13 +104,11 @@ export default function RegisterBusinessForm() {
         streetNumber: Number(form.streetNumber),
         city: form.city,
         zipCode: form.zipCode,
-        country: form.country,
+        district: form.district,
       },
-      currency: form.currency,
     };
     if (form.legalName.trim()) payload.legalName = form.legalName;
     if (form.websiteUrl.trim()) payload.websiteUrl = form.websiteUrl;
-    if (form.taxVatId.trim()) payload.taxVatId = form.taxVatId;
 
     setLoading(true);
     try {
@@ -125,6 +118,8 @@ export default function RegisterBusinessForm() {
       }
 
       const res = await registerBusiness(payload);
+      // Registering your first business promotes CLIENT -> OWNER; refresh the role so the UI updates.
+      refreshAccount();
       setSuccessMessage(t("regBiz.success", { name: res.businessName }));
       setForm(initialForm);
       setLogoFile(null);
@@ -251,7 +246,22 @@ export default function RegisterBusinessForm() {
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.city")} *</label>
-              <input type="text" name="city" value={form.city} onChange={handleChange} className={`${inputClass("city")} bg-white`} />
+              <Autocomplete
+                name="city"
+                value={form.city}
+                onChange={(v) => {
+                  setForm((prev) => ({ ...prev, city: v }));
+                  setErrors((prev) => ({ ...prev, city: "" }));
+                }}
+                onSelect={(v) => {
+                  setForm((prev) => ({ ...prev, city: v }));
+                  setErrors((prev) => ({ ...prev, city: "" }));
+                }}
+                getSuggestions={getLocationNames}
+                minChars={2}
+                placeholder={t("bizForm.cityPlaceholder")}
+                className={`${inputClass("city")} bg-white`}
+              />
               {errors.city && <p className="text-red-500 text-xs mt-1">{errors.city}</p>}
             </div>
             <div>
@@ -260,30 +270,25 @@ export default function RegisterBusinessForm() {
               {errors.zipCode && <p className="text-red-500 text-xs mt-1">{errors.zipCode}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.country")} *</label>
-              <input type="text" name="country" value={form.country} onChange={handleChange} className={`${inputClass("country")} bg-white`} />
-              {errors.country && <p className="text-red-500 text-xs mt-1">{errors.country}</p>}
+              <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.district")} *</label>
+              <Autocomplete
+                name="district"
+                value={form.district}
+                onChange={(v) => {
+                  setForm((prev) => ({ ...prev, district: v }));
+                  setErrors((prev) => ({ ...prev, district: "" }));
+                }}
+                onSelect={(v) => {
+                  setForm((prev) => ({ ...prev, district: v }));
+                  setErrors((prev) => ({ ...prev, district: "" }));
+                }}
+                getSuggestions={filterCounties}
+                minChars={1}
+                placeholder={t("bizForm.districtPlaceholder")}
+                className={`${inputClass("district")} bg-white`}
+              />
+              {errors.district && <p className="text-red-500 text-xs mt-1">{errors.district}</p>}
             </div>
-          </div>
-        </fieldset>
-
-        {/* Financial */}
-        <fieldset className="space-y-4">
-          <legend className="text-lg font-semibold text-slate-800">{t("bizForm.financialLegend")}</legend>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.taxVatId")}</label>
-            <input type="text" name="taxVatId" value={form.taxVatId} onChange={handleChange} className={`${inputClass("taxVatId")} bg-white`} />
-            {errors.taxVatId && <p className="text-red-500 text-xs mt-1">{errors.taxVatId}</p>}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.currency")} *</label>
-            <select name="currency" value={form.currency} onChange={handleChange} className={`${inputClass("currency")} bg-white`}>
-              <option value="">{t("bizForm.selectCurrency")}</option>
-              {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-            {errors.currency && <p className="text-red-500 text-xs mt-1">{errors.currency}</p>}
           </div>
         </fieldset>
 

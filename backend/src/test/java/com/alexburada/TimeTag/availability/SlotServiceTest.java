@@ -3,6 +3,8 @@ package com.alexburada.TimeTag.availability;
 import com.alexburada.TimeTag.appointment.entity.Appointment;
 import com.alexburada.TimeTag.appointment.enums.AppointmentStatus;
 import com.alexburada.TimeTag.appointment.repository.AppointmentRepository;
+import com.alexburada.TimeTag.breaks.entity.BreakBlock;
+import com.alexburada.TimeTag.breaks.repository.BreakBlockRepository;
 import com.alexburada.TimeTag.availability.dto.AvailableSlotsResponse;
 import com.alexburada.TimeTag.availability.entity.WorkingHours;
 import com.alexburada.TimeTag.availability.repository.WorkingHoursRepository;
@@ -49,6 +51,7 @@ class SlotServiceTest {
     @Mock private EmployeeRepository employeeRepository;
     @Mock private WorkingHoursRepository workingHoursRepository;
     @Mock private AppointmentRepository appointmentRepository;
+    @Mock private BreakBlockRepository breakBlockRepository;
 
     private SlotServiceImpl slotService;
 
@@ -83,7 +86,7 @@ class SlotServiceTest {
     private SlotServiceImpl newServiceWithNow(Instant now) {
         Clock fixed = Clock.fixed(now, ZoneOffset.UTC);
         return new SlotServiceImpl(serviceRepository, employeeServiceRepository,
-                employeeRepository, workingHoursRepository, appointmentRepository, fixed);
+                employeeRepository, workingHoursRepository, appointmentRepository, breakBlockRepository, fixed);
     }
 
     private static Instant at(int hour, int minute) {
@@ -99,7 +102,7 @@ class SlotServiceTest {
     private void stubQualifiedSingleEmployee() {
         when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
         when(employeeServiceRepository.existsByEmployee_IdAndService_Id(employeeId, serviceId)).thenReturn(true);
-        when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
+        when(employeeRepository.findByIdAndActiveTrue(employeeId)).thenReturn(Optional.of(employee));
     }
 
     private void stubNoAppointments() {
@@ -114,7 +117,7 @@ class SlotServiceTest {
                 .thenReturn(Optional.of(nineToFive()));
         stubNoAppointments();
 
-        AvailableSlotsResponse response = slotService.getAvailableSlots(serviceId, employeeId, DATE);
+        AvailableSlotsResponse response = slotService.getAvailableSlots(serviceId, employeeId, DATE, null, 15);
 
         assertThat(response.durationMinutes()).isEqualTo(30);
         assertThat(response.employees()).hasSize(1);
@@ -137,7 +140,7 @@ class SlotServiceTest {
         when(appointmentRepository.findByEmployee_IdAndStatusAndStartTimeGreaterThanEqualAndStartTimeLessThan(
                 eq(employeeId), eq(AppointmentStatus.CONFIRMED), any(), any())).thenReturn(List.of(booked));
 
-        List<Instant> slots = slotService.getAvailableSlots(serviceId, employeeId, DATE)
+        List<Instant> slots = slotService.getAvailableSlots(serviceId, employeeId, DATE, null, 15)
                 .employees().get(0).slots();
 
         // A 30-min service overlapping [10:00,10:30): starts 09:45, 10:00, 10:15 are blocked.
@@ -147,12 +150,74 @@ class SlotServiceTest {
     }
 
     @Test
+    void hidesSlotsOverlappingTheClientsOwnAppointments() {
+        stubQualifiedSingleEmployee();
+        when(workingHoursRepository.findByEmployee_IdAndDayOfWeek(employeeId, DATE.getDayOfWeek()))
+                .thenReturn(Optional.of(nineToFive()));
+        stubNoAppointments();
+        // The caller (Maria) already has a CONFIRMED 10:00–10:45 appointment at ANOTHER business.
+        Appointment ownElsewhere = Appointment.builder()
+                .id(UUID.randomUUID())
+                .status(AppointmentStatus.CONFIRMED)
+                .startTime(at(10, 0)).endTime(at(10, 45)).build();
+        when(appointmentRepository.findByClientEmailIgnoreCaseAndStatusAndStartTimeLessThanAndEndTimeGreaterThan(
+                eq("maria@example.com"), eq(AppointmentStatus.CONFIRMED), any(), any()))
+                .thenReturn(List.of(ownElsewhere));
+
+        List<Instant> slots = slotService.getAvailableSlots(serviceId, employeeId, DATE, "maria@example.com", 15)
+                .employees().get(0).slots();
+
+        // A 30-min haircut vs Maria's [10:00,10:45): 09:45, 10:00, 10:15, 10:30 starts all clash.
+        assertThat(slots).doesNotContain(at(9, 45), at(10, 0), at(10, 15), at(10, 30));
+        // Back-to-back is allowed: 09:30 (ends 10:00) and 10:45 (starts at her appt's end) remain.
+        assertThat(slots).contains(at(9, 30), at(10, 45));
+    }
+
+    @Test
+    void coarserGranularity_offersFewerAlignedStartTimes() {
+        stubQualifiedSingleEmployee();
+        when(workingHoursRepository.findByEmployee_IdAndDayOfWeek(employeeId, DATE.getDayOfWeek()))
+                .thenReturn(Optional.of(nineToFive()));
+        stubNoAppointments();
+
+        List<Instant> slots = slotService.getAvailableSlots(serviceId, employeeId, DATE, null, 30)
+                .employees().get(0).slots();
+
+        // 30-min grid from 09:00: starts land on :00 and :30 only.
+        assertThat(slots).contains(at(9, 0), at(9, 30), at(10, 0));
+        assertThat(slots).doesNotContain(at(9, 15), at(9, 45));
+        // 30-min service, 09:00–17:00 window, stepping 30 min: 09:00 .. 16:30 => 16 starts.
+        assertThat(slots).hasSize(16);
+    }
+
+    @Test
+    void breakBlocksOverlappingSlots() {
+        stubQualifiedSingleEmployee();
+        when(workingHoursRepository.findByEmployee_IdAndDayOfWeek(employeeId, DATE.getDayOfWeek()))
+                .thenReturn(Optional.of(nineToFive()));
+        stubNoAppointments();
+        BreakBlock lunch = BreakBlock.builder()
+                .id(UUID.randomUUID()).employee(employee)
+                .startTime(at(12, 0)).endTime(at(13, 0)).build();
+        when(breakBlockRepository.findByEmployee_IdAndStartTimeLessThanAndEndTimeGreaterThanOrderByStartTime(
+                eq(employeeId), any(), any())).thenReturn(List.of(lunch));
+
+        List<Instant> slots = slotService.getAvailableSlots(serviceId, employeeId, DATE, null, 15)
+                .employees().get(0).slots();
+
+        // A 30-min service overlapping the [12:00,13:00) break: 11:45..12:45 starts are blocked.
+        assertThat(slots).doesNotContain(at(11, 45), at(12, 0), at(12, 30), at(12, 45));
+        // Back-to-back is allowed: 11:30 (ends 12:00) and 13:00 (starts at the break's end) remain.
+        assertThat(slots).contains(at(11, 30), at(13, 0));
+    }
+
+    @Test
     void noScheduleThatDay_returnsEmpty() {
         stubQualifiedSingleEmployee();
         when(workingHoursRepository.findByEmployee_IdAndDayOfWeek(employeeId, DATE.getDayOfWeek()))
                 .thenReturn(Optional.empty());
 
-        List<Instant> slots = slotService.getAvailableSlots(serviceId, employeeId, DATE)
+        List<Instant> slots = slotService.getAvailableSlots(serviceId, employeeId, DATE, null, 15)
                 .employees().get(0).slots();
 
         assertThat(slots).isEmpty();
@@ -166,7 +231,7 @@ class SlotServiceTest {
                 .thenReturn(Optional.of(nineToFive()));
         stubNoAppointments();
 
-        List<Instant> slots = slotService.getAvailableSlots(serviceId, employeeId, DATE)
+        List<Instant> slots = slotService.getAvailableSlots(serviceId, employeeId, DATE, null, 15)
                 .employees().get(0).slots();
 
         assertThat(slots).doesNotContain(at(10, 45));
@@ -178,7 +243,7 @@ class SlotServiceTest {
         when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
         when(employeeServiceRepository.existsByEmployee_IdAndService_Id(employeeId, serviceId)).thenReturn(false);
 
-        assertThatThrownBy(() -> slotService.getAvailableSlots(serviceId, employeeId, DATE))
+        assertThatThrownBy(() -> slotService.getAvailableSlots(serviceId, employeeId, DATE, null, 15))
                 .isInstanceOf(EmployeeNotQualifiedException.class);
     }
 
@@ -186,7 +251,7 @@ class SlotServiceTest {
     void serviceNotFound_throws() {
         when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> slotService.getAvailableSlots(serviceId, employeeId, DATE))
+        assertThatThrownBy(() -> slotService.getAvailableSlots(serviceId, employeeId, DATE, null, 15))
                 .isInstanceOf(ServiceNotFoundException.class);
     }
 
@@ -203,7 +268,7 @@ class SlotServiceTest {
         when(appointmentRepository.findByEmployee_IdAndStatusAndStartTimeGreaterThanEqualAndStartTimeLessThan(
                 any(), eq(AppointmentStatus.CONFIRMED), any(), any())).thenReturn(List.of());
 
-        AvailableSlotsResponse response = slotService.getAvailableSlots(serviceId, null, DATE);
+        AvailableSlotsResponse response = slotService.getAvailableSlots(serviceId, null, DATE, null, 15);
 
         assertThat(response.employees()).hasSize(2);
         assertThat(response.employees()).allSatisfy(es -> assertThat(es.slots()).isNotEmpty());

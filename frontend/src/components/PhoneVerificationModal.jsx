@@ -10,7 +10,7 @@ const RESEND_SECONDS = 60;
  * verified yet. Two steps (enter number -> enter code) plus a resend countdown,
  * then a short green success animation before it closes.
  */
-export default function PhoneVerificationModal({ accountId, onVerified, onClose }) {
+export default function PhoneVerificationModal({ onVerified, onClose }) {
   const { t } = useLanguage();
   const [step, setStep] = useState("phone"); // "phone" | "code" | "done"
   const [phone, setPhone] = useState("");
@@ -38,7 +38,7 @@ export default function PhoneVerificationModal({ accountId, onVerified, onClose 
     setError("");
     setLoading(true);
     try {
-      const res = await requestPhoneCode(accountId, phone.trim());
+      const res = await requestPhoneCode(phone.trim());
       setMaskedNumber(res.maskedPhoneNumber);
       setStep("code");
       setCode("");
@@ -55,7 +55,7 @@ export default function PhoneVerificationModal({ accountId, onVerified, onClose 
     setError("");
     setLoading(true);
     try {
-      await confirmPhoneCode(accountId, value.trim());
+      await confirmPhoneCode(value.trim());
       setStep("done");
       // Let the green animation play, then close and mark verified.
       setTimeout(() => onVerified(), 1600);

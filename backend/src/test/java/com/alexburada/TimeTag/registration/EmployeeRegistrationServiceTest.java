@@ -2,7 +2,6 @@ package com.alexburada.TimeTag.registration;
 
 import com.alexburada.TimeTag.business.entity.Business;
 import com.alexburada.TimeTag.business.enums.BusinessCategory;
-import com.alexburada.TimeTag.business.enums.SupportedCurrency;
 import com.alexburada.TimeTag.business.repository.BusinessRepository;
 import com.alexburada.TimeTag.exception.*;
 import com.alexburada.TimeTag.registration.dto.*;
@@ -71,7 +70,6 @@ class EmployeeRegistrationServiceTest {
                 .primaryEmail("contact@acme.com")
                 .primaryPhoneNumber("0700000000")
                 .businessCategory(BusinessCategory.RESTAURANT)
-                .currency(SupportedCurrency.USD)
                 .build();
 
         activeToken = RegistrationToken.builder()

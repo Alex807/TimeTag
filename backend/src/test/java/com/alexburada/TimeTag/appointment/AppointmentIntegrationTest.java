@@ -8,7 +8,6 @@ import com.alexburada.TimeTag.availability.repository.WorkingHoursRepository;
 import com.alexburada.TimeTag.business.entity.Address;
 import com.alexburada.TimeTag.business.entity.Business;
 import com.alexburada.TimeTag.business.enums.BusinessCategory;
-import com.alexburada.TimeTag.business.enums.SupportedCurrency;
 import com.alexburada.TimeTag.business.repository.BusinessRepository;
 import com.alexburada.TimeTag.offering.entity.EmployeeService;
 import com.alexburada.TimeTag.offering.entity.Service;
@@ -89,14 +88,13 @@ class AppointmentIntegrationTest {
     void seed() {
         Address address = Address.builder()
                 .streetName("Calea Dorobantilor").streetNumber(5).city("Bucuresti")
-                .zipCode("010101").country("Romania").build();
+                .zipCode("010101").district("Bucuresti").build();
         Business business = businessRepository.save(Business.builder()
                 .businessName("4am beauty")
                 .businessCategory(BusinessCategory.BEAUTY)
                 .primaryEmail("contact@4am.com")
                 .primaryPhoneNumber("0700000000")
                 .physicalAddress(address)
-                .currency(SupportedCurrency.RON)
                 .ownerEmail("owner@example.com")
                 .build());
 

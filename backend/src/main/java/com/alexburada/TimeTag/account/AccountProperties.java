@@ -11,9 +11,9 @@ import java.util.List;
 /**
  * Account configuration bound from {@code timetag.account}.
  *
- * <p>{@code adminEmails} bootstraps ADMIN accounts: any listed email resolves to
- * ADMIN on login. The role is then stored and <b>sticky</b> — once an account is
- * ADMIN it is never demoted on a later login, even if removed from this list.
+ * <p>{@code adminEmails} is the single source of truth for ADMIN: any listed email
+ * resolves to ADMIN on login, and an account removed from this list is demoted to its
+ * data-derived role on its next login (no sticky admin).
  */
 @Component
 @ConfigurationProperties(prefix = "timetag.account")

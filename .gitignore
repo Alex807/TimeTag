@@ -1,0 +1,3 @@
+# Local DB maintenance / migration SQL scripts — run by hand against the local Postgres,
+# not part of the app build. Kept out of version control at the maintainer's request.
+/database/

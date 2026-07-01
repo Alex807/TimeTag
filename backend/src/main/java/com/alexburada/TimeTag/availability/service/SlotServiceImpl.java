@@ -3,6 +3,8 @@ package com.alexburada.TimeTag.availability.service;
 import com.alexburada.TimeTag.appointment.entity.Appointment;
 import com.alexburada.TimeTag.appointment.enums.AppointmentStatus;
 import com.alexburada.TimeTag.appointment.repository.AppointmentRepository;
+import com.alexburada.TimeTag.breaks.entity.BreakBlock;
+import com.alexburada.TimeTag.breaks.repository.BreakBlockRepository;
 import com.alexburada.TimeTag.availability.dto.AvailableSlotsResponse;
 import com.alexburada.TimeTag.availability.dto.EmployeeSlots;
 import com.alexburada.TimeTag.availability.entity.WorkingHours;
@@ -27,6 +29,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 // @Service is fully qualified to avoid a clash with the offering "Service" entity used here.
@@ -37,34 +40,55 @@ public class SlotServiceImpl implements SlotService {
     /** Single fixed business timezone for the whole app (Romania-focused). */
     private static final ZoneId ZONE = ZoneId.of("Europe/Bucharest");
 
-    /** Candidate start times are generated on this grid (minutes). Change here to adjust spacing. */
-    private static final int SLOT_GRANULARITY_MINUTES = 15;
+    /** Default grid spacing (minutes) between candidate start times when the caller doesn't pick one. */
+    private static final int DEFAULT_GRANULARITY_MINUTES = 15;
+
+    /** Grid spacings a client may choose — a coarser grid simply thins the offered start times. */
+    private static final Set<Integer> ALLOWED_GRANULARITIES = Set.of(15, 30, 60);
 
     private final ServiceRepository serviceRepository;
     private final EmployeeServiceRepository employeeServiceRepository;
     private final EmployeeRepository employeeRepository;
     private final WorkingHoursRepository workingHoursRepository;
     private final AppointmentRepository appointmentRepository;
+    private final BreakBlockRepository breakBlockRepository;
     private final Clock clock;
 
     @Override
     @Transactional(readOnly = true)
-    public AvailableSlotsResponse getAvailableSlots(UUID serviceId, UUID employeeId, LocalDate date) {
+    public AvailableSlotsResponse getAvailableSlots(UUID serviceId, UUID employeeId, LocalDate date, String clientEmail,
+                                                    int granularityMinutes) {
         Service service = serviceRepository.findByIdAndActiveTrue(serviceId)
                 .orElseThrow(() -> new ServiceNotFoundException(
                         "Service with id '" + serviceId + "' not found."));
 
         int durationMinutes = service.getDurationMinutes();
+        int step = ALLOWED_GRANULARITIES.contains(granularityMinutes) ? granularityMinutes : DEFAULT_GRANULARITY_MINUTES;
         List<Employee> candidates = resolveCandidates(serviceId, employeeId);
+
+        // The caller's own confirmed bookings on this date (across ALL businesses). A client can't be
+        // in two places at once, so slots overlapping these are dropped for every candidate below.
+        List<Appointment> clientAppointments = clientAppointmentsOn(date, clientEmail);
 
         List<EmployeeSlots> employeeSlots = candidates.stream()
                 .map(employee -> new EmployeeSlots(
                         employee.getId(),
                         employee.getName(),
-                        computeSlots(employee.getId(), date, durationMinutes)))
+                        computeSlots(employee.getId(), date, durationMinutes, clientAppointments, step)))
                 .toList();
 
         return new AvailableSlotsResponse(date, durationMinutes, employeeSlots);
+    }
+
+    /** The caller's own CONFIRMED appointments overlapping the date — empty when anonymous/blank. */
+    private List<Appointment> clientAppointmentsOn(LocalDate date, String clientEmail) {
+        if (clientEmail == null || clientEmail.isBlank()) {
+            return List.of();
+        }
+        Instant dayStart = date.atStartOfDay(ZONE).toInstant();
+        Instant dayEnd = date.plusDays(1).atStartOfDay(ZONE).toInstant();
+        return appointmentRepository.findByClientEmailIgnoreCaseAndStatusAndStartTimeLessThanAndEndTimeGreaterThan(
+                clientEmail, AppointmentStatus.CONFIRMED, dayEnd, dayStart);
     }
 
     /**
@@ -77,7 +101,7 @@ public class SlotServiceImpl implements SlotService {
                 throw new EmployeeNotQualifiedException(
                         "This employee does not perform the requested service.");
             }
-            Employee employee = employeeRepository.findById(employeeId)
+            Employee employee = employeeRepository.findByIdAndActiveTrue(employeeId)
                     .orElseThrow(() -> new EmployeeNotFoundException(
                             "Employee with id '" + employeeId + "' not found."));
             return List.of(employee);
@@ -92,7 +116,8 @@ public class SlotServiceImpl implements SlotService {
      * Free start times for one employee on the date: the working window stepped by the granularity,
      * keeping only slots that fit, are not in the past, and don't overlap a confirmed appointment.
      */
-    private List<Instant> computeSlots(UUID employeeId, LocalDate date, int durationMinutes) {
+    private List<Instant> computeSlots(UUID employeeId, LocalDate date, int durationMinutes,
+                                       List<Appointment> clientAppointments, int stepMinutes) {
         Optional<WorkingHours> workingHoursOpt =
                 workingHoursRepository.findByEmployee_IdAndDayOfWeek(employeeId, date.getDayOfWeek());
         if (workingHoursOpt.isEmpty()) {
@@ -111,9 +136,13 @@ public class SlotServiceImpl implements SlotService {
                 .findByEmployee_IdAndStatusAndStartTimeGreaterThanEqualAndStartTimeLessThan(
                         employeeId, AppointmentStatus.CONFIRMED, dayStart, dayEnd);
 
+        // Breaks the employee blocked on this date — subtracted from availability just like bookings.
+        List<BreakBlock> breaks = breakBlockRepository
+                .findByEmployee_IdAndStartTimeLessThanAndEndTimeGreaterThanOrderByStartTime(employeeId, dayEnd, dayStart);
+
         Instant now = clock.instant();
         Duration serviceDuration = Duration.ofMinutes(durationMinutes);
-        Duration step = Duration.ofMinutes(SLOT_GRANULARITY_MINUTES);
+        Duration step = Duration.ofMinutes(stepMinutes);
 
         List<Instant> slots = new ArrayList<>();
         for (Instant start = windowStart;
@@ -124,6 +153,12 @@ public class SlotServiceImpl implements SlotService {
                 continue; // no booking in the past
             }
             if (overlapsExisting(start, end, existing)) {
+                continue;
+            }
+            if (overlapsExisting(start, end, clientAppointments)) {
+                continue; // the caller is already booked then (possibly at another business)
+            }
+            if (overlapsBreak(start, end, breaks)) {
                 continue;
             }
             slots.add(start);
@@ -138,5 +173,11 @@ public class SlotServiceImpl implements SlotService {
     private boolean overlapsExisting(Instant start, Instant end, List<Appointment> existing) {
         return existing.stream().anyMatch(appt ->
                 start.isBefore(appt.getEndTime()) && appt.getStartTime().isBefore(end));
+    }
+
+    /** Same half-open overlap test as {@link #overlapsExisting}, but against the employee's breaks. */
+    private boolean overlapsBreak(Instant start, Instant end, List<BreakBlock> breaks) {
+        return breaks.stream().anyMatch(b ->
+                start.isBefore(b.getEndTime()) && b.getStartTime().isBefore(end));
     }
 }

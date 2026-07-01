@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
-import { categoryName, formatDuration } from "../utils/format";
+import { categoryName, formatDuration, PRICE_CURRENCY } from "../utils/format";
 import { useLanguage } from "../context/LanguageContext";
 
 /**
  * Wizard step 1: pick exactly one service from the business's catalog, with category chips
  * to filter. Single-select — choosing a card replaces the previous choice.
  */
-export default function BookingServicesStep({ services, selectedServiceId, onSelect, currency }) {
+export default function BookingServicesStep({ services, selectedServiceId, onSelect }) {
   const { t, language } = useLanguage();
   const categories = useMemo(() => {
     const seen = [];
@@ -58,7 +58,7 @@ export default function BookingServicesStep({ services, selectedServiceId, onSel
                     <p className="text-sm text-slate-500 mt-2 line-clamp-2">{service.description}</p>
                   )}
                   <p className="font-semibold text-slate-900 mt-3">
-                    {Number(service.price).toFixed(2)} {currency}
+                    {Number(service.price).toFixed(2)} {PRICE_CURRENCY}
                   </p>
                 </div>
                 <span

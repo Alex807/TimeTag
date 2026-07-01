@@ -158,6 +158,11 @@ function AppointmentCard({ appointment, cancellable = false, cancelling = false,
           <p className="text-sm text-slate-600 mt-0.5">
             {appointment.businessName} · {t("booking.withName", { name: appointment.employeeName })}
           </p>
+          {appointment.professionalRemoved && (
+            <p className="mt-1 inline-block px-2 py-0.5 text-xs rounded-full border bg-amber-50 text-amber-700 border-amber-200">
+              {t("appt.professionalRemoved")}
+            </p>
+          )}
           <p className="text-sm text-slate-700 mt-1">
             {formatDateLong(new Date(appointment.startTime), language)} · {formatTimeRange(appointment.startTime, durationMinutes(appointment), language)}
           </p>

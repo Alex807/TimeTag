@@ -100,6 +100,13 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(HttpStatus.NOT_FOUND.value(), "Not Found", ex.getMessage()));
     }
 
+    @ExceptionHandler(EmployeeAccessException.class)
+    public ResponseEntity<ErrorResponse> handleEmployeeAccess(EmployeeAccessException ex) {
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(ErrorResponse.of(HttpStatus.FORBIDDEN.value(), "Forbidden", ex.getMessage()));
+    }
+
     @ExceptionHandler(EmployeeServiceMismatchException.class)
     public ResponseEntity<ErrorResponse> handleEmployeeServiceMismatch(EmployeeServiceMismatchException ex) {
         return ResponseEntity
@@ -112,6 +119,27 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), "Bad Request", ex.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidBreakException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidBreak(InvalidBreakException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), "Bad Request", ex.getMessage()));
+    }
+
+    @ExceptionHandler(BreakConflictException.class)
+    public ResponseEntity<ErrorResponse> handleBreakConflict(BreakConflictException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ErrorResponse.of(HttpStatus.CONFLICT.value(), "Conflict", ex.getMessage()));
+    }
+
+    @ExceptionHandler(BreakNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleBreakNotFound(BreakNotFoundException ex) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ErrorResponse.of(HttpStatus.NOT_FOUND.value(), "Not Found", ex.getMessage()));
     }
 
     @ExceptionHandler(EmployeeNotQualifiedException.class)

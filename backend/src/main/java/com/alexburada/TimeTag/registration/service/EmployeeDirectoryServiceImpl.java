@@ -12,6 +12,7 @@ import com.alexburada.TimeTag.registration.mapper.RegistrationMapper;
 import com.alexburada.TimeTag.registration.repository.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -35,7 +36,7 @@ public class EmployeeDirectoryServiceImpl implements EmployeeDirectoryService {
                     "You do not have permission to view this business's employees.");
         }
 
-        return employeeRepository.findByBusinessId(businessId)
+        return employeeRepository.findByBusinessIdAndActiveTrue(businessId)
                 .stream()
                 .map(registrationMapper::toEmployeeResponse)
                 .toList();
@@ -58,5 +59,28 @@ public class EmployeeDirectoryServiceImpl implements EmployeeDirectoryService {
 
         employee.setDescription(request.description());
         return registrationMapper.toEmployeeResponse(employeeRepository.save(employee));
+    }
+
+    @Override
+    @Transactional
+    public void deactivateEmployee(UUID employeeId, String ownerEmail) {
+        Employee employee = employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new EmployeeNotFoundException(
+                        "Employee with id '" + employeeId + "' not found."));
+
+        Business business = businessRepository.findById(employee.getBusinessId())
+                .orElseThrow(() -> new BusinessNotFoundException(
+                        "Business with id '" + employee.getBusinessId() + "' not found."));
+
+        if (!business.getOwnerEmail().equalsIgnoreCase(ownerEmail)) {
+            throw new BusinessOwnershipException(
+                    "You do not have permission to manage this employee.");
+        }
+
+        // Soft delete: keep the row (and its appointment history) but mark it inactive, so the employee
+        // drops out of the directory, discovery, booking and role derivation. Existing appointments stay;
+        // the client sees a "professional removed" flag on theirs.
+        employee.setActive(false);
+        employeeRepository.save(employee);
     }
 }

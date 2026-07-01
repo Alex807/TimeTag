@@ -89,13 +89,17 @@ export const periodToWindow = (period, customFrom, customTo) =>
     ? { from: customFrom || null, to: customTo || null }
     : PERIOD_WINDOWS[period] || PERIOD_WINDOWS.ANY;
 
+// The single, app-wide display currency. TimeTag is Romania-only (district = județ), so prices are
+// shown in RON; a business no longer stores its own currency.
+export const PRICE_CURRENCY = "RON";
+
 // "50.00 RON" or "50.00 – 120.00 RON" from a list of service prices.
-export const formatPriceRange = (prices, currency) => {
+export const formatPriceRange = (prices) => {
   const nums = (prices || []).map(Number).filter((n) => !Number.isNaN(n));
   if (nums.length === 0) return "";
   const min = Math.min(...nums);
   const max = Math.max(...nums);
   return min === max
-    ? `${min.toFixed(2)} ${currency}`
-    : `${min.toFixed(2)} – ${max.toFixed(2)} ${currency}`;
+    ? `${min.toFixed(2)} ${PRICE_CURRENCY}`
+    : `${min.toFixed(2)} – ${max.toFixed(2)} ${PRICE_CURRENCY}`;
 };

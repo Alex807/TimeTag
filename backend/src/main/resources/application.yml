@@ -40,6 +40,11 @@ timetag:
     # Bootstrap ADMIN accounts: any email here resolves to ADMIN on login.
     # The role is then stored and sticky (never demoted even if removed here).
     admin-emails: [andreiburada52@gmail.com]
+  geocoding:
+    # OpenStreetMap Nominatim — free address→coordinates, no API key. Its policy asks for a
+    # descriptive User-Agent and <= ~1 request/second (business registration respects that).
+    base-url: https://nominatim.openstreetmap.org
+    user-agent: "TimeTag/1.0 (graduation project)"
   sms:
     provider: log            # "log" or "twilio"
     code-length: 6

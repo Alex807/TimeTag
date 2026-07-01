@@ -46,7 +46,8 @@ public class AppointmentMapper {
                 appointment.getEndTime(),
                 appointment.getStatus(),
                 appointment.getNotes(),
-                appointment.getCreatedAt()
+                appointment.getCreatedAt(),
+                !appointment.getEmployee().isActive()
         );
     }
 

@@ -2,11 +2,11 @@ package com.alexburada.TimeTag.offering.service;
 
 import com.alexburada.TimeTag.offering.dto.AssignEmployeeRequest;
 import com.alexburada.TimeTag.offering.dto.AssignedEmployeeResponse;
-import com.alexburada.TimeTag.offering.dto.BusinessSearchResultResponse;
 import com.alexburada.TimeTag.offering.dto.CategoryResponse;
 import com.alexburada.TimeTag.offering.dto.ProfessionalResponse;
 import com.alexburada.TimeTag.offering.dto.ServiceCreateRequest;
 import com.alexburada.TimeTag.offering.dto.ServiceResponse;
+import com.alexburada.TimeTag.offering.dto.ServiceSearchResponse;
 import com.alexburada.TimeTag.offering.dto.ServiceUpdateRequest;
 import com.alexburada.TimeTag.offering.enums.ServiceCategory;
 
@@ -40,8 +40,8 @@ public interface OfferingService {
      * availability window (date + from/to time). When {@code date} is null or both times are null,
      * no availability filter is applied ("any time").
      */
-    List<BusinessSearchResultResponse> searchServices(String query, ServiceCategory category, String location,
-                                                      LocalDate date, LocalTime from, LocalTime to);
+    ServiceSearchResponse searchServices(String query, ServiceCategory category, String location,
+                                         LocalDate date, LocalTime from, LocalTime to);
 
     /** The selectable service categories (enum value + display label) for the search bar. */
     List<CategoryResponse> getCategories();

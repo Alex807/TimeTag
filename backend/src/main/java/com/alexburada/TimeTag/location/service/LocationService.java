@@ -1,6 +1,7 @@
 package com.alexburada.TimeTag.location.service;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface LocationService {
 
@@ -11,4 +12,10 @@ public interface LocationService {
      * returns an empty list.
      */
     List<String> search(String query);
+
+    /**
+     * The county (județ) of a locality, matched by name (diacritic-insensitive). Empty when the city
+     * is not in the dataset or has no county recorded. Used to widen a city search to its county.
+     */
+    Optional<String> countyOf(String cityName);
 }

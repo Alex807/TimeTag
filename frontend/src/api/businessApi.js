@@ -61,9 +61,10 @@ export const registerBusiness = async (data) => {
 
 // --- Account / role (called right after Google login) ---
 
-export const resolveAccount = async (email, firstName, lastName, picture) => {
-  // firstName/lastName/picture come from the Google token; the backend seeds them on first login only.
-  const response = await api.post("/accounts/resolve", { email, firstName, lastName, picture });
+export const resolveAccount = async (firstName, lastName, picture) => {
+  // Identity (email) comes from the verified Google token, not the body; firstName/lastName/picture are
+  // just display seeds the backend applies on first login only.
+  const response = await api.post("/accounts/resolve", { firstName, lastName, picture });
   // { id, email, role, phoneVerified, phoneRequired, firstName, lastName, imageUrl }
   return response.data;
 };
@@ -94,14 +95,15 @@ export const deleteMyAvatar = async () => {
 
 // --- Phone verification ---
 
-export const requestPhoneCode = async (accountId, phoneNumber) => {
-  const response = await api.post(`/accounts/${accountId}/phone/verification`, { phoneNumber });
+export const requestPhoneCode = async (phoneNumber) => {
+  // Operates on the caller's own account; the backend derives identity from the verified token.
+  const response = await api.post("/accounts/me/phone/verification", { phoneNumber });
   // { status, maskedPhoneNumber, expiresAt }
   return response.data;
 };
 
-export const confirmPhoneCode = async (accountId, code) => {
-  const response = await api.post(`/accounts/${accountId}/phone/verification/confirm`, { code });
+export const confirmPhoneCode = async (code) => {
+  const response = await api.post("/accounts/me/phone/verification/confirm", { code });
   // { status, maskedPhoneNumber, expiresAt }
   return response.data;
 };
@@ -185,10 +187,12 @@ export const setEmployeeSchedule = async (employeeId, days) => {
 
 // --- Available booking slots ---
 
-export const getAvailableSlots = async (serviceId, date, employeeId) => {
-  // date: "YYYY-MM-DD"; employeeId optional (omit for "any qualified employee")
+export const getAvailableSlots = async (serviceId, date, employeeId, granularity) => {
+  // date: "YYYY-MM-DD"; employeeId optional (omit for "any qualified employee").
+  // granularity: 15 | 30 | 60 minutes between offered start times (defaults to 15 server-side).
   const params = { date };
   if (employeeId) params.employeeId = employeeId;
+  if (granularity) params.granularity = granularity;
   const response = await api.get(`/services/${serviceId}/available-slots`, { params });
   // { date, durationMinutes, employees: [{ employeeId, employeeName, slots: [ISO instants] }] }
   return response.data;
@@ -219,6 +223,12 @@ export const getEmployeeCalendar = async (employeeId, weekStart) => {
   return response.data; // [OwnerAppointmentResponse]
 };
 
+// Owner read-only view of an employee's breaks for the week (overlaid on the owner calendar).
+export const getEmployeeCalendarBreaks = async (employeeId, weekStart) => {
+  const response = await api.get(`/employees/${employeeId}/breaks`, { params: { weekStart } });
+  return response.data; // [{ id, employeeId, startTime, endTime, reason }]
+};
+
 // --- Client discovery (landing search + booking flow reads) ---
 
 export const searchServices = async ({ q, category, location, date, from, to } = {}) => {
@@ -230,7 +240,7 @@ export const searchServices = async ({ q, category, location, date, from, to } =
   if (from) params.from = from; // "HH:mm"
   if (to) params.to = to; // "HH:mm"
   const response = await api.get("/search/services", { params });
-  // [{ business: { id, businessName, businessLogo, category, address, currency }, matchingServices: [...] }]
+  // { results: [{ business: {...}, matchingServices: [...] }], widenedCounty: "Timiș" | null }
   return response.data;
 };
 
@@ -255,9 +265,15 @@ export const getLocations = async (q) => {
   return response.data;
 };
 
+// Same as getLocations but flattened to just the locality names — for the typeahead inputs.
+export const getLocationNames = async (q) => {
+  const list = await getLocations(q);
+  return list.map((loc) => loc.name);
+};
+
 export const getBusinessProfile = async (businessId) => {
   const response = await api.get(`/business/${businessId}`);
-  return response.data; // { id, businessName, businessLogo, category, address, currency }
+  return response.data; // { id, businessName, businessLogo, category, address }
 };
 
 export const getBusinessServices = async (businessId) => {
@@ -327,4 +343,44 @@ export const bulkRejectRegistrations = async (businessId, registrationIds) => {
   });
   // { totalRequested, rejected, skipped, results: [{ id, success, message }] }
   return response.data;
+};
+
+// --- Owner: remove an employee (soft delete; their appointments are kept) ---
+
+export const removeEmployee = async (employeeId) => {
+  await api.delete(`/employees/${employeeId}`);
+};
+
+// --- Employee dashboard (self-service; identity + authorization from the token) ---
+
+// The businesses the signed-in employee works at: [{ employeeId, businessId, businessName, name, imageUrl, description }].
+export const getMyEmployeeMemberships = async () => {
+  const response = await api.get("/employees/me");
+  return response.data;
+};
+
+export const getMyEmployeeWorkingHours = async (employeeId) => {
+  const response = await api.get("/employees/me/working-hours", { params: { employeeId } });
+  return response.data; // [{ id, employeeId, dayOfWeek, startTime, endTime }] — read-only
+};
+
+export const getMyEmployeeAppointments = async (employeeId, weekStart) => {
+  // weekStart: "YYYY-MM-DD" (a Monday)
+  const response = await api.get("/employees/me/appointments", { params: { employeeId, weekStart } });
+  return response.data; // [{ id, employeeId, clientName, clientEmail, serviceName, startTime, endTime, status, notes }]
+};
+
+export const getMyEmployeeBreaks = async (employeeId, weekStart) => {
+  const response = await api.get("/employees/me/breaks", { params: { employeeId, weekStart } });
+  return response.data; // [{ id, employeeId, startTime, endTime, reason }]
+};
+
+export const createMyEmployeeBreak = async (employeeId, { startTime, endTime, reason }) => {
+  // startTime/endTime: ISO instant strings
+  const response = await api.post("/employees/me/breaks", { startTime, endTime, reason }, { params: { employeeId } });
+  return response.data;
+};
+
+export const deleteMyEmployeeBreak = async (employeeId, breakId) => {
+  await api.delete(`/employees/me/breaks/${breakId}`, { params: { employeeId } });
 };

@@ -4,6 +4,7 @@ import {
   getEmployeesForBusiness,
   getEmployeeSchedule,
   getEmployeeCalendar,
+  getEmployeeCalendarBreaks,
 } from "../api/businessApi";
 import {
   addDays,
@@ -111,6 +112,7 @@ export default function OwnerCalendar({ ownerEmail }) {
 
   const [schedulesByEmp, setSchedulesByEmp] = useState({});
   const [appointments, setAppointments] = useState([]);
+  const [breaks, setBreaks] = useState([]);
   const [loadingWeek, setLoadingWeek] = useState(false);
   const [weekError, setWeekError] = useState("");
 
@@ -171,6 +173,7 @@ export default function OwnerCalendar({ ownerEmail }) {
     if (targets.length === 0) {
       setSchedulesByEmp({});
       setAppointments([]);
+      setBreaks([]);
       return;
     }
     setLoadingWeek(true);
@@ -178,21 +181,26 @@ export default function OwnerCalendar({ ownerEmail }) {
     try {
       const results = await Promise.all(
         targets.map(async (emp) => {
-          const [sched, appts] = await Promise.all([
+          const [sched, appts, brks] = await Promise.all([
             getEmployeeSchedule(emp.id),
             getEmployeeCalendar(emp.id, weekStartIso),
+            // Breaks are a read-only overlay; if the call fails, still show the appointments.
+            getEmployeeCalendarBreaks(emp.id, weekStartIso).catch(() => []),
           ]);
-          return { empId: String(emp.id), sched, appts };
+          return { empId: String(emp.id), sched, appts, brks };
         })
       );
       const schedMap = {};
       const allAppts = [];
+      const allBreaks = [];
       results.forEach((r) => {
         schedMap[r.empId] = r.sched;
         allAppts.push(...r.appts);
+        allBreaks.push(...r.brks);
       });
       setSchedulesByEmp(schedMap);
       setAppointments(allAppts);
+      setBreaks(allBreaks);
     } catch {
       setWeekError("ownerCal.loadCalendarFailed");
     } finally {
@@ -228,11 +236,15 @@ export default function OwnerCalendar({ ownerEmail }) {
       starts.push(minutesFromIso(a.startTime));
       ends.push(minutesFromIso(a.endTime));
     });
+    breaks.forEach((b) => {
+      starts.push(minutesFromIso(b.startTime));
+      ends.push(minutesFromIso(b.endTime));
+    });
     if (starts.length === 0) return { startMin: 9 * 60, endMin: 18 * 60 };
     const s = Math.floor(Math.min(...starts) / 60) * 60;
     const e = Math.ceil(Math.max(...ends) / 60) * 60;
     return { startMin: s, endMin: Math.max(e, s + 60) };
-  }, [allWorkingHours, appointments]);
+  }, [allWorkingHours, appointments, breaks]);
 
   const pxPerMin = SLOT_PX[granularity] / granularity;
   const gridHeight = (endMin - startMin) * pxPerMin;
@@ -283,7 +295,9 @@ export default function OwnerCalendar({ ownerEmail }) {
     `px-3 py-1.5 text-sm transition-colors ${active ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-50"}`;
 
   return (
-    <div className="max-w-5xl mx-auto">
+    // Wide layout: fills the available width on a laptop and caps on a monitor so day columns have
+    // room to breathe (the grid keeps a min width + horizontal scroll as a fallback on small screens).
+    <div className="w-full max-w-[1600px] mx-auto">
       <div className="mb-6 rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-5">
         <h2 className="text-2xl font-bold text-slate-900">{t("ownerCal.title")}</h2>
         <p className="text-sm text-slate-600 mt-1">{t("ownerCal.subtitle")}</p>
@@ -400,9 +414,10 @@ export default function OwnerCalendar({ ownerEmail }) {
               )}
               {loadingWeek && <p className="text-slate-600 mb-3">{t("ownerCal.loadingWeek")}</p>}
 
-              {/* Grid */}
+              {/* Grid. Week fills the wide layout; Day is capped to a narrow, centered panel so the
+                  single column isn't stretched across the whole width. */}
               <div className="overflow-x-auto">
-                <div className={viewMode === "week" ? "min-w-[56rem]" : "min-w-0"}>
+                <div className={viewMode === "week" ? "min-w-[56rem]" : "max-w-[530px] mx-auto"}>
                   {/* Day headers */}
                   <div className="grid" style={{ gridTemplateColumns }}>
                     <div />
@@ -441,7 +456,15 @@ export default function OwnerCalendar({ ownerEmail }) {
                       const dayIso = toIsoDate(day);
                       const isOpen = openByDay[DOW[day.getDay()]];
                       const isToday = dayIso === todayIso;
-                      const laid = layoutDay(appointments.filter((a) => bucharestDate(a.startTime) === dayIso));
+                      const dayItems = [
+                        ...appointments
+                          .filter((a) => bucharestDate(a.startTime) === dayIso)
+                          .map((a) => ({ ...a, kind: "appointment" })),
+                        ...breaks
+                          .filter((b) => bucharestDate(b.startTime) === dayIso)
+                          .map((b) => ({ ...b, kind: "break" })),
+                      ];
+                      const laid = layoutDay(dayItems);
                       return (
                         <div
                           key={dayIso}
@@ -469,18 +492,46 @@ export default function OwnerCalendar({ ownerEmail }) {
                             const top = (start - startMin) * pxPerMin;
                             const height = Math.max((end - start) * pxPerMin, 22);
                             const widthPct = 100 / colCount;
+                            const left = `calc(${widthPct * col}% + 2px)`;
+                            const width = `calc(${widthPct}% - 4px)`;
+                            const timeRange = `${formatSlotTime(a.startTime)}–${formatSlotTime(a.endTime)}`;
+
+                            // Breaks are read-only here: a muted block the owner can see but not edit
+                            // (employees manage their own breaks). In all-staff view the left accent
+                            // carries the employee's colour so you can still tell whose break it is.
+                            if (a.kind === "break") {
+                              const accent = allStaff ? employeeColor(a.employeeId) : "#94a3b8";
+                              return (
+                                <div
+                                  key={a.id}
+                                  className="absolute rounded-md text-left px-1.5 py-1 overflow-hidden z-10 cursor-default"
+                                  style={{ top, height, left, width, backgroundColor: "#94a3b81f", borderLeft: `3px solid ${accent}` }}
+                                  title={a.reason || t("ownerCal.break")}
+                                >
+                                  <div className="text-xs font-semibold truncate leading-tight text-slate-600">{t("ownerCal.break")}</div>
+                                  <div className="text-[11px] leading-tight text-slate-400">{timeRange}</div>
+                                  {height > 42 && a.reason && (
+                                    <div className="text-[11px] truncate leading-tight text-slate-500 mt-0.5">{a.reason}</div>
+                                  )}
+                                </div>
+                              );
+                            }
+
                             const color = allStaff ? employeeColor(a.employeeId) : SINGLE_COLOR;
+                            const subtitle = a.notes || a.serviceName;
                             return (
                               <button
                                 key={a.id}
                                 type="button"
                                 onClick={() => setSelectedAppt(a)}
-                                className="absolute rounded-md text-white text-left p-1 overflow-hidden transition hover:brightness-95 ring-1 ring-black/5 z-10"
-                                style={{ top, height, left: `calc(${widthPct * col}% + 2px)`, width: `calc(${widthPct}% - 4px)`, backgroundColor: color }}
+                                className="absolute rounded-md text-left px-1.5 py-1 overflow-hidden transition hover:brightness-95 z-10"
+                                style={{ top, height, left, width, backgroundColor: `${color}1f`, borderLeft: `3px solid ${color}` }}
                               >
-                                <div className="text-[10px] leading-tight opacity-90">{formatSlotTime(a.startTime)}</div>
-                                <div className="text-[11px] font-semibold truncate leading-tight">{a.clientName || t("ownerCal.client")}</div>
-                                {height > 42 && <div className="text-[10px] truncate opacity-90 leading-tight">{a.serviceName}</div>}
+                                <div className="text-xs font-semibold truncate leading-tight" style={{ color }}>{a.clientName || t("ownerCal.client")}</div>
+                                <div className="text-[11px] leading-tight text-slate-500">{timeRange}</div>
+                                {height > 42 && subtitle && (
+                                  <div className="text-[11px] truncate leading-tight mt-0.5" style={{ color }}>{subtitle}</div>
+                                )}
                               </button>
                             );
                           })}

@@ -240,7 +240,6 @@ export default function BookingPage() {
                     services={services}
                     selectedServiceId={selectedService?.id}
                     onSelect={handleSelectService}
-                    currency={business.currency}
                   />
                 )}
                 {step === "professional" && (
@@ -301,7 +300,6 @@ export default function BookingPage() {
 
       {showPhoneModal && account && (
         <PhoneVerificationModal
-          accountId={account.id}
           onVerified={() => {
             markPhoneVerified();
             setShowPhoneModal(false);

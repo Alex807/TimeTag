@@ -57,7 +57,7 @@ public class AppointmentServiceImpl implements AppointmentService {
         Service service = serviceRepository.findByIdAndActiveTrue(request.serviceId())
                 .orElseThrow(() -> new ServiceNotFoundException(
                         "Service with id '" + request.serviceId() + "' not found."));
-        Employee employee = employeeRepository.findById(request.employeeId())
+        Employee employee = employeeRepository.findByIdAndActiveTrue(request.employeeId())
                 .orElseThrow(() -> new EmployeeNotFoundException(
                         "Employee with id '" + request.employeeId() + "' not found."));
 
@@ -147,7 +147,10 @@ public class AppointmentServiceImpl implements AppointmentService {
 
     private void ensureSlotIsFree(UUID serviceId, UUID employeeId, Instant start) {
         LocalDate date = start.atZone(ZONE).toLocalDate();
-        AvailableSlotsResponse available = slotService.getAvailableSlots(serviceId, employeeId, date);
+        // Pass a null client + the finest (15-min) grid here: booking only validates the EMPLOYEE's
+        // availability, and any coarser slot the client picked is a subset of the 15-min grid, so it still
+        // matches. The client's own schedule conflict is checked separately below (clearer error).
+        AvailableSlotsResponse available = slotService.getAvailableSlots(serviceId, employeeId, date, null, 15);
         boolean free = available.employees().stream()
                 .filter(employeeSlots -> employeeSlots.employeeId().equals(employeeId))
                 .flatMap(employeeSlots -> employeeSlots.slots().stream())

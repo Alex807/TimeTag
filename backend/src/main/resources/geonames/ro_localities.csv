@@ -1,93 +1,91 @@
 # Romanian localities for the client search location autocomplete.
 # Derived from the GeoNames dataset (https://www.geonames.org/, RO.txt, feature class "P"),
-# licensed CC BY 4.0. Only populated places are kept, trimmed to name,asciiname,population.
-# To regenerate/expand from the full dump (offline, one-off):
-#   awk -F'\t' '$7=="P"{print $2","$3","$15}' RO.txt > ro_localities.csv
-# The lines below are a curated subset (county seats + major towns + a few villages); replace
-# this file with the full awk output for complete national coverage.
-# Format: name,asciiname,population
-București,Bucuresti,1716961
-Cluj-Napoca,Cluj-Napoca,286598
-Timișoara,Timisoara,250849
-Iași,Iasi,271692
-Constanța,Constanta,263688
-Craiova,Craiova,234140
-Brașov,Brasov,237589
-Galați,Galati,217851
-Ploiești,Ploiesti,180539
-Oradea,Oradea,183105
-Brăila,Braila,154686
-Arad,Arad,145078
-Pitești,Pitesti,141275
-Sibiu,Sibiu,134308
-Bacău,Bacau,144307
-Târgu Mureș,Targu Mures,134290
-Baia Mare,Baia Mare,108759
-Buzău,Buzau,103481
-Botoșani,Botosani,106847
-Satu Mare,Satu Mare,102411
-Râmnicu Vâlcea,Ramnicu Valcea,98776
-Suceava,Suceava,84932
-Piatra Neamț,Piatra Neamt,85055
-Drobeta-Turnu Severin,Drobeta-Turnu Severin,86475
-Focșani,Focsani,79315
-Târgu Jiu,Targu Jiu,82504
-Târgoviște,Targoviste,79610
-Bistrița,Bistrita,75076
-Reșița,Resita,73282
-Tulcea,Tulcea,73707
-Slatina,Slatina,70293
-Călărași,Calarasi,65181
-Alba Iulia,Alba Iulia,63536
-Giurgiu,Giurgiu,61353
-Deva,Deva,61123
-Hunedoara,Hunedoara,60525
-Zalău,Zalau,56202
-Sfântu Gheorghe,Sfantu Gheorghe,56006
-Bârlad,Barlad,55837
-Vaslui,Vaslui,55407
-Roman,Roman,50713
-Turda,Turda,47744
-Mediaș,Medias,47204
-Slobozia,Slobozia,45891
-Alexandria,Alexandria,45434
-Voluntari,Voluntari,42944
-Lugoj,Lugoj,40361
-Medgidia,Medgidia,39780
-Onești,Onesti,39172
-Miercurea Ciuc,Miercurea Ciuc,38966
-Sighetu Marmației,Sighetu Marmatiei,37640
-Petroșani,Petrosani,37160
-Mangalia,Mangalia,36364
-Tecuci,Tecuci,34871
-Odorheiu Secuiesc,Odorheiu Secuiesc,34257
-Râmnicu Sărat,Ramnicu Sarat,33843
-Pașcani,Pascani,33745
-Dej,Dej,33497
-Reghin,Reghin,33281
-Câmpina,Campina,32935
-Năvodari,Navodari,32400
-Caracal,Caracal,30954
-Săcele,Sacele,30798
-Făgăraș,Fagaras,30714
-Fetești,Fetesti,30217
-Sebeș,Sebes,27660
-Curtea de Argeș,Curtea de Arges,27359
-Caransebeș,Caransebes,24689
-Roșiori de Vede,Rosiori de Vede,25974
-Fălticeni,Falticeni,25723
-Câmpulung,Campulung,29991
-Aiud,Aiud,22876
-Vatra Dornei,Vatra Dornei,14429
-Sinaia,Sinaia,10410
-Bușteni,Busteni,7973
-Predeal,Predeal,4755
-Mamaia,Mamaia,500
-Otopeni,Otopeni,16438
-Popești-Leordeni,Popesti-Leordeni,21895
-Bragadiru,Bragadiru,17156
-Chitila,Chitila,14184
-Florești,Floresti,22813
-Bran,Bran,5476
-Azuga,Azuga,4185
-Comarnic,Comarnic,11716
+# licensed CC BY 4.0. Only populated places are kept; the county (judet) column is curated so a
+# city search can widen to its county when the city itself has no businesses.
+# Format: name,asciiname,county,population
+# (Parser also accepts the older name,asciiname,population rows — county is then empty.)
+București,Bucuresti,București,1716961
+Cluj-Napoca,Cluj-Napoca,Cluj,286598
+Timișoara,Timisoara,Timiș,250849
+Iași,Iasi,Iași,271692
+Constanța,Constanta,Constanța,263688
+Craiova,Craiova,Dolj,234140
+Brașov,Brasov,Brașov,237589
+Galați,Galati,Galați,217851
+Ploiești,Ploiesti,Prahova,180539
+Oradea,Oradea,Bihor,183105
+Brăila,Braila,Brăila,154686
+Arad,Arad,Arad,145078
+Pitești,Pitesti,Argeș,141275
+Sibiu,Sibiu,Sibiu,134308
+Bacău,Bacau,Bacău,144307
+Târgu Mureș,Targu Mures,Mureș,134290
+Baia Mare,Baia Mare,Maramureș,108759
+Buzău,Buzau,Buzău,103481
+Botoșani,Botosani,Botoșani,106847
+Satu Mare,Satu Mare,Satu Mare,102411
+Râmnicu Vâlcea,Ramnicu Valcea,Vâlcea,98776
+Suceava,Suceava,Suceava,84932
+Piatra Neamț,Piatra Neamt,Neamț,85055
+Drobeta-Turnu Severin,Drobeta-Turnu Severin,Mehedinți,86475
+Focșani,Focsani,Vrancea,79315
+Târgu Jiu,Targu Jiu,Gorj,82504
+Târgoviște,Targoviste,Dâmbovița,79610
+Bistrița,Bistrita,Bistrița-Năsăud,75076
+Reșița,Resita,Caraș-Severin,73282
+Tulcea,Tulcea,Tulcea,73707
+Slatina,Slatina,Olt,70293
+Călărași,Calarasi,Călărași,65181
+Alba Iulia,Alba Iulia,Alba,63536
+Giurgiu,Giurgiu,Giurgiu,61353
+Deva,Deva,Hunedoara,61123
+Hunedoara,Hunedoara,Hunedoara,60525
+Zalău,Zalau,Sălaj,56202
+Sfântu Gheorghe,Sfantu Gheorghe,Covasna,56006
+Bârlad,Barlad,Vaslui,55837
+Vaslui,Vaslui,Vaslui,55407
+Roman,Roman,Neamț,50713
+Turda,Turda,Cluj,47744
+Mediaș,Medias,Sibiu,47204
+Slobozia,Slobozia,Ialomița,45891
+Alexandria,Alexandria,Teleorman,45434
+Voluntari,Voluntari,Ilfov,42944
+Lugoj,Lugoj,Timiș,40361
+Medgidia,Medgidia,Constanța,39780
+Onești,Onesti,Bacău,39172
+Miercurea Ciuc,Miercurea Ciuc,Harghita,38966
+Sighetu Marmației,Sighetu Marmatiei,Maramureș,37640
+Petroșani,Petrosani,Hunedoara,37160
+Mangalia,Mangalia,Constanța,36364
+Tecuci,Tecuci,Galați,34871
+Odorheiu Secuiesc,Odorheiu Secuiesc,Harghita,34257
+Râmnicu Sărat,Ramnicu Sarat,Buzău,33843
+Pașcani,Pascani,Iași,33745
+Dej,Dej,Cluj,33497
+Reghin,Reghin,Mureș,33281
+Câmpina,Campina,Prahova,32935
+Năvodari,Navodari,Constanța,32400
+Caracal,Caracal,Olt,30954
+Săcele,Sacele,Brașov,30798
+Făgăraș,Fagaras,Brașov,30714
+Fetești,Fetesti,Ialomița,30217
+Sebeș,Sebes,Alba,27660
+Curtea de Argeș,Curtea de Arges,Argeș,27359
+Caransebeș,Caransebes,Caraș-Severin,24689
+Roșiori de Vede,Rosiori de Vede,Teleorman,25974
+Fălticeni,Falticeni,Suceava,25723
+Câmpulung,Campulung,Argeș,29991
+Aiud,Aiud,Alba,22876
+Vatra Dornei,Vatra Dornei,Suceava,14429
+Sinaia,Sinaia,Prahova,10410
+Bușteni,Busteni,Prahova,7973
+Predeal,Predeal,Brașov,4755
+Mamaia,Mamaia,Constanța,500
+Otopeni,Otopeni,Ilfov,16438
+Popești-Leordeni,Popesti-Leordeni,Ilfov,21895
+Bragadiru,Bragadiru,Ilfov,17156
+Chitila,Chitila,Ilfov,14184
+Florești,Floresti,Cluj,22813
+Bran,Bran,Brașov,5476
+Azuga,Azuga,Prahova,4185
+Comarnic,Comarnic,Prahova,11716
