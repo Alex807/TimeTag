@@ -1,24 +1,44 @@
 package com.alexburada.TimeTag.registration.notification;
 
+import com.alexburada.TimeTag.email.EmailMessage;
+import com.alexburada.TimeTag.email.EmailSender;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 /**
- * Stub notification service. Wire up a real JavaMailSender here when email is configured.
+ * Builds the app's outgoing emails (subjects/bodies) and hands them to the {@link EmailSender}.
+ * The active sender is chosen by {@code timetag.email.provider}: {@code log} (default) just logs
+ * the message, {@code smtp} sends it for real — so the same call sites work in dev/CI and in a
+ * live demo with no code change.
  */
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class EmailNotificationService {
+
+    /** Single fixed business timezone, matching the rest of the app. */
+    private static final ZoneId ZONE = ZoneId.of("Europe/Bucharest");
+
+    /** Romanian, human-friendly rendering of an appointment time (e.g. "3 iulie 2026, 14:30"). */
+    private static final DateTimeFormatter RO_DATE_TIME =
+            DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm", Locale.of("ro")).withZone(ZONE);
+
+    private final EmailSender emailSender;
 
     /**
      * Notify the business owner that a new employee registration is awaiting approval.
      */
     public void notifyOwnerPendingRegistration(String ownerEmail, String businessName, String employeeName) {
-        log.info("[EMAIL] To: {} | Subject: New employee registration pending approval | " +
-                        "Employee '{}' has submitted a registration for '{}' and is awaiting your approval.",
-                ownerEmail, employeeName, businessName);
+        String subject = "New employee registration pending approval";
+        String body = "Employee '" + employeeName + "' has submitted a registration for '"
+                + businessName + "' and is awaiting your approval.";
+        emailSender.send(new EmailMessage(ownerEmail, subject, body, null, null));
     }
 
     /**
@@ -29,9 +49,10 @@ public class EmailNotificationService {
             log.debug("[EMAIL] Approval notification skipped – no email provided for employee '{}'", employeeName);
             return;
         }
-        log.info("[EMAIL] To: {} | Subject: Your registration at {} has been approved | " +
-                        "Hi {}, your employee registration at '{}' has been approved. Welcome aboard!",
-                employeeEmail, businessName, employeeName, businessName);
+        String subject = "Your registration at " + businessName + " has been approved";
+        String body = "Hi " + employeeName + ", your employee registration at '" + businessName
+                + "' has been approved. Welcome aboard!";
+        emailSender.send(new EmailMessage(employeeEmail, subject, body, null, null));
     }
 
     /**
@@ -42,9 +63,10 @@ public class EmailNotificationService {
             log.debug("[EMAIL] Rejection notification skipped – no email provided for employee '{}'", employeeName);
             return;
         }
-        log.info("[EMAIL] To: {} | Subject: Your registration at {} was not approved | " +
-                        "Hi {}, unfortunately your employee registration at '{}' was not approved.",
-                employeeEmail, businessName, employeeName, businessName);
+        String subject = "Your registration at " + businessName + " was not approved";
+        String body = "Hi " + employeeName + ", unfortunately your employee registration at '"
+                + businessName + "' was not approved.";
+        emailSender.send(new EmailMessage(employeeEmail, subject, body, null, null));
     }
 
     /**
@@ -54,9 +76,9 @@ public class EmailNotificationService {
         if (clientEmail == null || clientEmail.isBlank()) {
             return;
         }
-        log.info("[EMAIL] To: {} | Subject: Booking confirmed at {} | " +
-                        "Your '{}' on {} is confirmed.",
-                clientEmail, businessName, serviceName, startTime);
+        String subject = "Booking confirmed at " + businessName;
+        String body = "Your '" + serviceName + "' on " + startTime + " is confirmed.";
+        emailSender.send(new EmailMessage(clientEmail, subject, body, null, null));
     }
 
     /**
@@ -66,9 +88,42 @@ public class EmailNotificationService {
         if (clientEmail == null || clientEmail.isBlank()) {
             return;
         }
-        log.info("[EMAIL] To: {} | Subject: Booking cancelled at {} | " +
-                        "Your '{}' on {} was cancelled.",
-                clientEmail, businessName, serviceName, startTime);
+        String subject = "Booking cancelled at " + businessName;
+        String body = "Your '" + serviceName + "' on " + startTime + " was cancelled.";
+        emailSender.send(new EmailMessage(clientEmail, subject, body, null, null));
+    }
+
+    /**
+     * Remind the client of an upcoming appointment (Romanian, plain text). The employee who owns the
+     * appointment is shown as the sender's display name and set as Reply-To, so the client can reply
+     * straight to them (the actual From stays the configured account). Triggered manually by the
+     * employee from their dashboard.
+     */
+    public void notifyClientAppointmentReminder(String clientEmail, String clientName, String businessName,
+                                                String serviceName, Instant startTime,
+                                                String employeeName, String replyToEmail) {
+        if (clientEmail == null || clientEmail.isBlank()) {
+            return;
+        }
+        boolean hasEmployee = employeeName != null && !employeeName.isBlank();
+        String greeting = (clientName == null || clientName.isBlank()) ? "Bună," : "Bună, " + clientName + ",";
+        String signature = hasEmployee ? employeeName + ", " + businessName : "Echipa " + businessName;
+        String fromName = hasEmployee ? employeeName + " · " + businessName : businessName;
+
+        String subject = "Reamintire: programarea ta la " + businessName;
+        String body = """
+                %s
+
+                Îți reamintim de programarea ta:
+                  • Serviciu: %s
+                  • Unde: %s
+                  • Când: %s (ora României)
+
+                Dacă nu mai poți ajunge, te rugăm să anulezi din contul tău.
+
+                Numai bine,
+                %s""".formatted(greeting, serviceName, businessName, RO_DATE_TIME.format(startTime), signature);
+
+        emailSender.send(new EmailMessage(clientEmail, subject, body, replyToEmail, fromName));
     }
 }
-

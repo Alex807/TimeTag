@@ -1,9 +1,11 @@
 package com.alexburada.TimeTag.employee.service;
 
 import com.alexburada.TimeTag.appointment.dto.OwnerAppointmentResponse;
+import com.alexburada.TimeTag.appointment.dto.ReminderResponse;
 import com.alexburada.TimeTag.appointment.enums.AppointmentStatus;
 import com.alexburada.TimeTag.appointment.mapper.AppointmentMapper;
 import com.alexburada.TimeTag.appointment.repository.AppointmentRepository;
+import com.alexburada.TimeTag.appointment.service.AppointmentReminderService;
 import com.alexburada.TimeTag.availability.dto.WorkingHoursResponse;
 import com.alexburada.TimeTag.availability.entity.WorkingHours;
 import com.alexburada.TimeTag.availability.mapper.WorkingHoursMapper;
@@ -43,6 +45,7 @@ public class EmployeeSelfServiceImpl implements EmployeeSelfService {
     private final AppointmentRepository appointmentRepository;
     private final AppointmentMapper appointmentMapper;
     private final BreakService breakService;
+    private final AppointmentReminderService appointmentReminderService;
 
     @Override
     @Transactional(readOnly = true)
@@ -72,6 +75,12 @@ public class EmployeeSelfServiceImpl implements EmployeeSelfService {
                 .findCalendarAppointments(employeeId, AppointmentStatus.CONFIRMED, from, to).stream()
                 .map(appointmentMapper::toOwnerResponse)
                 .toList();
+    }
+
+    @Override
+    public ReminderResponse sendAppointmentReminder(String email, UUID employeeId, UUID appointmentId) {
+        verifyOwnership(email, employeeId);
+        return appointmentReminderService.sendReminder(employeeId, appointmentId);
     }
 
     @Override

@@ -280,7 +280,7 @@ class AppointmentServiceTest {
                 .status(AppointmentStatus.CONFIRMED).startTime(start).endTime(start.plusSeconds(1800)).build();
         OwnerAppointmentResponse resp = new OwnerAppointmentResponse(
                 appt.getId(), employeeId, "Bob", "bob@example.com", "Haircut",
-                start, start.plusSeconds(1800), AppointmentStatus.CONFIRMED, null);
+                start, start.plusSeconds(1800), AppointmentStatus.CONFIRMED, null, null);
 
         when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
         when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));

@@ -835,6 +835,34 @@
     "en": "Could not remove the break. Please try again.",
     "ro": "Pauza nu a putut fi eliminată. Încearcă din nou."
   },
+  "empDash.sendReminder": {
+    "en": "Send reminder",
+    "ro": "Trimite reamintire"
+  },
+  "empDash.resendReminder": {
+    "en": "Resend",
+    "ro": "Retrimite"
+  },
+  "empDash.sendingReminder": {
+    "en": "Sending…",
+    "ro": "Se trimite…"
+  },
+  "empDash.reminded": {
+    "en": "Reminded",
+    "ro": "Reamintit"
+  },
+  "empDash.reminderNotAllowed": {
+    "en": "This appointment can't be reminded (only upcoming, confirmed ones).",
+    "ro": "Această programare nu poate fi reamintită (doar cele viitoare, confirmate)."
+  },
+  "empDash.reminderSendFailed": {
+    "en": "The email couldn't be sent. Please try again.",
+    "ro": "Emailul nu a putut fi trimis. Încearcă din nou."
+  },
+  "empDash.reminderFailed": {
+    "en": "Could not send the reminder. Please try again.",
+    "ro": "Reamintirea nu a putut fi trimisă. Încearcă din nou."
+  },
   "appt.noUpcoming": {
     "en": "No upcoming appointments.",
     "ro": "Nicio programare viitoare."

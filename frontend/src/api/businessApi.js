@@ -367,7 +367,7 @@ export const getMyEmployeeWorkingHours = async (employeeId) => {
 export const getMyEmployeeAppointments = async (employeeId, weekStart) => {
   // weekStart: "YYYY-MM-DD" (a Monday)
   const response = await api.get("/employees/me/appointments", { params: { employeeId, weekStart } });
-  return response.data; // [{ id, employeeId, clientName, clientEmail, serviceName, startTime, endTime, status, notes }]
+  return response.data; // [{ id, employeeId, clientName, clientEmail, serviceName, startTime, endTime, status, notes, reminderSentAt }]
 };
 
 export const getMyEmployeeBreaks = async (employeeId, weekStart) => {
@@ -383,4 +383,10 @@ export const createMyEmployeeBreak = async (employeeId, { startTime, endTime, re
 
 export const deleteMyEmployeeBreak = async (employeeId, breakId) => {
   await api.delete(`/employees/me/breaks/${breakId}`, { params: { employeeId } });
+};
+
+export const sendMyEmployeeAppointmentReminder = async (employeeId, appointmentId) => {
+  // Emails the client a reminder for this appointment (the employee owns it). Returns { sentAt }.
+  const response = await api.post(`/employees/me/appointments/${appointmentId}/reminder`, null, { params: { employeeId } });
+  return response.data;
 };

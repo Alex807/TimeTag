@@ -10,6 +10,7 @@ import {
   getMyEmployeeBreaks,
   createMyEmployeeBreak,
   deleteMyEmployeeBreak,
+  sendMyEmployeeAppointmentReminder,
 } from "../api/businessApi";
 import { formatDateLong, weekdayShort } from "../utils/format";
 
@@ -65,6 +66,7 @@ export default function EmployeeDashboardPage() {
   const [workingHours, setWorkingHours] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [reminderBusyId, setReminderBusyId] = useState(""); // appointment id currently being reminded
 
   // Add-break form.
   const [formDay, setFormDay] = useState(toYMD(weekStart));
@@ -172,6 +174,25 @@ export default function EmployeeDashboardPage() {
       await loadData();
     } catch {
       setError("empDash.deleteBreakFailed");
+    }
+  };
+
+  const handleSendReminder = async (appt) => {
+    setError("");
+    setReminderBusyId(appt.id);
+    try {
+      const res = await sendMyEmployeeAppointmentReminder(selectedEmployeeId, appt.id);
+      // Optimistically mark this appointment as reminded (re-sends stay allowed).
+      setAppointments((prev) =>
+        prev.map((a) => (a.id === appt.id ? { ...a, reminderSentAt: res.sentAt } : a))
+      );
+    } catch (err) {
+      const status = err.response?.status;
+      if (status === 409) setError("empDash.reminderNotAllowed");
+      else if (status === 502) setError("empDash.reminderSendFailed");
+      else setError("empDash.reminderFailed");
+    } finally {
+      setReminderBusyId("");
     }
   };
 
@@ -327,13 +348,33 @@ export default function EmployeeDashboardPage() {
                       <p className="text-sm text-slate-400">{t("empDash.nothing")}</p>
                     ) : (
                       <>
-                        {dayAppts.map((a) => (
-                          <div key={a.id} className="flex items-center gap-3 text-sm">
-                            <span className="w-24 shrink-0 tabular-nums text-slate-700">{hhmm(a.startTime, language)}–{hhmm(a.endTime, language)}</span>
-                            <span className="px-2 py-0.5 rounded-full text-xs bg-blue-50 text-blue-700 border border-blue-200">{t("empDash.appointment")}</span>
-                            <span className="text-slate-800 truncate">{a.serviceName} · {a.clientName}</span>
-                          </div>
-                        ))}
+                        {dayAppts.map((a) => {
+                          const isUpcoming = new Date(a.startTime) > new Date();
+                          return (
+                            <div key={a.id} className="flex items-center gap-3 text-sm">
+                              <span className="w-24 shrink-0 tabular-nums text-slate-700">{hhmm(a.startTime, language)}–{hhmm(a.endTime, language)}</span>
+                              <span className="px-2 py-0.5 rounded-full text-xs bg-blue-50 text-blue-700 border border-blue-200">{t("empDash.appointment")}</span>
+                              <span className="text-slate-800 truncate flex-1">{a.serviceName} · {a.clientName}</span>
+                              {a.reminderSentAt && (
+                                <span className="shrink-0 text-xs text-emerald-600">✓ {t("empDash.reminded")}</span>
+                              )}
+                              {isUpcoming && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleSendReminder(a)}
+                                  disabled={reminderBusyId === a.id}
+                                  className="shrink-0 px-2 py-1 text-xs rounded-md border border-blue-200 text-blue-700 hover:bg-blue-50 transition-colors disabled:opacity-50"
+                                >
+                                  {reminderBusyId === a.id
+                                    ? t("empDash.sendingReminder")
+                                    : a.reminderSentAt
+                                      ? t("empDash.resendReminder")
+                                      : t("empDash.sendReminder")}
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })}
                         {dayBreaks.map((b) => (
                           <div key={b.id} className="flex items-center gap-3 text-sm">
                             <span className="w-24 shrink-0 tabular-nums text-slate-700">{hhmm(b.startTime, language)}–{hhmm(b.endTime, language)}</span>

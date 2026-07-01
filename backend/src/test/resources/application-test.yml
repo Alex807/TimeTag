@@ -20,3 +20,8 @@ cloudinary:
 
 google:
   client-id: test-client-id
+
+timetag:
+  email:
+    # Pin the log sender for tests so no stray EMAIL_PROVIDER env var can trigger a real send.
+    provider: log

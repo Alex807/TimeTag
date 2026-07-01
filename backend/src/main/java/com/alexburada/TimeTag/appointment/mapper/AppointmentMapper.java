@@ -65,7 +65,8 @@ public class AppointmentMapper {
                 appointment.getStartTime(),
                 appointment.getEndTime(),
                 appointment.getStatus(),
-                appointment.getNotes()
+                appointment.getNotes(),
+                appointment.getReminderSentAt()
         );
     }
 }

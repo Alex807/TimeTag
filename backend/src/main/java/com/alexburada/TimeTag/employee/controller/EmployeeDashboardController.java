@@ -1,6 +1,7 @@
 package com.alexburada.TimeTag.employee.controller;
 
 import com.alexburada.TimeTag.appointment.dto.OwnerAppointmentResponse;
+import com.alexburada.TimeTag.appointment.dto.ReminderResponse;
 import com.alexburada.TimeTag.availability.dto.WorkingHoursResponse;
 import com.alexburada.TimeTag.breaks.dto.BreakResponse;
 import com.alexburada.TimeTag.breaks.dto.CreateBreakRequest;
@@ -54,6 +55,15 @@ public class EmployeeDashboardController {
             @RequestParam UUID employeeId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate weekStart) {
         return ResponseEntity.ok(employeeSelfService.getMyAppointments(user.email(), employeeId, weekStart));
+    }
+
+    /** POST /api/v1/employees/me/appointments/{appointmentId}/reminder?employeeId= — email the client a reminder. */
+    @PostMapping("/appointments/{appointmentId}/reminder")
+    public ResponseEntity<ReminderResponse> sendAppointmentReminder(
+            @AuthenticationPrincipal AuthenticatedUser user,
+            @RequestParam UUID employeeId,
+            @PathVariable UUID appointmentId) {
+        return ResponseEntity.ok(employeeSelfService.sendAppointmentReminder(user.email(), employeeId, appointmentId));
     }
 
     /** GET /api/v1/employees/me/breaks?employeeId=&weekStart=YYYY-MM-DD — breaks overlapping that week. */

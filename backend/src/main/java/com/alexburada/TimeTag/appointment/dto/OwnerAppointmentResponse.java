@@ -18,5 +18,6 @@ public record OwnerAppointmentResponse(
         Instant startTime,
         Instant endTime,
         AppointmentStatus status,
-        String notes
+        String notes,
+        Instant reminderSentAt
 ) {}
