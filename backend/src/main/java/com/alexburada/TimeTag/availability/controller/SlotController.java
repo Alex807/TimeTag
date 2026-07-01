@@ -2,9 +2,11 @@ package com.alexburada.TimeTag.availability.controller;
 
 import com.alexburada.TimeTag.availability.dto.AvailableSlotsResponse;
 import com.alexburada.TimeTag.availability.service.SlotService;
+import com.alexburada.TimeTag.security.AuthenticatedUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,14 +26,18 @@ public class SlotController {
     /**
      * GET /api/v1/services/{serviceId}/available-slots?date=YYYY-MM-DD&employeeId=...
      * Bookable start times for the service on the given date (optionally narrowed to one employee).
-     * Authenticated: any logged-in user (e.g. a client) may read availability.
+     * Authenticated: any logged-in user (e.g. a client) may read availability. The caller's own
+     * confirmed appointments (at any business) are excluded from the offered slots.
      */
     @GetMapping
     public ResponseEntity<AvailableSlotsResponse> getAvailableSlots(
             @PathVariable UUID serviceId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-            @RequestParam(required = false) UUID employeeId
+            @RequestParam(required = false) UUID employeeId,
+            @RequestParam(required = false, defaultValue = "15") int granularity,
+            @AuthenticationPrincipal AuthenticatedUser user
     ) {
-        return ResponseEntity.ok(slotService.getAvailableSlots(serviceId, employeeId, date));
+        String clientEmail = (user != null) ? user.email() : null;
+        return ResponseEntity.ok(slotService.getAvailableSlots(serviceId, employeeId, date, clientEmail, granularity));
     }
 }

@@ -117,8 +117,8 @@ class CatalogSearchIntegrationTest {
     void search_noAuthHeader_returnsResults() throws Exception {
         mockMvc.perform(get("/api/v1/search/services").param("q", "tuns"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].business.businessName").value("Cluj Cuts"));
+                .andExpect(jsonPath("$.results.length()").value(1))
+                .andExpect(jsonPath("$.results[0].business.businessName").value("Cluj Cuts"));
     }
 
     @Test
@@ -165,11 +165,22 @@ class CatalogSearchIntegrationTest {
     void search_locationExactMatch_isCaseInsensitive() throws Exception {
         mockMvc.perform(get("/api/v1/search/services").param("location", "cluj-napoca"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1));
+                .andExpect(jsonPath("$.results.length()").value(1));
 
         mockMvc.perform(get("/api/v1/search/services").param("location", "Bucuresti"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(jsonPath("$.results.length()").value(0));
+    }
+
+    @Test
+    void search_cityWithNoBusinesses_widensToItsCounty() throws Exception {
+        // "Turda" (Cluj county) has no business of its own, but "Cluj Cuts" (Cluj-Napoca) is in the
+        // same county — the search widens to the county and flags it via widenedCounty.
+        mockMvc.perform(get("/api/v1/search/services").param("location", "Turda"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.results.length()").value(1))
+                .andExpect(jsonPath("$.results[0].business.businessName").value("Cluj Cuts"))
+                .andExpect(jsonPath("$.widenedCounty").value("Cluj"));
     }
 
     // ── Free-text matching (name OR category) ────────────────────────────────────
@@ -180,8 +191,8 @@ class CatalogSearchIntegrationTest {
         // but it matches the HAIR category, so the service is still found.
         mockMvc.perform(get("/api/v1/search/services").param("q", "hair"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].business.businessName").value("Cluj Cuts"));
+                .andExpect(jsonPath("$.results.length()").value(1))
+                .andExpect(jsonPath("$.results[0].business.businessName").value("Cluj Cuts"));
     }
 
     @Test
@@ -189,7 +200,7 @@ class CatalogSearchIntegrationTest {
         // "massage" matches neither the name "Tuns barbati" nor the HAIR category.
         mockMvc.perform(get("/api/v1/search/services").param("q", "massage"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(jsonPath("$.results.length()").value(0));
     }
 
     // ── Working-hours overlap (the core time filter) ─────────────────────────────
@@ -199,7 +210,7 @@ class CatalogSearchIntegrationTest {
         mockMvc.perform(get("/api/v1/search/services")
                         .param("date", MONDAY).param("from", "10:00").param("to", "11:00"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1));
+                .andExpect(jsonPath("$.results.length()").value(1));
     }
 
     @Test
@@ -207,7 +218,7 @@ class CatalogSearchIntegrationTest {
         mockMvc.perform(get("/api/v1/search/services")
                         .param("date", MONDAY).param("from", "18:00").param("to", "19:00"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(jsonPath("$.results.length()").value(0));
     }
 
     @Test
@@ -215,14 +226,14 @@ class CatalogSearchIntegrationTest {
         mockMvc.perform(get("/api/v1/search/services")
                         .param("date", TUESDAY).param("from", "10:00").param("to", "11:00"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(jsonPath("$.results.length()").value(0));
     }
 
     @Test
     void search_anyTime_ignoresWorkingHours() throws Exception {
         mockMvc.perform(get("/api/v1/search/services").param("q", "tuns"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1));
+                .andExpect(jsonPath("$.results.length()").value(1));
     }
 
     @Test
@@ -252,12 +263,12 @@ class CatalogSearchIntegrationTest {
         // Any-time search finds it...
         mockMvc.perform(get("/api/v1/search/services").param("q", "vopsit"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1));
+                .andExpect(jsonPath("$.results.length()").value(1));
 
         // ...but a time-windowed search excludes it (no assigned employee works then).
         mockMvc.perform(get("/api/v1/search/services")
                         .param("q", "vopsit").param("date", MONDAY).param("from", "10:00").param("to", "11:00"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(jsonPath("$.results.length()").value(0));
     }
 }

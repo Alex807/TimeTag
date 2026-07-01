@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
 import { useAuth } from "../context/AuthContext";
@@ -17,6 +17,11 @@ export default function ClientPage() {
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+
+  // Employees have their own dashboard as their home; send them there from the client landing.
+  useEffect(() => {
+    if (account?.role === "EMPLOYEE") navigate("/employee", { replace: true });
+  }, [account?.role, navigate]);
 
   // Prefer the edited profile name/avatar; fall back to the Google identity.
   const displayName = (account?.firstName || account?.lastName)

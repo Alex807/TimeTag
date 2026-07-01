@@ -1,9 +1,9 @@
 package com.alexburada.TimeTag.offering.controller;
 
-import com.alexburada.TimeTag.offering.dto.BusinessSearchResultResponse;
 import com.alexburada.TimeTag.offering.dto.CategoryResponse;
 import com.alexburada.TimeTag.offering.dto.ProfessionalResponse;
 import com.alexburada.TimeTag.offering.dto.ServiceResponse;
+import com.alexburada.TimeTag.offering.dto.ServiceSearchResponse;
 import com.alexburada.TimeTag.offering.enums.ServiceCategory;
 import com.alexburada.TimeTag.offering.service.OfferingService;
 import lombok.RequiredArgsConstructor;
@@ -37,7 +37,7 @@ public class CatalogController {
      * params (or sending {@code date} only) means "any time".
      */
     @GetMapping("/api/v1/search/services")
-    public ResponseEntity<List<BusinessSearchResultResponse>> searchServices(
+    public ResponseEntity<ServiceSearchResponse> searchServices(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) ServiceCategory category,
             @RequestParam(required = false) String location,

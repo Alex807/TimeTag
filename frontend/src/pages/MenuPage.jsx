@@ -28,6 +28,11 @@ export default function MenuPage() {
     }
   }, [token, navigate]);
 
+  // The owner workspace isn't for employees — send them to their own dashboard.
+  useEffect(() => {
+    if (account?.role === "EMPLOYEE") navigate("/employee", { replace: true });
+  }, [account?.role, navigate]);
+
   useEffect(() => {
     const requestedView = searchParams.get("view");
     if (!requestedView) return;

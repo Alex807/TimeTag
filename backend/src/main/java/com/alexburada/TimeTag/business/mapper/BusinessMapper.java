@@ -7,6 +7,7 @@ import com.alexburada.TimeTag.business.dto.BusinessSummaryResponse;
 import com.alexburada.TimeTag.business.dto.BusinessUpdateRequest;
 import com.alexburada.TimeTag.business.entity.Address;
 import com.alexburada.TimeTag.business.entity.Business;
+import com.alexburada.TimeTag.business.entity.Coordinates;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -64,12 +65,15 @@ public class BusinessMapper {
     }
 
     public BusinessSummaryResponse toSummary(Business business) {
+        Coordinates coordinates = business.getCoordinates();
         return new BusinessSummaryResponse(
                 business.getId(),
                 business.getBusinessName(),
                 business.getBusinessLogo(),
                 business.getBusinessCategory(),
-                toAddressDto(business.getPhysicalAddress())
+                toAddressDto(business.getPhysicalAddress()),
+                coordinates != null ? coordinates.getLatitude() : null,
+                coordinates != null ? coordinates.getLongitude() : null
         );
     }
 

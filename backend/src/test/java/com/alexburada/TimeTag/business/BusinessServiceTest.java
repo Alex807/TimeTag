@@ -1,6 +1,9 @@
 package com.alexburada.TimeTag.business;
 
+import com.alexburada.TimeTag.business.dto.AddressDto;
+import com.alexburada.TimeTag.business.dto.BusinessRegistrationRequest;
 import com.alexburada.TimeTag.business.dto.BusinessSummaryResponse;
+import com.alexburada.TimeTag.business.entity.Address;
 import com.alexburada.TimeTag.business.entity.Business;
 import com.alexburada.TimeTag.business.enums.BusinessCategory;
 import com.alexburada.TimeTag.business.mapper.BusinessMapper;
@@ -8,6 +11,8 @@ import com.alexburada.TimeTag.business.repository.BusinessRepository;
 import com.alexburada.TimeTag.business.service.BusinessServiceImpl;
 import com.alexburada.TimeTag.exception.BusinessNotFoundException;
 import com.alexburada.TimeTag.exception.BusinessOwnershipException;
+import com.alexburada.TimeTag.geocoding.GeoLocation;
+import com.alexburada.TimeTag.geocoding.GeocodingService;
 import com.alexburada.TimeTag.registration.entity.Employee;
 import com.alexburada.TimeTag.registration.repository.EmployeeRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,6 +28,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -34,6 +40,8 @@ class BusinessServiceTest {
     private BusinessMapper businessMapper;
     @Mock
     private EmployeeRepository employeeRepository;
+    @Mock
+    private GeocodingService geocodingService;
 
     @InjectMocks
     private BusinessServiceImpl service;
@@ -59,7 +67,7 @@ class BusinessServiceTest {
     @Test
     void getBusinessSummary_succeeds() {
         BusinessSummaryResponse summary = new BusinessSummaryResponse(
-                businessId, "Acme Salon", null, BusinessCategory.BEAUTY, null);
+                businessId, "Acme Salon", null, BusinessCategory.BEAUTY, null, null, null);
         when(businessRepository.findByIdAndActiveTrue(businessId)).thenReturn(Optional.of(business));
         when(businessMapper.toSummary(business)).thenReturn(summary);
 
@@ -121,5 +129,57 @@ class BusinessServiceTest {
 
         assertThatThrownBy(() -> service.deleteBusiness(businessId, OWNER))
                 .isInstanceOf(BusinessNotFoundException.class);
+    }
+
+    @Test
+    void registerBusiness_geocodesAndStoresCoordinates() {
+        BusinessRegistrationRequest request = new BusinessRegistrationRequest(
+                "Acme Salon", null, BusinessCategory.BEAUTY, null, null,
+                "contact@acme.com", "0700000000",
+                new AddressDto("Strada Memorandumului", 10, "Cluj-Napoca", "400114", "Cluj"));
+        Business entity = Business.builder()
+                .ownerEmail(OWNER).businessName("Acme Salon").primaryEmail("contact@acme.com")
+                .primaryPhoneNumber("0700000000").businessCategory(BusinessCategory.BEAUTY)
+                .physicalAddress(Address.builder()
+                        .streetName("Strada Memorandumului").streetNumber(10)
+                        .city("Cluj-Napoca").zipCode("400114").district("Cluj").build())
+                .build();
+
+        when(businessRepository.existsByPrimaryEmail("contact@acme.com")).thenReturn(false);
+        when(businessMapper.toEntity(request, OWNER)).thenReturn(entity);
+        when(geocodingService.geocode(anyString())).thenReturn(Optional.of(new GeoLocation(46.77, 23.59)));
+        when(businessRepository.save(entity)).thenReturn(entity);
+
+        service.registerBusiness(request, OWNER);
+
+        // The address was geocoded and the coordinates stored on the entity before it was saved.
+        assertThat(entity.getCoordinates()).isNotNull();
+        assertThat(entity.getCoordinates().getLatitude()).isEqualTo(46.77);
+        assertThat(entity.getCoordinates().getLongitude()).isEqualTo(23.59);
+    }
+
+    @Test
+    void registerBusiness_geocodeFails_savesWithoutCoordinates() {
+        BusinessRegistrationRequest request = new BusinessRegistrationRequest(
+                "Acme Salon", null, BusinessCategory.BEAUTY, null, null,
+                "contact@acme.com", "0700000000",
+                new AddressDto("Nowhere", 1, "Void", "000000", "Void"));
+        Business entity = Business.builder()
+                .ownerEmail(OWNER).businessName("Acme Salon").primaryEmail("contact@acme.com")
+                .primaryPhoneNumber("0700000000").businessCategory(BusinessCategory.BEAUTY)
+                .physicalAddress(Address.builder()
+                        .streetName("Nowhere").streetNumber(1).city("Void").zipCode("000000").district("Void").build())
+                .build();
+
+        when(businessRepository.existsByPrimaryEmail("contact@acme.com")).thenReturn(false);
+        when(businessMapper.toEntity(request, OWNER)).thenReturn(entity);
+        when(geocodingService.geocode(anyString())).thenReturn(Optional.empty());
+        when(businessRepository.save(entity)).thenReturn(entity);
+
+        service.registerBusiness(request, OWNER);
+
+        // A failed geocode leaves coordinates null, but the business still saves.
+        assertThat(entity.getCoordinates()).isNull();
+        verify(businessRepository).save(entity);
     }
 }

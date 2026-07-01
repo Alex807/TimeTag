@@ -23,6 +23,15 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
             UUID employeeId, AppointmentStatus status, Instant from, Instant to);
 
     /**
+     * A client's own appointments of a status that OVERLAP the window [from, to) — across ALL
+     * businesses. The slot engine uses this (with CONFIRMED) to hide times the client is already
+     * booked, even at another business. Overlap: startTime &lt; to AND endTime &gt; from (so the
+     * parameters are the window END first, then its START).
+     */
+    List<Appointment> findByClientEmailIgnoreCaseAndStatusAndStartTimeLessThanAndEndTimeGreaterThan(
+            String clientEmail, AppointmentStatus status, Instant to, Instant from);
+
+    /**
      * A client's own appointments, newest first. The business/service/employee are fetched in the
      * same query (@EntityGraph) so the mapper can read their names without an N+1.
      */
@@ -65,4 +74,12 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
             @Param("status") AppointmentStatus status,
             @Param("start") Instant start,
             @Param("end") Instant end);
+
+    /**
+     * How many of an employee's appointments (of the given status) overlap the window [start, end):
+     * existing.start &lt; end AND existing.end &gt; start. Note the parameter order mirrors that test —
+     * pass the window end first, then its start. Used to stop a break overlapping a confirmed booking.
+     */
+    long countByEmployee_IdAndStatusAndStartTimeLessThanAndEndTimeGreaterThan(
+            UUID employeeId, AppointmentStatus status, Instant end, Instant start);
 }

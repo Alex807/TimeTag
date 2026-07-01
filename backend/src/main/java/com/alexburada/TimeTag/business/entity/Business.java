@@ -75,6 +75,18 @@ public class Business {
     })
     private Address physicalAddress;
 
+    /**
+     * Geocoded location (WGS84), resolved from the address at registration/update via OpenStreetMap.
+     * Nullable — geocoding is best-effort, so a business may have an address but no coordinates (in
+     * which case the client map simply isn't shown).
+     */
+    @Embedded
+    @AttributeOverrides({
+            @AttributeOverride(name = "latitude",  column = @Column(name = "location_latitude")),
+            @AttributeOverride(name = "longitude", column = @Column(name = "location_longitude"))
+    })
+    private Coordinates coordinates;
+
     // ── Audit ─────────────────────────────────────────────────────────────────
 
     /**

@@ -47,6 +47,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -124,7 +125,7 @@ class AppointmentServiceTest {
 
         when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
         when(employeeRepository.findByIdAndActiveTrue(employeeId)).thenReturn(Optional.of(employee));
-        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class)))
+        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class), isNull(), eq(15)))
                 .thenReturn(slotsFor(List.of(start)));
         when(appointmentRepository.countClientOverlapping(
                 eq(CLIENT_EMAIL), eq(AppointmentStatus.CONFIRMED), any(), any())).thenReturn(0L);
@@ -163,7 +164,7 @@ class AppointmentServiceTest {
     void createAppointment_employeeNotQualified_propagates() {
         when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
         when(employeeRepository.findByIdAndActiveTrue(employeeId)).thenReturn(Optional.of(employee));
-        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class)))
+        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class), isNull(), eq(15)))
                 .thenThrow(new EmployeeNotQualifiedException("not qualified"));
 
         assertThatThrownBy(() -> appointmentService.createAppointment(request, CLIENT_EMAIL, CLIENT_NAME))
@@ -176,7 +177,7 @@ class AppointmentServiceTest {
         when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
         when(employeeRepository.findByIdAndActiveTrue(employeeId)).thenReturn(Optional.of(employee));
         // The requested start is not among the employee's free slots.
-        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class)))
+        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class), isNull(), eq(15)))
                 .thenReturn(slotsFor(List.of()));
 
         assertThatThrownBy(() -> appointmentService.createAppointment(request, CLIENT_EMAIL, CLIENT_NAME))
@@ -189,7 +190,7 @@ class AppointmentServiceTest {
     void createAppointment_clientHasOverlappingAppointment_throwsConflict() {
         when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
         when(employeeRepository.findByIdAndActiveTrue(employeeId)).thenReturn(Optional.of(employee));
-        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class)))
+        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class), isNull(), eq(15)))
                 .thenReturn(slotsFor(List.of(start)));
         // Client already booked elsewhere at this time.
         when(appointmentRepository.countClientOverlapping(

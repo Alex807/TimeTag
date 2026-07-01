@@ -8,6 +8,7 @@ import com.alexburada.TimeTag.exception.BusinessOwnershipException;
 import com.alexburada.TimeTag.exception.EmployeeNotFoundException;
 import com.alexburada.TimeTag.exception.EmployeeServiceMismatchException;
 import com.alexburada.TimeTag.exception.ServiceNotFoundException;
+import com.alexburada.TimeTag.location.service.LocationService;
 import com.alexburada.TimeTag.offering.dto.AssignEmployeeRequest;
 import com.alexburada.TimeTag.offering.dto.AssignedEmployeeResponse;
 import com.alexburada.TimeTag.offering.dto.BusinessSearchResultResponse;
@@ -15,6 +16,7 @@ import com.alexburada.TimeTag.offering.dto.CategoryResponse;
 import com.alexburada.TimeTag.offering.dto.ProfessionalResponse;
 import com.alexburada.TimeTag.offering.dto.ServiceCreateRequest;
 import com.alexburada.TimeTag.offering.dto.ServiceResponse;
+import com.alexburada.TimeTag.offering.dto.ServiceSearchResponse;
 import com.alexburada.TimeTag.offering.dto.ServiceUpdateRequest;
 import com.alexburada.TimeTag.offering.entity.EmployeeService;
 import com.alexburada.TimeTag.offering.entity.Service;
@@ -52,6 +54,7 @@ public class OfferingServiceImpl implements OfferingService {
     private final EmployeeServiceRepository employeeServiceRepository;
     private final EmployeeRepository employeeRepository;
     private final BusinessMapper businessMapper;
+    private final LocationService locationService;
 
     @Override
     public ServiceResponse createService(ServiceCreateRequest request, String ownerEmail) {
@@ -143,26 +146,52 @@ public class OfferingServiceImpl implements OfferingService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<BusinessSearchResultResponse> searchServices(String query, ServiceCategory category, String location,
-                                                             LocalDate date, LocalTime from, LocalTime to) {
+    public ServiceSearchResponse searchServices(String query, ServiceCategory category, String location,
+                                                LocalDate date, LocalTime from, LocalTime to) {
         String q = blankToNull(query);
         String city = blankToNull(location);
         // Free text matches loosely: besides the service name, it also matches by category, so typing
         // e.g. "massage" surfaces MASSAGE services even when the owner named one "Masaj suedez".
         List<ServiceCategory> qCats = matchingCategories(q);
 
-        // "Any time" = no date, or a date with no from/to window: skip the availability filter.
-        List<Service> matches;
-        if (date == null || (from == null && to == null)) {
-            matches = serviceRepository.searchActiveServices(q, category, qCats, city);
-        } else {
-            DayOfWeek dow = date.getDayOfWeek();
-            LocalTime windowStart = (from != null) ? from : LocalTime.MIN;
-            LocalTime windowEnd = (to != null) ? to : LocalTime.MAX;
-            matches = serviceRepository.searchActiveServicesAvailable(q, category, qCats, city, dow, windowStart, windowEnd);
+        // First, the exact-city search.
+        List<Service> matches = runSearch(q, category, qCats, city, null, date, from, to);
+        String widenedCounty = null;
+
+        // If the chosen city has no businesses, widen to its county: re-run filtering by the business
+        // district (= county) instead of the city, and tell the caller we broadened so it can explain.
+        if (matches.isEmpty() && city != null) {
+            String county = locationService.countyOf(city).orElse(null);
+            if (county != null) {
+                List<Service> widened = runSearch(q, category, qCats, null, county, date, from, to);
+                if (!widened.isEmpty()) {
+                    matches = widened;
+                    widenedCounty = county;
+                }
+            }
         }
 
-        // Group the matching services by their business (query is ordered by business name).
+        return new ServiceSearchResponse(toResults(matches), widenedCounty);
+    }
+
+    /**
+     * Runs the search filtering by either a city or a district (county) — the other stays null. The
+     * working-hours availability filter is applied only when a concrete date + time window is given
+     * ("any time" otherwise).
+     */
+    private List<Service> runSearch(String q, ServiceCategory category, List<ServiceCategory> qCats,
+                                    String city, String district, LocalDate date, LocalTime from, LocalTime to) {
+        if (date == null || (from == null && to == null)) {
+            return serviceRepository.searchActiveServices(q, category, qCats, city, district);
+        }
+        DayOfWeek dow = date.getDayOfWeek();
+        LocalTime windowStart = (from != null) ? from : LocalTime.MIN;
+        LocalTime windowEnd = (to != null) ? to : LocalTime.MAX;
+        return serviceRepository.searchActiveServicesAvailable(q, category, qCats, city, district, dow, windowStart, windowEnd);
+    }
+
+    /** Groups the matching services by their business (the query is ordered by business name). */
+    private List<BusinessSearchResultResponse> toResults(List<Service> matches) {
         Map<UUID, List<Service>> byBusiness = matches.stream()
                 .collect(Collectors.groupingBy(
                         service -> service.getBusiness().getId(),

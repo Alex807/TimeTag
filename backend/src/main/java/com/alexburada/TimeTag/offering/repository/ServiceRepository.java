@@ -45,13 +45,15 @@ public interface ServiceRepository extends JpaRepository<Service, UUID> {
               and (:q is null
                    or lower(s.name) like lower(concat('%', cast(:q as string), '%'))
                    or s.category in :qCats)
-              and (:location is null or lower(b.physicalAddress.city) = lower(:location))
+              and (:location is null or lower(b.physicalAddress.city) = lower(cast(:location as string)))
+              and (:district is null or lower(b.physicalAddress.district) = lower(cast(:district as string)))
             order by b.businessName asc
             """)
     List<Service> searchActiveServices(@Param("q") String q,
                                        @Param("category") ServiceCategory category,
                                        @Param("qCats") Collection<ServiceCategory> qCats,
-                                       @Param("location") String location);
+                                       @Param("location") String location,
+                                       @Param("district") String district);
 
     /**
      * Same as {@link #searchActiveServices} but additionally requires the service to be available
@@ -73,7 +75,8 @@ public interface ServiceRepository extends JpaRepository<Service, UUID> {
               and (:q is null
                    or lower(s.name) like lower(concat('%', cast(:q as string), '%'))
                    or s.category in :qCats)
-              and (:location is null or lower(b.physicalAddress.city) = lower(:location))
+              and (:location is null or lower(b.physicalAddress.city) = lower(cast(:location as string)))
+              and (:district is null or lower(b.physicalAddress.district) = lower(cast(:district as string)))
               and exists (
                   select 1 from EmployeeService es
                   join WorkingHours wh on wh.employee = es.employee
@@ -89,6 +92,7 @@ public interface ServiceRepository extends JpaRepository<Service, UUID> {
                                                 @Param("category") ServiceCategory category,
                                                 @Param("qCats") Collection<ServiceCategory> qCats,
                                                 @Param("location") String location,
+                                                @Param("district") String district,
                                                 @Param("dow") DayOfWeek dow,
                                                 @Param("windowStart") LocalTime windowStart,
                                                 @Param("windowEnd") LocalTime windowEnd);

@@ -12,5 +12,8 @@ public record BusinessSummaryResponse(
         String businessName,
         String businessLogo,
         BusinessCategory category,
-        AddressDto address
+        AddressDto address,
+        /** Geocoded map coordinates; null when the address couldn't be geocoded. */
+        Double latitude,
+        Double longitude
 ) {}

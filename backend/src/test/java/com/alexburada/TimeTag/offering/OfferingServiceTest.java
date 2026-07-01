@@ -10,6 +10,7 @@ import com.alexburada.TimeTag.exception.BusinessOwnershipException;
 import com.alexburada.TimeTag.exception.EmployeeNotFoundException;
 import com.alexburada.TimeTag.exception.EmployeeServiceMismatchException;
 import com.alexburada.TimeTag.exception.ServiceNotFoundException;
+import com.alexburada.TimeTag.location.service.LocationService;
 import com.alexburada.TimeTag.offering.dto.AssignEmployeeRequest;
 import com.alexburada.TimeTag.offering.dto.AssignedEmployeeResponse;
 import com.alexburada.TimeTag.offering.dto.BusinessSearchResultResponse;
@@ -17,6 +18,7 @@ import com.alexburada.TimeTag.offering.dto.CategoryResponse;
 import com.alexburada.TimeTag.offering.dto.ProfessionalResponse;
 import com.alexburada.TimeTag.offering.dto.ServiceCreateRequest;
 import com.alexburada.TimeTag.offering.dto.ServiceResponse;
+import com.alexburada.TimeTag.offering.dto.ServiceSearchResponse;
 import com.alexburada.TimeTag.offering.dto.ServiceUpdateRequest;
 import com.alexburada.TimeTag.offering.entity.EmployeeService;
 import com.alexburada.TimeTag.offering.entity.Service;
@@ -61,6 +63,8 @@ class OfferingServiceTest {
     private EmployeeRepository employeeRepository;
     @Mock
     private BusinessMapper businessMapper;
+    @Mock
+    private LocationService locationService;
 
     @InjectMocks
     private OfferingServiceImpl offeringService;
@@ -337,61 +341,62 @@ class OfferingServiceTest {
     @Test
     void searchServices_anyTime_groupsByBusinessUsingPlainQuery() {
         BusinessSummaryResponse summary = new BusinessSummaryResponse(
-                businessId, "Acme Salon", null, BusinessCategory.BEAUTY, null);
+                businessId, "Acme Salon", null, BusinessCategory.BEAUTY, null, null, null);
         ServiceResponse serviceResponse = new ServiceResponse(
                 serviceId, businessId, "Haircut", "Men's haircut", new BigDecimal("50.00"),
                 30, ServiceCategory.HAIR, true, service.getCreatedAt());
 
-        when(serviceRepository.searchActiveServices(any(), any(), any(), any())).thenReturn(List.of(service));
+        when(serviceRepository.searchActiveServices(any(), any(), any(), any(), any())).thenReturn(List.of(service));
         when(businessMapper.toSummary(business)).thenReturn(summary);
         when(serviceMapper.toResponse(service)).thenReturn(serviceResponse);
 
         // No date / no window -> the "any time" path.
-        List<BusinessSearchResultResponse> result =
+        ServiceSearchResponse result =
                 offeringService.searchServices("hair", null, null, null, null, null);
 
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).business().businessName()).isEqualTo("Acme Salon");
-        assertThat(result.get(0).matchingServices()).hasSize(1);
+        assertThat(result.results()).hasSize(1);
+        assertThat(result.results().get(0).business().businessName()).isEqualTo("Acme Salon");
+        assertThat(result.results().get(0).matchingServices()).hasSize(1);
+        assertThat(result.widenedCounty()).isNull();
         // "hair" matches the HAIR category by name, so it is forwarded as qCats with the raw term.
-        verify(serviceRepository).searchActiveServices("hair", null, List.of(ServiceCategory.HAIR), null);
+        verify(serviceRepository).searchActiveServices("hair", null, List.of(ServiceCategory.HAIR), null, null);
         verify(serviceRepository, never())
-                .searchActiveServicesAvailable(any(), any(), any(), any(), any(), any(), any());
+                .searchActiveServicesAvailable(any(), any(), any(), any(), any(), any(), any(), any());
     }
 
     @Test
     void searchServices_withTimeWindow_usesAvailabilityQueryWithDerivedDayAndWindow() {
         BusinessSummaryResponse summary = new BusinessSummaryResponse(
-                businessId, "Acme Salon", null, BusinessCategory.BEAUTY, null);
+                businessId, "Acme Salon", null, BusinessCategory.BEAUTY, null, null, null);
         ServiceResponse serviceResponse = new ServiceResponse(
                 serviceId, businessId, "Haircut", "Men's haircut", new BigDecimal("50.00"),
                 30, ServiceCategory.HAIR, true, service.getCreatedAt());
         LocalDate monday = LocalDate.of(2026, 6, 22); // a Monday
 
         when(serviceRepository.searchActiveServicesAvailable(
-                any(), any(), any(), any(), eq(DayOfWeek.MONDAY), eq(LocalTime.of(9, 0)), eq(LocalTime.of(12, 0))))
+                any(), any(), any(), any(), any(), eq(DayOfWeek.MONDAY), eq(LocalTime.of(9, 0)), eq(LocalTime.of(12, 0))))
                 .thenReturn(List.of(service));
         when(businessMapper.toSummary(business)).thenReturn(summary);
         when(serviceMapper.toResponse(service)).thenReturn(serviceResponse);
 
-        List<BusinessSearchResultResponse> result = offeringService.searchServices(
+        ServiceSearchResponse result = offeringService.searchServices(
                 "hair", null, "Cluj-Napoca", monday, LocalTime.of(9, 0), LocalTime.of(12, 0));
 
-        assertThat(result).hasSize(1);
+        assertThat(result.results()).hasSize(1);
         verify(serviceRepository).searchActiveServicesAvailable(
-                "hair", null, List.of(ServiceCategory.HAIR), "Cluj-Napoca", DayOfWeek.MONDAY, LocalTime.of(9, 0), LocalTime.of(12, 0));
-        verify(serviceRepository, never()).searchActiveServices(any(), any(), any(), any());
+                "hair", null, List.of(ServiceCategory.HAIR), "Cluj-Napoca", null, DayOfWeek.MONDAY, LocalTime.of(9, 0), LocalTime.of(12, 0));
+        verify(serviceRepository, never()).searchActiveServices(any(), any(), any(), any(), any());
     }
 
     @Test
     void searchServices_freeText_passesCategoriesMatchedByLabel() {
-        when(serviceRepository.searchActiveServices(any(), any(), any(), any())).thenReturn(List.of());
+        when(serviceRepository.searchActiveServices(any(), any(), any(), any(), any())).thenReturn(List.of());
 
         // "massage" matches no service NAME in this stub, but it matches the MASSAGE category and must
         // be forwarded as qCats so the query can still find massage services by category.
         offeringService.searchServices("massage", null, null, null, null, null);
 
-        verify(serviceRepository).searchActiveServices("massage", null, List.of(ServiceCategory.MASSAGE), null);
+        verify(serviceRepository).searchActiveServices("massage", null, List.of(ServiceCategory.MASSAGE), null, null);
     }
 
     @Test

@@ -34,6 +34,8 @@ export default function BookingTimeStep({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [scanning, setScanning] = useState(false);
+  // How far apart offered start times are (minutes). A coarser grid = fewer, calendar-style cards.
+  const [granularity, setGranularity] = useState(15);
 
   const employeeId = selectedProfessionalId === "any" ? undefined : selectedProfessionalId;
 
@@ -41,7 +43,7 @@ export default function BookingTimeStep({
     setLoading(true);
     setError("");
     try {
-      const data = await getAvailableSlots(serviceId, toIsoDate(selectedDate), employeeId);
+      const data = await getAvailableSlots(serviceId, toIsoDate(selectedDate), employeeId, granularity);
       setSlotsData(data);
     } catch {
       setError("booking.errLoadTimes");
@@ -49,7 +51,7 @@ export default function BookingTimeStep({
     } finally {
       setLoading(false);
     }
-  }, [serviceId, employeeId, selectedDate]);
+  }, [serviceId, employeeId, selectedDate, granularity]);
 
   useEffect(() => {
     loadSlots();
@@ -76,7 +78,7 @@ export default function BookingTimeStep({
     try {
       for (let i = 1; i <= SCAN_LIMIT_DAYS; i++) {
         const day = addDays(selectedDate, i);
-        const data = await getAvailableSlots(serviceId, toIsoDate(day), employeeId);
+        const data = await getAvailableSlots(serviceId, toIsoDate(day), employeeId, granularity);
         if (data.employees.some((es) => es.slots.length > 0)) {
           setStripStart(day);
           onDateChange(day);
@@ -205,26 +207,72 @@ export default function BookingTimeStep({
 
       {!loading && !error && times.length > 0 && (
         <div>
-          <p className="font-semibold text-slate-800 mb-3">{t("booking.pickTime")}</p>
-          <div className="space-y-3">
-            {times.map((iso) => {
-              const selected = iso === selectedTime;
-              return (
+          <div className="flex items-center justify-between mb-3 gap-3">
+            <p className="font-semibold text-slate-800">{t("booking.pickTime")}</p>
+            <div
+              role="group"
+              aria-label={t("booking.slotSpacing")}
+              className="inline-flex rounded-full border border-slate-200 bg-white overflow-hidden text-sm"
+            >
+              {[15, 30, 60].map((g) => (
                 <button
-                  key={iso}
+                  key={g}
                   type="button"
-                  onClick={() => onTimeSelect(iso, employeeByTime[iso])}
-                  className={`w-full text-left rounded-2xl border px-5 py-4 transition-colors ${
-                    selected
-                      ? "border-blue-500 ring-1 ring-blue-400 bg-blue-50/40"
-                      : "border-blue-200/60 bg-white/85 hover:border-blue-300"
+                  onClick={() => setGranularity(g)}
+                  aria-pressed={granularity === g}
+                  className={`px-3 py-1.5 font-medium transition-colors cursor-pointer ${
+                    granularity === g ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-50"
                   }`}
                 >
-                  <span className="font-medium text-slate-900">{formatSlotTime(iso)}</span>
+                  {t(g === 15 ? "booking.gran15" : g === 30 ? "booking.gran30" : "booking.gran60")}
                 </button>
-              );
-            })}
+              ))}
+            </div>
           </div>
+
+          {granularity === 15 ? (
+            // Fine grid: keep the compact list of time rows (heights trimmed ~30%).
+            <div className="space-y-2">
+              {times.map((iso) => {
+                const selected = iso === selectedTime;
+                return (
+                  <button
+                    key={iso}
+                    type="button"
+                    onClick={() => onTimeSelect(iso, employeeByTime[iso])}
+                    className={`w-full text-left rounded-2xl border px-5 py-2 transition-colors ${
+                      selected
+                        ? "border-blue-500 ring-1 ring-blue-400 bg-blue-50/40"
+                        : "border-blue-200/60 bg-white/85 hover:border-blue-300"
+                    }`}
+                  >
+                    <span className="font-medium text-slate-900">{formatSlotTime(iso)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            // Coarser grid: fewer slots shown as calendar-style rectangular cards.
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {times.map((iso) => {
+                const selected = iso === selectedTime;
+                return (
+                  <button
+                    key={iso}
+                    type="button"
+                    onClick={() => onTimeSelect(iso, employeeByTime[iso])}
+                    className={`rounded-2xl border px-3 py-6 text-center transition-colors ${
+                      selected
+                        ? "border-blue-500 ring-1 ring-blue-400 bg-blue-50/40"
+                        : "border-blue-200/60 bg-white/85 hover:border-blue-300"
+                    }`}
+                  >
+                    <span className="text-base font-semibold text-slate-900">{formatSlotTime(iso)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </div>

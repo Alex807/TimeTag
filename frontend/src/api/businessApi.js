@@ -187,10 +187,12 @@ export const setEmployeeSchedule = async (employeeId, days) => {
 
 // --- Available booking slots ---
 
-export const getAvailableSlots = async (serviceId, date, employeeId) => {
-  // date: "YYYY-MM-DD"; employeeId optional (omit for "any qualified employee")
+export const getAvailableSlots = async (serviceId, date, employeeId, granularity) => {
+  // date: "YYYY-MM-DD"; employeeId optional (omit for "any qualified employee").
+  // granularity: 15 | 30 | 60 minutes between offered start times (defaults to 15 server-side).
   const params = { date };
   if (employeeId) params.employeeId = employeeId;
+  if (granularity) params.granularity = granularity;
   const response = await api.get(`/services/${serviceId}/available-slots`, { params });
   // { date, durationMinutes, employees: [{ employeeId, employeeName, slots: [ISO instants] }] }
   return response.data;
@@ -221,6 +223,12 @@ export const getEmployeeCalendar = async (employeeId, weekStart) => {
   return response.data; // [OwnerAppointmentResponse]
 };
 
+// Owner read-only view of an employee's breaks for the week (overlaid on the owner calendar).
+export const getEmployeeCalendarBreaks = async (employeeId, weekStart) => {
+  const response = await api.get(`/employees/${employeeId}/breaks`, { params: { weekStart } });
+  return response.data; // [{ id, employeeId, startTime, endTime, reason }]
+};
+
 // --- Client discovery (landing search + booking flow reads) ---
 
 export const searchServices = async ({ q, category, location, date, from, to } = {}) => {
@@ -232,7 +240,7 @@ export const searchServices = async ({ q, category, location, date, from, to } =
   if (from) params.from = from; // "HH:mm"
   if (to) params.to = to; // "HH:mm"
   const response = await api.get("/search/services", { params });
-  // [{ business: { id, businessName, businessLogo, category, address }, matchingServices: [...] }]
+  // { results: [{ business: {...}, matchingServices: [...] }], widenedCounty: "Timiș" | null }
   return response.data;
 };
 
@@ -335,4 +343,44 @@ export const bulkRejectRegistrations = async (businessId, registrationIds) => {
   });
   // { totalRequested, rejected, skipped, results: [{ id, success, message }] }
   return response.data;
+};
+
+// --- Owner: remove an employee (soft delete; their appointments are kept) ---
+
+export const removeEmployee = async (employeeId) => {
+  await api.delete(`/employees/${employeeId}`);
+};
+
+// --- Employee dashboard (self-service; identity + authorization from the token) ---
+
+// The businesses the signed-in employee works at: [{ employeeId, businessId, businessName, name, imageUrl, description }].
+export const getMyEmployeeMemberships = async () => {
+  const response = await api.get("/employees/me");
+  return response.data;
+};
+
+export const getMyEmployeeWorkingHours = async (employeeId) => {
+  const response = await api.get("/employees/me/working-hours", { params: { employeeId } });
+  return response.data; // [{ id, employeeId, dayOfWeek, startTime, endTime }] — read-only
+};
+
+export const getMyEmployeeAppointments = async (employeeId, weekStart) => {
+  // weekStart: "YYYY-MM-DD" (a Monday)
+  const response = await api.get("/employees/me/appointments", { params: { employeeId, weekStart } });
+  return response.data; // [{ id, employeeId, clientName, clientEmail, serviceName, startTime, endTime, status, notes }]
+};
+
+export const getMyEmployeeBreaks = async (employeeId, weekStart) => {
+  const response = await api.get("/employees/me/breaks", { params: { employeeId, weekStart } });
+  return response.data; // [{ id, employeeId, startTime, endTime, reason }]
+};
+
+export const createMyEmployeeBreak = async (employeeId, { startTime, endTime, reason }) => {
+  // startTime/endTime: ISO instant strings
+  const response = await api.post("/employees/me/breaks", { startTime, endTime, reason }, { params: { employeeId } });
+  return response.data;
+};
+
+export const deleteMyEmployeeBreak = async (employeeId, breakId) => {
+  await api.delete(`/employees/me/breaks/${breakId}`, { params: { employeeId } });
 };
