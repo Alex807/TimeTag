@@ -190,7 +190,7 @@ function AppointmentCard({ appointment, cancellable = false, cancelling = false,
         </div>
         {cancellable && (
           <div className="shrink-0 flex flex-col gap-2">
-            {canReschedule && (
+            {canReschedule ? (
               <button
                 type="button"
                 onClick={onReschedule}
@@ -198,6 +198,22 @@ function AppointmentCard({ appointment, cancellable = false, cancelling = false,
               >
                 {t("appt.reschedule")}
               </button>
+            ) : (
+              // Within 6h: show a disabled, explained "Reschedule". The tooltip title sits on the
+              // wrapper because a disabled <button> doesn't fire hover events, so its own title
+              // would never appear; a small always-visible caption covers mobile/touch too.
+              <div title={t("resched.errTooLate")} className="flex flex-col gap-0.5">
+                <button
+                  type="button"
+                  disabled
+                  className="px-3 py-1 text-sm bg-slate-100 text-slate-400 rounded-md cursor-not-allowed"
+                >
+                  {t("appt.reschedule")}
+                </button>
+                <span className="text-[10px] text-slate-400 text-center leading-tight">
+                  {t("resched.lockedHint")}
+                </span>
+              </div>
             )}
             <button
               type="button"

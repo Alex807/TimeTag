@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSwitcher from "../components/LanguageSwitcher";
+import TimeField from "../components/TimeField";
+import DayPickerField from "../components/DayPickerField";
 import {
   getMyEmployeeMemberships,
   getMyEmployeeWorkingHours,
@@ -75,12 +77,14 @@ export default function EmployeeDashboardPage() {
   const [cooldownMs, setCooldownMs] = useState(DEFAULT_REMINDER_COOLDOWN_MS); // fetched from the backend config
 
   // Add-break form.
-  const [formDay, setFormDay] = useState(toYMD(weekStart));
+  const [formDay, setFormDay] = useState(() => toYMD(new Date()));
   const [formStart, setFormStart] = useState("");
   const [formEnd, setFormEnd] = useState("");
   const [formReason, setFormReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
+  const toFieldRef = useRef(null); // Enter on the "From" time field jumps focus here.
+  const reasonRef = useRef(null); // Enter on the "To" time field jumps focus here; Enter here submits.
 
   // Load the caller's memberships once; bounce non-employees back to the landing page.
   useEffect(() => {
@@ -107,10 +111,10 @@ export default function EmployeeDashboardPage() {
     };
   }, [token, navigate]);
 
-  // Navigate weeks: also realign the break-form day and the day-view selection to the new week.
+  // Navigate weeks: also realign the day-view selection to the new week. The break-form day is now
+  // an independent calendar choice, so it is not touched here.
   const goToWeek = (newWeekStart) => {
     setWeekStart(newWeekStart);
-    setFormDay(toYMD(newWeekStart));
     setDayIndex(dayIndexInWeek(newWeekStart));
   };
 
@@ -153,7 +157,7 @@ export default function EmployeeDashboardPage() {
   }, []);
 
   const submitBreak = async (e) => {
-    e.preventDefault();
+    e?.preventDefault(); // also called (without an event) from the time field's Enter key
     setFormError("");
     if (!formDay || !formStart || !formEnd) {
       setFormError("empDash.breakIncomplete");
@@ -301,34 +305,24 @@ export default function EmployeeDashboardPage() {
         )}
 
         {/* Add break */}
-        <form onSubmit={submitBreak} className="mb-6 bg-white/85 backdrop-blur border border-blue-200/60 rounded-2xl shadow-md shadow-blue-950/5 p-4">
+        <form onSubmit={submitBreak} className="relative z-30 mb-6 bg-white/85 backdrop-blur border border-blue-200/60 rounded-2xl shadow-md shadow-blue-950/5 p-4">
           <h2 className="text-sm font-semibold text-slate-800 mb-3">{t("empDash.addBreak")}</h2>
           <div className="flex flex-wrap items-end gap-3">
-            <label className="text-sm">
+            <div className="text-sm w-40">
               <span className="block text-xs text-slate-500 mb-1">{t("empDash.day")}</span>
-              <select
-                value={formDay}
-                onChange={(e) => setFormDay(e.target.value)}
-                className="border border-blue-200 rounded-lg px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-400"
-              >
-                {weekDays.map((d) => (
-                  <option key={toYMD(d)} value={toYMD(d)}>{weekdayShort(d, language)} {d.getDate()}</option>
-                ))}
-              </select>
-            </label>
-            <label className="text-sm">
+              <DayPickerField value={formDay} onChange={setFormDay} />
+            </div>
+            <div className="text-sm">
               <span className="block text-xs text-slate-500 mb-1">{t("empDash.from")}</span>
-              <input type="time" value={formStart} onChange={(e) => setFormStart(e.target.value)}
-                className="border border-blue-200 rounded-lg px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
-            </label>
-            <label className="text-sm">
+              <TimeField value={formStart} onChange={setFormStart} onComplete={() => toFieldRef.current?.focus()} />
+            </div>
+            <div className="text-sm">
               <span className="block text-xs text-slate-500 mb-1">{t("empDash.to")}</span>
-              <input type="time" value={formEnd} onChange={(e) => setFormEnd(e.target.value)}
-                className="border border-blue-200 rounded-lg px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
-            </label>
+              <TimeField ref={toFieldRef} value={formEnd} onChange={setFormEnd} onComplete={() => reasonRef.current?.focus()} />
+            </div>
             <label className="text-sm flex-1 min-w-[140px]">
               <span className="block text-xs text-slate-500 mb-1">{t("empDash.reason")}</span>
-              <input type="text" maxLength={200} value={formReason} onChange={(e) => setFormReason(e.target.value)}
+              <input ref={reasonRef} type="text" maxLength={200} value={formReason} onChange={(e) => setFormReason(e.target.value)}
                 placeholder={t("empDash.reasonPlaceholder")}
                 className="w-full border border-blue-200 rounded-lg px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
             </label>

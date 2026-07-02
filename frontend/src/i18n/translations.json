@@ -759,6 +759,10 @@
     "en": "This appointment is too close to reschedule — it must be at least 6 hours away.",
     "ro": "Această programare este prea aproape pentru a fi reprogramată — trebuie să fie cu cel puțin 6 ore înainte."
   },
+  "resched.lockedHint": {
+    "en": "Locked within 6h",
+    "ro": "Blocat sub 6h"
+  },
   "nav.account": {
     "en": "Account",
     "ro": "Cont"
@@ -894,6 +898,18 @@
   "empDash.reminded": {
     "en": "Reminded",
     "ro": "Reamintit"
+  },
+  "time.hour": {
+    "en": "Hour",
+    "ro": "Oră"
+  },
+  "time.minute": {
+    "en": "Minute",
+    "ro": "Minut"
+  },
+  "empDash.pickDay": {
+    "en": "Select day",
+    "ro": "Alege ziua"
   },
   "empDash.reminderNotAllowed": {
     "en": "This appointment can't be reminded (only upcoming, confirmed ones).",

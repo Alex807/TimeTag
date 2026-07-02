@@ -6,6 +6,7 @@ import {
   setEmployeeSchedule,
 } from "../api/businessApi";
 import { useLanguage } from "../context/LanguageContext";
+import TimeField from "./TimeField";
 
 // Order matters: matches a Mon–Sun week. Keys mirror the backend java.time.DayOfWeek enum.
 // `labelKey` is the i18n key for the day's full name.
@@ -247,19 +248,9 @@ export default function EmployeeScheduleForm({ ownerEmail }) {
 
                           {row.open ? (
                             <div className="flex items-center gap-2">
-                              <input
-                                type="time"
-                                value={row.start}
-                                onChange={(e) => setRow(day.key, { start: e.target.value })}
-                                className="border border-gray-300 rounded-lg px-2 py-1 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-400"
-                              />
+                              <TimeField value={row.start} onChange={(v) => setRow(day.key, { start: v })} />
                               <span className="text-slate-400">–</span>
-                              <input
-                                type="time"
-                                value={row.end}
-                                onChange={(e) => setRow(day.key, { end: e.target.value })}
-                                className="border border-gray-300 rounded-lg px-2 py-1 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-400"
-                              />
+                              <TimeField value={row.end} onChange={(v) => setRow(day.key, { end: v })} />
                             </div>
                           ) : (
                             <span className="text-sm text-slate-400">{t("sched.closed")}</span>
