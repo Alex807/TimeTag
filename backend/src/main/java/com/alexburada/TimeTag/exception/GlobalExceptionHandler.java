@@ -184,6 +184,27 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(HttpStatus.CONFLICT.value(), "Conflict", ex.getMessage()));
     }
 
+    @ExceptionHandler(AppointmentNotRemindableException.class)
+    public ResponseEntity<ErrorResponse> handleAppointmentNotRemindable(AppointmentNotRemindableException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ErrorResponse.of(HttpStatus.CONFLICT.value(), "Conflict", ex.getMessage()));
+    }
+
+    @ExceptionHandler(AppointmentNotReschedulableException.class)
+    public ResponseEntity<ErrorResponse> handleAppointmentNotReschedulable(AppointmentNotReschedulableException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ErrorResponse.of(HttpStatus.CONFLICT.value(), "Conflict", ex.getMessage()));
+    }
+
+    @ExceptionHandler(RescheduleTooLateException.class)
+    public ResponseEntity<ErrorResponse> handleRescheduleTooLate(RescheduleTooLateException ex) {
+        return ResponseEntity
+                .status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .body(ErrorResponse.of(HttpStatus.UNPROCESSABLE_ENTITY.value(), "Reschedule Too Late", ex.getMessage()));
+    }
+
     @ExceptionHandler(AccountNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleAccountNotFound(AccountNotFoundException ex) {
         return ResponseEntity
@@ -226,11 +247,25 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(HttpStatus.TOO_MANY_REQUESTS.value(), "Too Many Requests", ex.getMessage()));
     }
 
+    @ExceptionHandler(ReminderCooldownException.class)
+    public ResponseEntity<ErrorResponse> handleReminderCooldown(ReminderCooldownException ex) {
+        return ResponseEntity
+                .status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(ErrorResponse.of(HttpStatus.TOO_MANY_REQUESTS.value(), "Too Many Requests", ex.getMessage()));
+    }
+
     @ExceptionHandler(SmsDeliveryException.class)
     public ResponseEntity<ErrorResponse> handleSmsDelivery(SmsDeliveryException ex) {
         return ResponseEntity
                 .status(HttpStatus.BAD_GATEWAY)
                 .body(ErrorResponse.of(HttpStatus.BAD_GATEWAY.value(), "SMS Delivery Failed", ex.getMessage()));
+    }
+
+    @ExceptionHandler(EmailDeliveryException.class)
+    public ResponseEntity<ErrorResponse> handleEmailDelivery(EmailDeliveryException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_GATEWAY)
+                .body(ErrorResponse.of(HttpStatus.BAD_GATEWAY.value(), "Email Delivery Failed", ex.getMessage()));
     }
 
     @ExceptionHandler(CloudinaryUploadException.class)

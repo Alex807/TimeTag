@@ -1,6 +1,7 @@
 package com.alexburada.TimeTag.employee.service;
 
 import com.alexburada.TimeTag.appointment.dto.OwnerAppointmentResponse;
+import com.alexburada.TimeTag.appointment.dto.ReminderResponse;
 import com.alexburada.TimeTag.availability.dto.WorkingHoursResponse;
 import com.alexburada.TimeTag.breaks.dto.BreakResponse;
 import com.alexburada.TimeTag.breaks.dto.CreateBreakRequest;
@@ -25,6 +26,9 @@ public interface EmployeeSelfService {
 
     /** The caller's confirmed appointments for the week starting {@code weekStart} (a Monday). */
     List<OwnerAppointmentResponse> getMyAppointments(String email, UUID employeeId, LocalDate weekStart);
+
+    /** Emails the client of {@code appointmentId} a reminder; the appointment must belong to the caller. */
+    ReminderResponse sendAppointmentReminder(String email, UUID employeeId, UUID appointmentId);
 
     /** The caller's break blocks overlapping the week starting {@code weekStart}. */
     List<BreakResponse> getMyBreaks(String email, UUID employeeId, LocalDate weekStart);

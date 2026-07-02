@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSwitcher from "../components/LanguageSwitcher";
+import TimeField from "../components/TimeField";
+import DayPickerField from "../components/DayPickerField";
 import {
   getMyEmployeeMemberships,
   getMyEmployeeWorkingHours,
@@ -10,6 +12,8 @@ import {
   getMyEmployeeBreaks,
   createMyEmployeeBreak,
   deleteMyEmployeeBreak,
+  sendMyEmployeeAppointmentReminder,
+  getReminderSettings,
 } from "../api/businessApi";
 import { formatDateLong, weekdayShort } from "../utils/format";
 
@@ -49,6 +53,9 @@ const sameLocalDay = (iso, date) => {
   return d.getFullYear() === date.getFullYear() && d.getMonth() === date.getMonth() && d.getDate() === date.getDate();
 };
 
+// Fallback resend cooldown until the real value is fetched from the backend (see getReminderSettings).
+const DEFAULT_REMINDER_COOLDOWN_MS = 60 * 60 * 1000;
+
 export default function EmployeeDashboardPage() {
   const navigate = useNavigate();
   const { token, logout } = useAuth();
@@ -65,14 +72,19 @@ export default function EmployeeDashboardPage() {
   const [workingHours, setWorkingHours] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [reminderBusyId, setReminderBusyId] = useState(""); // appointment id currently being reminded
+  const [now, setNow] = useState(() => Date.now()); // ticks so the resend cooldown expires in the UI
+  const [cooldownMs, setCooldownMs] = useState(DEFAULT_REMINDER_COOLDOWN_MS); // fetched from the backend config
 
   // Add-break form.
-  const [formDay, setFormDay] = useState(toYMD(weekStart));
+  const [formDay, setFormDay] = useState(() => toYMD(new Date()));
   const [formStart, setFormStart] = useState("");
   const [formEnd, setFormEnd] = useState("");
   const [formReason, setFormReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
+  const toFieldRef = useRef(null); // Enter on the "From" time field jumps focus here.
+  const reasonRef = useRef(null); // Enter on the "To" time field jumps focus here; Enter here submits.
 
   // Load the caller's memberships once; bounce non-employees back to the landing page.
   useEffect(() => {
@@ -99,10 +111,10 @@ export default function EmployeeDashboardPage() {
     };
   }, [token, navigate]);
 
-  // Navigate weeks: also realign the break-form day and the day-view selection to the new week.
+  // Navigate weeks: also realign the day-view selection to the new week. The break-form day is now
+  // an independent calendar choice, so it is not touched here.
   const goToWeek = (newWeekStart) => {
     setWeekStart(newWeekStart);
-    setFormDay(toYMD(newWeekStart));
     setDayIndex(dayIndexInWeek(newWeekStart));
   };
 
@@ -131,8 +143,21 @@ export default function EmployeeDashboardPage() {
     loadData();
   }, [loadData]);
 
+  // Tick every 30s so the resend-cooldown label counts down and the button re-enables on its own.
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Load the resend-cooldown config once so the countdown matches the backend guard exactly.
+  useEffect(() => {
+    getReminderSettings()
+      .then((s) => setCooldownMs(s.cooldownMinutes * 60000))
+      .catch(() => {}); // keep the fallback default if it fails
+  }, []);
+
   const submitBreak = async (e) => {
-    e.preventDefault();
+    e?.preventDefault(); // also called (without an event) from the time field's Enter key
     setFormError("");
     if (!formDay || !formStart || !formEnd) {
       setFormError("empDash.breakIncomplete");
@@ -172,6 +197,26 @@ export default function EmployeeDashboardPage() {
       await loadData();
     } catch {
       setError("empDash.deleteBreakFailed");
+    }
+  };
+
+  const handleSendReminder = async (appt) => {
+    setError("");
+    setReminderBusyId(appt.id);
+    try {
+      const res = await sendMyEmployeeAppointmentReminder(selectedEmployeeId, appt.id);
+      // Optimistically mark this appointment as reminded (re-sends stay allowed).
+      setAppointments((prev) =>
+        prev.map((a) => (a.id === appt.id ? { ...a, reminderSentAt: res.sentAt } : a))
+      );
+    } catch (err) {
+      const status = err.response?.status;
+      if (status === 409) setError("empDash.reminderNotAllowed");
+      else if (status === 429) setError("empDash.reminderCooldown");
+      else if (status === 502) setError("empDash.reminderSendFailed");
+      else setError("empDash.reminderFailed");
+    } finally {
+      setReminderBusyId("");
     }
   };
 
@@ -260,34 +305,24 @@ export default function EmployeeDashboardPage() {
         )}
 
         {/* Add break */}
-        <form onSubmit={submitBreak} className="mb-6 bg-white/85 backdrop-blur border border-blue-200/60 rounded-2xl shadow-md shadow-blue-950/5 p-4">
+        <form onSubmit={submitBreak} className="relative z-30 mb-6 bg-white/85 backdrop-blur border border-blue-200/60 rounded-2xl shadow-md shadow-blue-950/5 p-4">
           <h2 className="text-sm font-semibold text-slate-800 mb-3">{t("empDash.addBreak")}</h2>
           <div className="flex flex-wrap items-end gap-3">
-            <label className="text-sm">
+            <div className="text-sm w-40">
               <span className="block text-xs text-slate-500 mb-1">{t("empDash.day")}</span>
-              <select
-                value={formDay}
-                onChange={(e) => setFormDay(e.target.value)}
-                className="border border-blue-200 rounded-lg px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-400"
-              >
-                {weekDays.map((d) => (
-                  <option key={toYMD(d)} value={toYMD(d)}>{weekdayShort(d, language)} {d.getDate()}</option>
-                ))}
-              </select>
-            </label>
-            <label className="text-sm">
+              <DayPickerField value={formDay} onChange={setFormDay} />
+            </div>
+            <div className="text-sm">
               <span className="block text-xs text-slate-500 mb-1">{t("empDash.from")}</span>
-              <input type="time" value={formStart} onChange={(e) => setFormStart(e.target.value)}
-                className="border border-blue-200 rounded-lg px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
-            </label>
-            <label className="text-sm">
+              <TimeField value={formStart} onChange={setFormStart} onComplete={() => toFieldRef.current?.focus()} />
+            </div>
+            <div className="text-sm">
               <span className="block text-xs text-slate-500 mb-1">{t("empDash.to")}</span>
-              <input type="time" value={formEnd} onChange={(e) => setFormEnd(e.target.value)}
-                className="border border-blue-200 rounded-lg px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
-            </label>
+              <TimeField ref={toFieldRef} value={formEnd} onChange={setFormEnd} onComplete={() => reasonRef.current?.focus()} />
+            </div>
             <label className="text-sm flex-1 min-w-[140px]">
               <span className="block text-xs text-slate-500 mb-1">{t("empDash.reason")}</span>
-              <input type="text" maxLength={200} value={formReason} onChange={(e) => setFormReason(e.target.value)}
+              <input ref={reasonRef} type="text" maxLength={200} value={formReason} onChange={(e) => setFormReason(e.target.value)}
                 placeholder={t("empDash.reasonPlaceholder")}
                 className="w-full border border-blue-200 rounded-lg px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
             </label>
@@ -327,13 +362,41 @@ export default function EmployeeDashboardPage() {
                       <p className="text-sm text-slate-400">{t("empDash.nothing")}</p>
                     ) : (
                       <>
-                        {dayAppts.map((a) => (
-                          <div key={a.id} className="flex items-center gap-3 text-sm">
-                            <span className="w-24 shrink-0 tabular-nums text-slate-700">{hhmm(a.startTime, language)}–{hhmm(a.endTime, language)}</span>
-                            <span className="px-2 py-0.5 rounded-full text-xs bg-blue-50 text-blue-700 border border-blue-200">{t("empDash.appointment")}</span>
-                            <span className="text-slate-800 truncate">{a.serviceName} · {a.clientName}</span>
-                          </div>
-                        ))}
+                        {dayAppts.map((a) => {
+                          const isUpcoming = new Date(a.startTime) > new Date();
+                          const busy = reminderBusyId === a.id;
+                          const cooldownLeftMs = a.reminderSentAt
+                            ? cooldownMs - (now - new Date(a.reminderSentAt).getTime())
+                            : 0;
+                          const cooling = cooldownLeftMs > 0;
+                          return (
+                            <div key={a.id} className="flex items-center gap-3 text-sm">
+                              <span className="w-24 shrink-0 tabular-nums text-slate-700">{hhmm(a.startTime, language)}–{hhmm(a.endTime, language)}</span>
+                              <span className="px-2 py-0.5 rounded-full text-xs bg-blue-50 text-blue-700 border border-blue-200">{t("empDash.appointment")}</span>
+                              <span className="text-slate-800 truncate flex-1">{a.serviceName} · {a.clientName}</span>
+                              {a.reminderSentAt && (
+                                <span className="shrink-0 text-xs text-emerald-600">✓ {t("empDash.reminded")}</span>
+                              )}
+                              {isUpcoming && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleSendReminder(a)}
+                                  disabled={busy || cooling}
+                                  title={cooling ? t("empDash.reminderCooldown") : undefined}
+                                  className="shrink-0 px-2 py-1 text-xs rounded-md border border-blue-200 text-blue-700 hover:bg-blue-50 transition-colors disabled:opacity-50"
+                                >
+                                  {busy
+                                    ? t("empDash.sendingReminder")
+                                    : cooling
+                                      ? t("empDash.reminderCooldownIn", { minutes: Math.ceil(cooldownLeftMs / 60000) })
+                                      : a.reminderSentAt
+                                        ? t("empDash.resendReminder")
+                                        : t("empDash.sendReminder")}
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })}
                         {dayBreaks.map((b) => (
                           <div key={b.id} className="flex items-center gap-3 text-sm">
                             <span className="w-24 shrink-0 tabular-nums text-slate-700">{hhmm(b.startTime, language)}–{hhmm(b.endTime, language)}</span>

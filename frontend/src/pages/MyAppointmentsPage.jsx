@@ -4,12 +4,16 @@ import { useAuth } from "../context/AuthContext";
 import { getMyAppointments, cancelAppointment } from "../api/businessApi";
 import { formatDateLong, formatTimeRange } from "../utils/format";
 import { useLanguage } from "../context/LanguageContext";
+import RescheduleModal from "../components/RescheduleModal";
 
 const STATUS_BADGE = {
   CONFIRMED: "bg-blue-50 text-blue-700 border-blue-200",
   CANCELLED: "bg-rose-50 text-rose-700 border-rose-200",
   COMPLETED: "bg-slate-100 text-slate-600 border-slate-200",
 };
+
+// Clients may reschedule only while the appointment is still at least 6h away (mirrors the backend rule).
+const RESCHEDULE_CUTOFF_MS = 6 * 60 * 60 * 1000;
 
 export default function MyAppointmentsPage() {
   const navigate = useNavigate();
@@ -20,6 +24,7 @@ export default function MyAppointmentsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [cancellingId, setCancellingId] = useState(null);
+  const [reschedulingAppt, setReschedulingAppt] = useState(null);
 
   useEffect(() => {
     if (!token) navigate("/");
@@ -65,6 +70,11 @@ export default function MyAppointmentsPage() {
     } finally {
       setCancellingId(null);
     }
+  };
+
+  const handleRescheduled = (updated) => {
+    setAppointments((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
+    setReschedulingAppt(null);
   };
 
   // Read "now" once at mount (a lazy initializer keeps render pure).
@@ -113,6 +123,7 @@ export default function MyAppointmentsPage() {
                   cancellable
                   cancelling={cancellingId === a.id}
                   onCancel={() => handleCancel(a)}
+                  onReschedule={() => setReschedulingAppt(a)}
                 />
               )}
             </Section>
@@ -122,6 +133,14 @@ export default function MyAppointmentsPage() {
           </div>
         )}
       </div>
+
+      {reschedulingAppt && (
+        <RescheduleModal
+          appointment={reschedulingAppt}
+          onClose={() => setReschedulingAppt(null)}
+          onRescheduled={handleRescheduled}
+        />
+      )}
     </div>
   );
 }
@@ -139,8 +158,10 @@ function Section({ title, appointments, emptyText, children }) {
   );
 }
 
-function AppointmentCard({ appointment, cancellable = false, cancelling = false, onCancel }) {
+function AppointmentCard({ appointment, cancellable = false, cancelling = false, onCancel, onReschedule }) {
   const { t, language } = useLanguage();
+  // Hide "Reschedule" once we're inside the 6h window; the backend enforces the same rule.
+  const canReschedule = new Date(appointment.startTime).getTime() - Date.now() >= RESCHEDULE_CUTOFF_MS;
   return (
     <div className="p-4 bg-white/85 backdrop-blur border border-blue-200/60 rounded-2xl shadow-md shadow-blue-950/5">
       <div className="flex items-start justify-between gap-4">
@@ -168,14 +189,41 @@ function AppointmentCard({ appointment, cancellable = false, cancelling = false,
           </p>
         </div>
         {cancellable && (
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={cancelling}
-            className="shrink-0 px-3 py-1 text-sm bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-md transition-colors disabled:opacity-50"
-          >
-            {cancelling ? t("appt.cancelling") : t("common.cancel")}
-          </button>
+          <div className="shrink-0 flex flex-col gap-2">
+            {canReschedule ? (
+              <button
+                type="button"
+                onClick={onReschedule}
+                className="px-3 py-1 text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-md transition-colors"
+              >
+                {t("appt.reschedule")}
+              </button>
+            ) : (
+              // Within 6h: show a disabled, explained "Reschedule". The tooltip title sits on the
+              // wrapper because a disabled <button> doesn't fire hover events, so its own title
+              // would never appear; a small always-visible caption covers mobile/touch too.
+              <div title={t("resched.errTooLate")} className="flex flex-col gap-0.5">
+                <button
+                  type="button"
+                  disabled
+                  className="px-3 py-1 text-sm bg-slate-100 text-slate-400 rounded-md cursor-not-allowed"
+                >
+                  {t("appt.reschedule")}
+                </button>
+                <span className="text-[10px] text-slate-400 text-center leading-tight">
+                  {t("resched.lockedHint")}
+                </span>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={cancelling}
+              className="px-3 py-1 text-sm bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-md transition-colors disabled:opacity-50"
+            >
+              {cancelling ? t("appt.cancelling") : t("common.cancel")}
+            </button>
+          </div>
         )}
       </div>
     </div>

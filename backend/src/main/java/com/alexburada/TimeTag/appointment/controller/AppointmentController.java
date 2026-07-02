@@ -2,6 +2,7 @@ package com.alexburada.TimeTag.appointment.controller;
 
 import com.alexburada.TimeTag.appointment.dto.AppointmentResponse;
 import com.alexburada.TimeTag.appointment.dto.CreateAppointmentRequest;
+import com.alexburada.TimeTag.appointment.dto.RescheduleRequest;
 import com.alexburada.TimeTag.appointment.service.AppointmentService;
 import com.alexburada.TimeTag.security.AuthenticatedUser;
 import jakarta.validation.Valid;
@@ -62,5 +63,19 @@ public class AppointmentController {
     ) {
         appointmentService.cancelAppointment(id, user.email());
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * PATCH /api/v1/appointments/{id}/reschedule
+     * The authenticated client moves one of their own confirmed appointments to a new start time.
+     */
+    @PatchMapping("/{id}/reschedule")
+    public ResponseEntity<AppointmentResponse> rescheduleAppointment(
+            @PathVariable UUID id,
+            @Valid @RequestBody RescheduleRequest request,
+            @AuthenticationPrincipal AuthenticatedUser user
+    ) {
+        return ResponseEntity.ok(
+                appointmentService.rescheduleAppointment(id, request.newStartTime(), user.email()));
     }
 }

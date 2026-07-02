@@ -273,4 +273,29 @@ class SlotServiceTest {
         assertThat(response.employees()).hasSize(2);
         assertThat(response.employees()).allSatisfy(es -> assertThat(es.slots()).isNotEmpty());
     }
+
+    @Test
+    void excludeAppointmentId_offersTheMovedAppointmentsOwnTimes() {
+        stubQualifiedSingleEmployee();
+        when(workingHoursRepository.findByEmployee_IdAndDayOfWeek(employeeId, DATE.getDayOfWeek()))
+                .thenReturn(Optional.of(nineToFive()));
+        UUID movedId = UUID.randomUUID();
+        // The appointment being rescheduled: it belongs to the employee AND is the caller's own booking,
+        // so it would normally block its own [10:00,10:30) slot via both filters.
+        Appointment moved = Appointment.builder()
+                .id(movedId).employee(employee)
+                .status(AppointmentStatus.CONFIRMED)
+                .startTime(at(10, 0)).endTime(at(10, 30)).build();
+        when(appointmentRepository.findByEmployee_IdAndStatusAndStartTimeGreaterThanEqualAndStartTimeLessThan(
+                eq(employeeId), eq(AppointmentStatus.CONFIRMED), any(), any())).thenReturn(List.of(moved));
+        when(appointmentRepository.findByClientEmailIgnoreCaseAndStatusAndStartTimeLessThanAndEndTimeGreaterThan(
+                eq("maria@example.com"), eq(AppointmentStatus.CONFIRMED), any(), any())).thenReturn(List.of(moved));
+
+        List<Instant> slots = slotService
+                .getAvailableSlots(serviceId, employeeId, DATE, "maria@example.com", 15, movedId)
+                .employees().get(0).slots();
+
+        // Excluded from BOTH the employee and client-own sets, its own slot and nearby starts return.
+        assertThat(slots).contains(at(9, 45), at(10, 0), at(10, 15), at(10, 30));
+    }
 }

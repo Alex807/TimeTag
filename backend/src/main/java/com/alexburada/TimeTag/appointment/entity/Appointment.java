@@ -71,6 +71,14 @@ public class Appointment {
     @Column(length = 500)
     private String notes;
 
+    /**
+     * When the client was last emailed a reminder for this appointment, or null if never. The
+     * employee triggers reminders manually; re-sends are allowed, so this is shown ("reminded")
+     * rather than used to block a repeat send.
+     */
+    @Column
+    private Instant reminderSentAt;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private Instant createdAt;

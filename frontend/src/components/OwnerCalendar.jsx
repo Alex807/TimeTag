@@ -16,6 +16,7 @@ import {
   weekdayShort,
 } from "../utils/format";
 import { useLanguage } from "../context/LanguageContext";
+import RescheduleModal from "./RescheduleModal";
 
 const DOW = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
 
@@ -121,6 +122,7 @@ export default function OwnerCalendar({ ownerEmail }) {
   const [granularity, setGranularity] = useState(30);
   const [allStaff, setAllStaff] = useState(false);
   const [selectedAppt, setSelectedAppt] = useState(null);
+  const [reschedulingAppt, setReschedulingAppt] = useState(null);
 
   const weekStartDate = useMemo(() => mondayOf(anchorDate), [anchorDate]);
   const weekStartIso = toIsoDate(weekStartDate);
@@ -562,15 +564,39 @@ export default function OwnerCalendar({ ownerEmail }) {
               <p><span className="text-slate-500">{t("ownerCal.timeLabel")} </span>{formatTimeRange(selectedAppt.startTime, Math.round((new Date(selectedAppt.endTime) - new Date(selectedAppt.startTime)) / 60000), language)}</p>
               {selectedAppt.notes && <p><span className="text-slate-500">{t("ownerCal.notesLabel")} </span>{selectedAppt.notes}</p>}
             </div>
-            <button
-              type="button"
-              onClick={() => setSelectedAppt(null)}
-              className="mt-5 w-full py-2 px-4 bg-slate-900 hover:bg-slate-700 text-white font-medium rounded-lg transition-colors"
-            >
-              {t("ownerCal.close")}
-            </button>
+            <div className="mt-5 flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setReschedulingAppt(selectedAppt);
+                  setSelectedAppt(null);
+                }}
+                className="flex-1 py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
+              >
+                {t("appt.reschedule")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedAppt(null)}
+                className="flex-1 py-2 px-4 bg-slate-900 hover:bg-slate-700 text-white font-medium rounded-lg transition-colors"
+              >
+                {t("ownerCal.close")}
+              </button>
+            </div>
           </div>
         </div>
+      )}
+
+      {reschedulingAppt && (
+        <RescheduleModal
+          appointment={reschedulingAppt}
+          asOwner
+          onClose={() => setReschedulingAppt(null)}
+          onRescheduled={() => {
+            setReschedulingAppt(null);
+            loadWeek();
+          }}
+        />
       )}
     </div>
   );

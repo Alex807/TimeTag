@@ -27,6 +27,18 @@ spring:
       max-file-size: 15MB
       max-request-size: 16MB
 
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
 server:
   port: 8080
 
@@ -44,7 +56,7 @@ timetag:
     # OpenStreetMap Nominatim — free address→coordinates, no API key. Its policy asks for a
     # descriptive User-Agent and <= ~1 request/second (business registration respects that).
     base-url: https://nominatim.openstreetmap.org
-    user-agent: "TimeTag/1.0 (graduation project)"
+    user-agent: "TimeTag/1.0"
   sms:
     provider: log            # "log" or "twilio"
     code-length: 6
@@ -55,6 +67,12 @@ timetag:
       account-sid: ${TWILIO_ACCOUNT_SID}
       auth-token: ${TWILIO_AUTH_TOKEN}
       from-number: +19843416282
+  email:
+    provider: smtp            # "log" or "smtp"
+    from-name: TimeTag
+  appointment-jobs:
+    reminder-cooldown-minutes: 59    # min gap before an employee can manually resend a reminder
+    completion-cron: "0 0 * * * *"   # mark past appointments COMPLETED — hourly
 
 google:
   client-id: ${GOOGLE_CLIENT_ID}

@@ -76,10 +76,35 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
             @Param("end") Instant end);
 
     /**
+     * Like {@link #countClientOverlapping} but ignoring one appointment — used when validating a
+     * reschedule so the appointment being moved does not count as a conflict with itself.
+     */
+    @Query("""
+            select count(a) from Appointment a
+            where lower(a.clientEmail) = lower(:clientEmail)
+              and a.status = :status
+              and a.id <> :excludeId
+              and a.startTime < :end
+              and a.endTime > :start
+            """)
+    long countClientOverlappingExcluding(
+            @Param("clientEmail") String clientEmail,
+            @Param("status") AppointmentStatus status,
+            @Param("start") Instant start,
+            @Param("end") Instant end,
+            @Param("excludeId") UUID excludeId);
+
+    /**
      * How many of an employee's appointments (of the given status) overlap the window [start, end):
      * existing.start &lt; end AND existing.end &gt; start. Note the parameter order mirrors that test —
      * pass the window end first, then its start. Used to stop a break overlapping a confirmed booking.
      */
     long countByEmployee_IdAndStatusAndStartTimeLessThanAndEndTimeGreaterThan(
             UUID employeeId, AppointmentStatus status, Instant end, Instant start);
+
+    /**
+     * Appointments of a given status whose end time is before {@code cutoff}. The lifecycle job uses
+     * this (with CONFIRMED) to mark elapsed appointments COMPLETED.
+     */
+    List<Appointment> findByStatusAndEndTimeLessThan(AppointmentStatus status, Instant cutoff);
 }

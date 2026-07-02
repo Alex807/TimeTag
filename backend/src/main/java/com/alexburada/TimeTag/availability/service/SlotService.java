@@ -18,4 +18,12 @@ public interface SlotService {
      */
     AvailableSlotsResponse getAvailableSlots(UUID serviceId, UUID employeeId, LocalDate date, String clientEmail,
                                              int granularityMinutes);
+
+    /**
+     * As {@link #getAvailableSlots(UUID, UUID, LocalDate, String, int)}, but excludes one appointment
+     * from the employee's conflict set. Used when validating a reschedule so the appointment being
+     * moved does not block its own new time. Pass {@code null} to exclude nothing.
+     */
+    AvailableSlotsResponse getAvailableSlots(UUID serviceId, UUID employeeId, LocalDate date, String clientEmail,
+                                             int granularityMinutes, UUID excludeAppointmentId);
 }

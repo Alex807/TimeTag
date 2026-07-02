@@ -17,10 +17,12 @@ import com.alexburada.TimeTag.business.repository.BusinessRepository;
 import com.alexburada.TimeTag.exception.AppointmentAccessException;
 import com.alexburada.TimeTag.exception.AppointmentNotCancellableException;
 import com.alexburada.TimeTag.exception.AppointmentNotFoundException;
+import com.alexburada.TimeTag.exception.AppointmentNotReschedulableException;
 import com.alexburada.TimeTag.exception.BusinessOwnershipException;
 import com.alexburada.TimeTag.exception.ClientScheduleConflictException;
 import com.alexburada.TimeTag.exception.EmployeeNotFoundException;
 import com.alexburada.TimeTag.exception.EmployeeNotQualifiedException;
+import com.alexburada.TimeTag.exception.RescheduleTooLateException;
 import com.alexburada.TimeTag.exception.ServiceNotFoundException;
 import com.alexburada.TimeTag.exception.SlotUnavailableException;
 import com.alexburada.TimeTag.offering.entity.Service;
@@ -32,14 +34,16 @@ import com.alexburada.TimeTag.registration.repository.EmployeeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -65,7 +69,10 @@ class AppointmentServiceTest {
     @Mock private BusinessRepository businessRepository;
     @Mock private EmailNotificationService emailNotificationService;
 
-    @InjectMocks
+    private static final Instant NOW = Instant.parse("2026-06-20T08:00:00Z");
+    /** Fixed clock so the reschedule cutoff ("at least 6h ahead") is deterministic. */
+    private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
+
     private AppointmentServiceImpl appointmentService;
 
     private static final String OWNER_EMAIL = "owner@example.com";
@@ -108,6 +115,10 @@ class AppointmentServiceTest {
 
         start = LocalDate.of(2026, 6, 22).atTime(10, 0).atZone(BUCHAREST).toInstant();
         request = new CreateAppointmentRequest(serviceId, employeeId, start, "note");
+
+        appointmentService = new AppointmentServiceImpl(
+                serviceRepository, employeeRepository, appointmentRepository, slotService,
+                appointmentMapper, businessRepository, emailNotificationService, clock);
     }
 
     private AvailableSlotsResponse slotsFor(List<Instant> slots) {
@@ -125,7 +136,7 @@ class AppointmentServiceTest {
 
         when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
         when(employeeRepository.findByIdAndActiveTrue(employeeId)).thenReturn(Optional.of(employee));
-        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class), isNull(), eq(15)))
+        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class), isNull(), eq(15), isNull()))
                 .thenReturn(slotsFor(List.of(start)));
         when(appointmentRepository.countClientOverlapping(
                 eq(CLIENT_EMAIL), eq(AppointmentStatus.CONFIRMED), any(), any())).thenReturn(0L);
@@ -164,7 +175,7 @@ class AppointmentServiceTest {
     void createAppointment_employeeNotQualified_propagates() {
         when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
         when(employeeRepository.findByIdAndActiveTrue(employeeId)).thenReturn(Optional.of(employee));
-        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class), isNull(), eq(15)))
+        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class), isNull(), eq(15), isNull()))
                 .thenThrow(new EmployeeNotQualifiedException("not qualified"));
 
         assertThatThrownBy(() -> appointmentService.createAppointment(request, CLIENT_EMAIL, CLIENT_NAME))
@@ -177,7 +188,7 @@ class AppointmentServiceTest {
         when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
         when(employeeRepository.findByIdAndActiveTrue(employeeId)).thenReturn(Optional.of(employee));
         // The requested start is not among the employee's free slots.
-        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class), isNull(), eq(15)))
+        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class), isNull(), eq(15), isNull()))
                 .thenReturn(slotsFor(List.of()));
 
         assertThatThrownBy(() -> appointmentService.createAppointment(request, CLIENT_EMAIL, CLIENT_NAME))
@@ -190,7 +201,7 @@ class AppointmentServiceTest {
     void createAppointment_clientHasOverlappingAppointment_throwsConflict() {
         when(serviceRepository.findByIdAndActiveTrue(serviceId)).thenReturn(Optional.of(service));
         when(employeeRepository.findByIdAndActiveTrue(employeeId)).thenReturn(Optional.of(employee));
-        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class), isNull(), eq(15)))
+        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class), isNull(), eq(15), isNull()))
                 .thenReturn(slotsFor(List.of(start)));
         // Client already booked elsewhere at this time.
         when(appointmentRepository.countClientOverlapping(
@@ -227,7 +238,7 @@ class AppointmentServiceTest {
         UUID apptId = UUID.randomUUID();
         Appointment appt = Appointment.builder()
                 .id(apptId).clientEmail(CLIENT_EMAIL).status(AppointmentStatus.CONFIRMED)
-                .business(business).service(service).startTime(start).build();
+                .business(business).service(service).employee(employee).startTime(start).build();
         when(appointmentRepository.findById(apptId)).thenReturn(Optional.of(appt));
         when(appointmentRepository.save(appt)).thenReturn(appt);
 
@@ -279,8 +290,8 @@ class AppointmentServiceTest {
                 .id(UUID.randomUUID()).employee(employee).clientName("Bob").clientEmail("bob@example.com")
                 .status(AppointmentStatus.CONFIRMED).startTime(start).endTime(start.plusSeconds(1800)).build();
         OwnerAppointmentResponse resp = new OwnerAppointmentResponse(
-                appt.getId(), employeeId, "Bob", "bob@example.com", "Haircut",
-                start, start.plusSeconds(1800), AppointmentStatus.CONFIRMED, null);
+                appt.getId(), employeeId, serviceId, "Bob", "bob@example.com", "Haircut",
+                start, start.plusSeconds(1800), AppointmentStatus.CONFIRMED, null, null);
 
         when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
         when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
@@ -312,5 +323,162 @@ class AppointmentServiceTest {
         assertThatThrownBy(() ->
                 appointmentService.getEmployeeCalendar(employeeId, OWNER_EMAIL, LocalDate.of(2026, 6, 15)))
                 .isInstanceOf(EmployeeNotFoundException.class);
+    }
+
+    // ── Reschedule (in-place, time only) ────────────────────────────────────────
+
+    private static final java.time.Instant NEW_START =
+            LocalDate.of(2026, 6, 22).atTime(14, 0).atZone(BUCHAREST).toInstant();
+
+    @Test
+    void rescheduleAppointment_succeeds() {
+        UUID apptId = UUID.randomUUID();
+        Instant newEnd = NEW_START.plusSeconds(1800);
+        Appointment appt = Appointment.builder()
+                .id(apptId).clientEmail(CLIENT_EMAIL).clientName(CLIENT_NAME).status(AppointmentStatus.CONFIRMED)
+                .business(business).service(service).employee(employee)
+                .startTime(start).endTime(start.plusSeconds(1800)).reminderSentAt(start).build();
+        AppointmentResponse expected = new AppointmentResponse(
+                apptId, businessId, "Acme Salon", serviceId, "Haircut", new BigDecimal("50.00"),
+                employeeId, "Ana Pop", NEW_START, newEnd, AppointmentStatus.CONFIRMED, null, null, false);
+
+        when(appointmentRepository.findById(apptId)).thenReturn(Optional.of(appt));
+        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class), isNull(), eq(15), eq(apptId)))
+                .thenReturn(slotsFor(List.of(NEW_START)));
+        when(appointmentRepository.countClientOverlappingExcluding(
+                eq(CLIENT_EMAIL), eq(AppointmentStatus.CONFIRMED), eq(NEW_START), eq(newEnd), eq(apptId))).thenReturn(0L);
+        when(appointmentRepository.save(appt)).thenReturn(appt);
+        when(appointmentMapper.toResponse(appt)).thenReturn(expected);
+
+        AppointmentResponse result = appointmentService.rescheduleAppointment(apptId, NEW_START, CLIENT_EMAIL);
+
+        assertThat(result).isEqualTo(expected);
+        assertThat(appt.getStartTime()).isEqualTo(NEW_START);
+        assertThat(appt.getEndTime()).isEqualTo(newEnd);
+        assertThat(appt.getReminderSentAt()).isNull(); // cleared so the auto-sweep re-sends for the new time
+        verify(appointmentRepository).save(appt);
+    }
+
+    @Test
+    void rescheduleAppointment_notOwner_throwsAccess() {
+        UUID apptId = UUID.randomUUID();
+        Appointment appt = Appointment.builder()
+                .id(apptId).clientEmail("someone.else@example.com").status(AppointmentStatus.CONFIRMED).build();
+        when(appointmentRepository.findById(apptId)).thenReturn(Optional.of(appt));
+
+        assertThatThrownBy(() -> appointmentService.rescheduleAppointment(apptId, NEW_START, CLIENT_EMAIL))
+                .isInstanceOf(AppointmentAccessException.class);
+        verify(appointmentRepository, never()).save(any());
+    }
+
+    @Test
+    void rescheduleAppointment_notConfirmed_throwsNotReschedulable() {
+        UUID apptId = UUID.randomUUID();
+        Appointment appt = Appointment.builder()
+                .id(apptId).clientEmail(CLIENT_EMAIL).status(AppointmentStatus.CANCELLED)
+                .business(business).service(service).employee(employee).build();
+        when(appointmentRepository.findById(apptId)).thenReturn(Optional.of(appt));
+
+        assertThatThrownBy(() -> appointmentService.rescheduleAppointment(apptId, NEW_START, CLIENT_EMAIL))
+                .isInstanceOf(AppointmentNotReschedulableException.class);
+        verify(appointmentRepository, never()).save(any());
+    }
+
+    @Test
+    void rescheduleAppointment_newSlotTaken_throwsSlotUnavailable() {
+        UUID apptId = UUID.randomUUID();
+        Appointment appt = Appointment.builder()
+                .id(apptId).clientEmail(CLIENT_EMAIL).status(AppointmentStatus.CONFIRMED)
+                .business(business).service(service).employee(employee)
+                .startTime(start).endTime(start.plusSeconds(1800)).build();
+        when(appointmentRepository.findById(apptId)).thenReturn(Optional.of(appt));
+        // The requested new time is not among the employee's free slots.
+        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class), isNull(), eq(15), eq(apptId)))
+                .thenReturn(slotsFor(List.of()));
+
+        assertThatThrownBy(() -> appointmentService.rescheduleAppointment(apptId, NEW_START, CLIENT_EMAIL))
+                .isInstanceOf(SlotUnavailableException.class);
+        verify(appointmentRepository, never()).save(any());
+    }
+
+    @Test
+    void rescheduleAppointmentAsOwner_succeeds() {
+        UUID apptId = UUID.randomUUID();
+        Instant newEnd = NEW_START.plusSeconds(1800);
+        Appointment appt = Appointment.builder()
+                .id(apptId).clientEmail(CLIENT_EMAIL).clientName(CLIENT_NAME).status(AppointmentStatus.CONFIRMED)
+                .business(business).service(service).employee(employee)
+                .startTime(start).endTime(start.plusSeconds(1800)).build();
+        AppointmentResponse expected = new AppointmentResponse(
+                apptId, businessId, "Acme Salon", serviceId, "Haircut", new BigDecimal("50.00"),
+                employeeId, "Ana Pop", NEW_START, newEnd, AppointmentStatus.CONFIRMED, null, null, false);
+        when(appointmentRepository.findById(apptId)).thenReturn(Optional.of(appt));
+        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class), isNull(), eq(15), eq(apptId)))
+                .thenReturn(slotsFor(List.of(NEW_START)));
+        when(appointmentRepository.countClientOverlappingExcluding(
+                eq(CLIENT_EMAIL), eq(AppointmentStatus.CONFIRMED), eq(NEW_START), eq(newEnd), eq(apptId))).thenReturn(0L);
+        when(appointmentRepository.save(appt)).thenReturn(appt);
+        when(appointmentMapper.toResponse(appt)).thenReturn(expected);
+
+        AppointmentResponse result = appointmentService.rescheduleAppointmentAsOwner(apptId, NEW_START, OWNER_EMAIL);
+
+        assertThat(result).isEqualTo(expected);
+        assertThat(appt.getStartTime()).isEqualTo(NEW_START);
+        verify(appointmentRepository).save(appt);
+    }
+
+    @Test
+    void rescheduleAppointmentAsOwner_wrongOwner_throwsOwnership() {
+        UUID apptId = UUID.randomUUID();
+        Appointment appt = Appointment.builder()
+                .id(apptId).clientEmail(CLIENT_EMAIL).status(AppointmentStatus.CONFIRMED)
+                .business(business).service(service).employee(employee).build();
+        when(appointmentRepository.findById(apptId)).thenReturn(Optional.of(appt));
+
+        assertThatThrownBy(() -> appointmentService.rescheduleAppointmentAsOwner(apptId, NEW_START, "hacker@evil.com"))
+                .isInstanceOf(BusinessOwnershipException.class);
+        verify(appointmentRepository, never()).save(any());
+    }
+
+    @Test
+    void rescheduleAppointment_within6hOfStart_throwsTooLate() {
+        UUID apptId = UUID.randomUUID();
+        Instant soon = NOW.plus(Duration.ofHours(3)); // starts within the 6h client cutoff
+        Appointment appt = Appointment.builder()
+                .id(apptId).clientEmail(CLIENT_EMAIL).status(AppointmentStatus.CONFIRMED)
+                .business(business).service(service).employee(employee)
+                .startTime(soon).endTime(soon.plusSeconds(1800)).build();
+        when(appointmentRepository.findById(apptId)).thenReturn(Optional.of(appt));
+
+        assertThatThrownBy(() -> appointmentService.rescheduleAppointment(apptId, NEW_START, CLIENT_EMAIL))
+                .isInstanceOf(RescheduleTooLateException.class);
+        verify(appointmentRepository, never()).save(any());
+        verifyNoInteractions(slotService); // blocked before any slot validation
+    }
+
+    @Test
+    void rescheduleAppointmentAsOwner_within6h_isNotRestricted() {
+        UUID apptId = UUID.randomUUID();
+        Instant soon = NOW.plus(Duration.ofHours(3)); // within 6h, but the owner override ignores the cutoff
+        Instant newEnd = NEW_START.plusSeconds(1800);
+        Appointment appt = Appointment.builder()
+                .id(apptId).clientEmail(CLIENT_EMAIL).clientName(CLIENT_NAME).status(AppointmentStatus.CONFIRMED)
+                .business(business).service(service).employee(employee)
+                .startTime(soon).endTime(soon.plusSeconds(1800)).build();
+        AppointmentResponse expected = new AppointmentResponse(
+                apptId, businessId, "Acme Salon", serviceId, "Haircut", new BigDecimal("50.00"),
+                employeeId, "Ana Pop", NEW_START, newEnd, AppointmentStatus.CONFIRMED, null, null, false);
+        when(appointmentRepository.findById(apptId)).thenReturn(Optional.of(appt));
+        when(slotService.getAvailableSlots(eq(serviceId), eq(employeeId), any(LocalDate.class), isNull(), eq(15), eq(apptId)))
+                .thenReturn(slotsFor(List.of(NEW_START)));
+        when(appointmentRepository.countClientOverlappingExcluding(
+                eq(CLIENT_EMAIL), eq(AppointmentStatus.CONFIRMED), eq(NEW_START), eq(newEnd), eq(apptId))).thenReturn(0L);
+        when(appointmentRepository.save(appt)).thenReturn(appt);
+        when(appointmentMapper.toResponse(appt)).thenReturn(expected);
+
+        AppointmentResponse result = appointmentService.rescheduleAppointmentAsOwner(apptId, NEW_START, OWNER_EMAIL);
+
+        assertThat(result).isEqualTo(expected);
+        verify(appointmentRepository).save(appt);
     }
 }

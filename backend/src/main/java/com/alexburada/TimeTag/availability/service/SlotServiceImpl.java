@@ -58,6 +58,13 @@ public class SlotServiceImpl implements SlotService {
     @Transactional(readOnly = true)
     public AvailableSlotsResponse getAvailableSlots(UUID serviceId, UUID employeeId, LocalDate date, String clientEmail,
                                                     int granularityMinutes) {
+        return getAvailableSlots(serviceId, employeeId, date, clientEmail, granularityMinutes, null);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AvailableSlotsResponse getAvailableSlots(UUID serviceId, UUID employeeId, LocalDate date, String clientEmail,
+                                                    int granularityMinutes, UUID excludeAppointmentId) {
         Service service = serviceRepository.findByIdAndActiveTrue(serviceId)
                 .orElseThrow(() -> new ServiceNotFoundException(
                         "Service with id '" + serviceId + "' not found."));
@@ -68,13 +75,16 @@ public class SlotServiceImpl implements SlotService {
 
         // The caller's own confirmed bookings on this date (across ALL businesses). A client can't be
         // in two places at once, so slots overlapping these are dropped for every candidate below.
-        List<Appointment> clientAppointments = clientAppointmentsOn(date, clientEmail);
+        // A reschedule excludes the appointment being moved so it doesn't hide its own nearby times.
+        List<Appointment> clientAppointments = clientAppointmentsOn(date, clientEmail).stream()
+                .filter(appointment -> excludeAppointmentId == null || !appointment.getId().equals(excludeAppointmentId))
+                .toList();
 
         List<EmployeeSlots> employeeSlots = candidates.stream()
                 .map(employee -> new EmployeeSlots(
                         employee.getId(),
                         employee.getName(),
-                        computeSlots(employee.getId(), date, durationMinutes, clientAppointments, step)))
+                        computeSlots(employee.getId(), date, durationMinutes, clientAppointments, step, excludeAppointmentId)))
                 .toList();
 
         return new AvailableSlotsResponse(date, durationMinutes, employeeSlots);
@@ -117,7 +127,7 @@ public class SlotServiceImpl implements SlotService {
      * keeping only slots that fit, are not in the past, and don't overlap a confirmed appointment.
      */
     private List<Instant> computeSlots(UUID employeeId, LocalDate date, int durationMinutes,
-                                       List<Appointment> clientAppointments, int stepMinutes) {
+                                       List<Appointment> clientAppointments, int stepMinutes, UUID excludeAppointmentId) {
         Optional<WorkingHours> workingHoursOpt =
                 workingHoursRepository.findByEmployee_IdAndDayOfWeek(employeeId, date.getDayOfWeek());
         if (workingHoursOpt.isEmpty()) {
@@ -134,7 +144,11 @@ public class SlotServiceImpl implements SlotService {
         Instant dayEnd = date.plusDays(1).atStartOfDay(ZONE).toInstant();
         List<Appointment> existing = appointmentRepository
                 .findByEmployee_IdAndStatusAndStartTimeGreaterThanEqualAndStartTimeLessThan(
-                        employeeId, AppointmentStatus.CONFIRMED, dayStart, dayEnd);
+                        employeeId, AppointmentStatus.CONFIRMED, dayStart, dayEnd)
+                .stream()
+                // A reschedule must not treat the appointment being moved as a conflict with itself.
+                .filter(appointment -> excludeAppointmentId == null || !appointment.getId().equals(excludeAppointmentId))
+                .toList();
 
         // Breaks the employee blocked on this date — subtracted from availability just like bookings.
         List<BreakBlock> breaks = breakBlockRepository

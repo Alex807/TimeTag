@@ -12,11 +12,13 @@ import java.util.UUID;
 public record OwnerAppointmentResponse(
         UUID id,
         UUID employeeId,
+        UUID serviceId,
         String clientName,
         String clientEmail,
         String serviceName,
         Instant startTime,
         Instant endTime,
         AppointmentStatus status,
-        String notes
+        String notes,
+        Instant reminderSentAt
 ) {}

@@ -27,7 +27,9 @@ public class SlotController {
      * GET /api/v1/services/{serviceId}/available-slots?date=YYYY-MM-DD&employeeId=...
      * Bookable start times for the service on the given date (optionally narrowed to one employee).
      * Authenticated: any logged-in user (e.g. a client) may read availability. The caller's own
-     * confirmed appointments (at any business) are excluded from the offered slots.
+     * confirmed appointments (at any business) are excluded from the offered slots. When
+     * {@code excludeAppointmentId} is given (a reschedule), that appointment is ignored so its own
+     * current slot and nearby times are offered as valid targets.
      */
     @GetMapping
     public ResponseEntity<AvailableSlotsResponse> getAvailableSlots(
@@ -35,9 +37,11 @@ public class SlotController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestParam(required = false) UUID employeeId,
             @RequestParam(required = false, defaultValue = "15") int granularity,
+            @RequestParam(required = false) UUID excludeAppointmentId,
             @AuthenticationPrincipal AuthenticatedUser user
     ) {
         String clientEmail = (user != null) ? user.email() : null;
-        return ResponseEntity.ok(slotService.getAvailableSlots(serviceId, employeeId, date, clientEmail, granularity));
+        return ResponseEntity.ok(
+                slotService.getAvailableSlots(serviceId, employeeId, date, clientEmail, granularity, excludeAppointmentId));
     }
 }
