@@ -29,6 +29,10 @@ public class EmailNotificationService {
     private static final DateTimeFormatter RO_DATE_TIME =
             DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm", Locale.of("ro")).withZone(ZONE);
 
+    /** English rendering of an appointment time, for the staff-facing notifications below. */
+    private static final DateTimeFormatter EN_DATE_TIME =
+            DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH).withZone(ZONE);
+
     private final EmailSender emailSender;
 
     /**
@@ -94,6 +98,38 @@ public class EmailNotificationService {
     }
 
     /**
+     * Notify the assigned employee that a client just booked one of their slots. Skipped silently if
+     * the employee has no email on file (some are registered without one).
+     */
+    public void notifyEmployeeBooked(String employeeEmail, String employeeName, String clientName,
+                                     String serviceName, Instant startTime, String businessName) {
+        if (employeeEmail == null || employeeEmail.isBlank()) {
+            return;
+        }
+        String who = (clientName == null || clientName.isBlank()) ? "A client" : clientName;
+        String subject = "New booking: " + serviceName + " on " + EN_DATE_TIME.format(startTime);
+        String body = "Hi " + employeeName + ", " + who + " booked '" + serviceName + "' with you at '"
+                + businessName + "' on " + EN_DATE_TIME.format(startTime) + " (Romania time).";
+        emailSender.send(new EmailMessage(employeeEmail, subject, body, null, null));
+    }
+
+    /**
+     * Notify the assigned employee that a client cancelled one of their appointments. Skipped
+     * silently if the employee has no email on file.
+     */
+    public void notifyEmployeeCancelled(String employeeEmail, String employeeName, String clientName,
+                                        String serviceName, Instant startTime, String businessName) {
+        if (employeeEmail == null || employeeEmail.isBlank()) {
+            return;
+        }
+        String who = (clientName == null || clientName.isBlank()) ? "A client" : clientName;
+        String subject = "Cancelled: " + serviceName + " on " + EN_DATE_TIME.format(startTime);
+        String body = "Hi " + employeeName + ", " + who + " cancelled their '" + serviceName + "' at '"
+                + businessName + "' on " + EN_DATE_TIME.format(startTime) + " (Romania time).";
+        emailSender.send(new EmailMessage(employeeEmail, subject, body, null, null));
+    }
+
+    /**
      * Remind the client of an upcoming appointment (Romanian, plain text). The employee who owns the
      * appointment is shown as the sender's display name and set as Reply-To, so the client can reply
      * straight to them (the actual From stays the configured account). Triggered manually by the
@@ -110,20 +146,52 @@ public class EmailNotificationService {
         String signature = hasEmployee ? employeeName + ", " + businessName : "Echipa " + businessName;
         String fromName = hasEmployee ? employeeName + " · " + businessName : businessName;
 
-        String subject = "Reamintire: programarea ta la " + businessName;
+        String subject = "Reminder: programarea ta la " + serviceName + ", " + businessName;
         String body = """
                 %s
 
                 Îți reamintim de programarea ta:
                   • Serviciu: %s
-                  • Unde: %s
-                  • Când: %s (ora României)
+                  • Afacerea: %s
+                  • Data: %s (ora României)
 
-                Dacă nu mai poți ajunge, te rugăm să anulezi din contul tău.
+                Dacă nu mai poți ajunge, te rugăm să anulezi din contul tău TimeTag.
 
                 Numai bine,
                 %s""".formatted(greeting, serviceName, businessName, RO_DATE_TIME.format(startTime), signature);
 
         emailSender.send(new EmailMessage(clientEmail, subject, body, replyToEmail, fromName));
+    }
+
+    /**
+     * Notify the client that their booking was moved to a new time.
+     */
+    public void notifyClientBookingRescheduled(String clientEmail, String businessName, String serviceName,
+                                               Instant previousStartTime, Instant newStartTime) {
+        if (clientEmail == null || clientEmail.isBlank()) {
+            return;
+        }
+        String subject = "Booking rescheduled at " + businessName;
+        String body = "Your '" + serviceName + "' has been moved from " + EN_DATE_TIME.format(previousStartTime)
+                + " to " + EN_DATE_TIME.format(newStartTime) + " (Romania time).";
+        emailSender.send(new EmailMessage(clientEmail, subject, body, null, null));
+    }
+
+    /**
+     * Notify the assigned employee that a client's appointment was moved to a new time. Skipped
+     * silently if the employee has no email on file.
+     */
+    public void notifyEmployeeRescheduled(String employeeEmail, String employeeName, String clientName,
+                                          String serviceName, Instant previousStartTime, Instant newStartTime,
+                                          String businessName) {
+        if (employeeEmail == null || employeeEmail.isBlank()) {
+            return;
+        }
+        String who = (clientName == null || clientName.isBlank()) ? "A client" : clientName;
+        String subject = "Rescheduled: " + serviceName + " on " + EN_DATE_TIME.format(newStartTime);
+        String body = "Hi " + employeeName + ", " + who + "'s '" + serviceName + "' at '" + businessName
+                + "' was moved from " + EN_DATE_TIME.format(previousStartTime) + " to "
+                + EN_DATE_TIME.format(newStartTime) + " (Romania time).";
+        emailSender.send(new EmailMessage(employeeEmail, subject, body, null, null));
     }
 }

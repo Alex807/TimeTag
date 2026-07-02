@@ -59,6 +59,7 @@ public class AppointmentMapper {
         return new OwnerAppointmentResponse(
                 appointment.getId(),
                 appointment.getEmployee().getId(),
+                appointment.getService().getId(),
                 appointment.getClientName(),
                 appointment.getClientEmail(),
                 appointment.getService().getName(),

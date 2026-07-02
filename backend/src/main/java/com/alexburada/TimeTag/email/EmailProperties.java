@@ -7,8 +7,9 @@ import org.springframework.stereotype.Component;
 
 /**
  * Configuration for outgoing email, bound from the {@code timetag.email} section of
- * {@code application.yml}. The SMTP connection itself (host/port/credentials) uses Spring's
- * standard {@code spring.mail.*}; this only selects the sender and the visible "From" identity.
+ * {@code application.yml}. The SMTP connection (host/port/credentials) uses Spring's standard
+ * {@code spring.mail.*}; the From address is that same authenticated account, so this only holds
+ * the sender choice and the default "From" display name.
  *
  * <p>Mirrors {@link com.alexburada.TimeTag.phoneverification.sms.SmsProperties}: the provider
  * property picks the {@link EmailSender} implementation ({@code log} vs {@code smtp}).
@@ -22,13 +23,6 @@ public class EmailProperties {
     /** Which EmailSender implementation to use: {@code log} (default) or {@code smtp}. */
     private String provider = "log";
 
-    /**
-     * The address every message is sent from. For Gmail this must be the authenticated account —
-     * Gmail rewrites any other From to it — so the employee's identity travels in the display name
-     * and Reply-To instead.
-     */
-    private String fromAddress = "no-reply@timetag.local";
-
-    /** Default "From" display name, used when a message does not set its own. */
+    /** Default "From" display name, used when a message does not set its own (e.g. the employee's). */
     private String fromName = "TimeTag";
 }

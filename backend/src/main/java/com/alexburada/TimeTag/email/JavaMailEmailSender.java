@@ -3,8 +3,8 @@ package com.alexburada.TimeTag.email;
 import com.alexburada.TimeTag.exception.EmailDeliveryException;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -21,18 +21,27 @@ import java.nio.charset.StandardCharsets;
  * and this class is never instantiated. Mirrors
  * {@link com.alexburada.TimeTag.phoneverification.sms.TwilioSmsSender}.
  *
- * <p>The From address is always the configured/authenticated account (Gmail rewrites anything
- * else); the employee's identity travels in the From display name and the Reply-To. Built with
- * {@link MimeMessageHelper} in UTF-8 so Romanian display names and bodies encode correctly.
+ * <p>The From address is the authenticated mail account ({@code spring.mail.username}) — Gmail
+ * rewrites anything else anyway — so the employee's identity travels in the From display name and
+ * the Reply-To. Built with {@link MimeMessageHelper} in UTF-8 so Romanian display names and bodies
+ * encode correctly.
  */
 @Slf4j
 @Component
-@RequiredArgsConstructor
 @ConditionalOnProperty(name = "timetag.email.provider", havingValue = "smtp")
 public class JavaMailEmailSender implements EmailSender {
 
     private final JavaMailSender mailSender;
     private final EmailProperties emailProperties;
+    /** The account we authenticate as; for Gmail the visible From must equal it. */
+    private final String fromAddress;
+
+    public JavaMailEmailSender(JavaMailSender mailSender, EmailProperties emailProperties,
+                               @Value("${spring.mail.username}") String fromAddress) {
+        this.mailSender = mailSender;
+        this.emailProperties = emailProperties;
+        this.fromAddress = fromAddress;
+    }
 
     @Override
     public void send(EmailMessage message) {
@@ -43,7 +52,7 @@ public class JavaMailEmailSender implements EmailSender {
             String displayName = StringUtils.hasText(message.fromName())
                     ? message.fromName()
                     : emailProperties.getFromName();
-            helper.setFrom(emailProperties.getFromAddress(), displayName);
+            helper.setFrom(fromAddress, displayName);
             helper.setTo(message.to());
             helper.setSubject(message.subject());
             helper.setText(message.body(), false); // false = plain text, not HTML

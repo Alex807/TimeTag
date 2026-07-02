@@ -1,11 +1,13 @@
 package com.alexburada.TimeTag.employee.controller;
 
+import com.alexburada.TimeTag.appointment.config.AppointmentJobProperties;
 import com.alexburada.TimeTag.appointment.dto.OwnerAppointmentResponse;
 import com.alexburada.TimeTag.appointment.dto.ReminderResponse;
 import com.alexburada.TimeTag.availability.dto.WorkingHoursResponse;
 import com.alexburada.TimeTag.breaks.dto.BreakResponse;
 import com.alexburada.TimeTag.breaks.dto.CreateBreakRequest;
 import com.alexburada.TimeTag.employee.dto.EmployeeMembershipResponse;
+import com.alexburada.TimeTag.employee.dto.ReminderSettingsResponse;
 import com.alexburada.TimeTag.employee.service.EmployeeSelfService;
 import com.alexburada.TimeTag.security.AuthenticatedUser;
 import jakarta.validation.Valid;
@@ -32,6 +34,7 @@ import java.util.UUID;
 public class EmployeeDashboardController {
 
     private final EmployeeSelfService employeeSelfService;
+    private final AppointmentJobProperties jobProperties;
 
     /** GET /api/v1/employees/me — the businesses the caller works at (the switcher + header). */
     @GetMapping
@@ -64,6 +67,15 @@ public class EmployeeDashboardController {
             @RequestParam UUID employeeId,
             @PathVariable UUID appointmentId) {
         return ResponseEntity.ok(employeeSelfService.sendAppointmentReminder(user.email(), employeeId, appointmentId));
+    }
+
+    /**
+     * GET /api/v1/employees/me/reminder-settings — reminder config the dashboard mirrors (currently the
+     * resend cooldown). Static config, so it reads the properties bean directly rather than the service.
+     */
+    @GetMapping("/reminder-settings")
+    public ResponseEntity<ReminderSettingsResponse> getReminderSettings() {
+        return ResponseEntity.ok(new ReminderSettingsResponse(jobProperties.getReminderCooldownMinutes()));
     }
 
     /** GET /api/v1/employees/me/breaks?employeeId=&weekStart=YYYY-MM-DD — breaks overlapping that week. */

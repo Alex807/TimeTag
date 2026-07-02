@@ -1,5 +1,6 @@
 package com.alexburada.TimeTag.appointment;
 
+import com.alexburada.TimeTag.appointment.config.AppointmentJobProperties;
 import com.alexburada.TimeTag.appointment.dto.ReminderResponse;
 import com.alexburada.TimeTag.appointment.entity.Appointment;
 import com.alexburada.TimeTag.appointment.enums.AppointmentStatus;
@@ -11,6 +12,7 @@ import com.alexburada.TimeTag.exception.AppointmentAccessException;
 import com.alexburada.TimeTag.exception.AppointmentNotFoundException;
 import com.alexburada.TimeTag.exception.AppointmentNotRemindableException;
 import com.alexburada.TimeTag.exception.EmailDeliveryException;
+import com.alexburada.TimeTag.exception.ReminderCooldownException;
 import com.alexburada.TimeTag.offering.entity.Service;
 import com.alexburada.TimeTag.offering.enums.ServiceCategory;
 import com.alexburada.TimeTag.registration.entity.Employee;
@@ -62,7 +64,9 @@ class AppointmentReminderServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new AppointmentReminderServiceImpl(appointmentRepository, emailNotificationService, clock);
+        AppointmentJobProperties jobProperties = new AppointmentJobProperties(); // default 24h lead
+        service = new AppointmentReminderServiceImpl(
+                appointmentRepository, emailNotificationService, jobProperties, clock);
 
         employeeId = UUID.randomUUID();
         appointmentId = UUID.randomUUID();
@@ -141,6 +145,30 @@ class AppointmentReminderServiceTest {
         verifyNoInteractions(emailNotificationService);
         verify(appointmentRepository, never()).save(any());
         assertThat(appointment.getReminderSentAt()).isNull();
+    }
+
+    @Test
+    void sendReminder_withinCooldown_throwsAndDoesNotResend() {
+        appointment.setReminderSentAt(NOW.minusSeconds(1800)); // 30 min ago, inside the 60-min cooldown
+        when(appointmentRepository.findById(appointmentId)).thenReturn(Optional.of(appointment));
+
+        assertThatThrownBy(() -> service.sendReminder(employeeId, appointmentId))
+                .isInstanceOf(ReminderCooldownException.class);
+        verifyNoInteractions(emailNotificationService);
+        verify(appointmentRepository, never()).save(any());
+    }
+
+    @Test
+    void sendReminder_afterCooldown_sendsAgain() {
+        appointment.setReminderSentAt(NOW.minusSeconds(7200)); // 2h ago, past the 60-min cooldown
+        when(appointmentRepository.findById(appointmentId)).thenReturn(Optional.of(appointment));
+
+        service.sendReminder(employeeId, appointmentId);
+
+        verify(emailNotificationService).notifyClientAppointmentReminder(
+                any(), any(), any(), any(), any(), any(), any());
+        verify(appointmentRepository).save(appointment);
+        assertThat(appointment.getReminderSentAt()).isEqualTo(NOW);
     }
 
     @Test

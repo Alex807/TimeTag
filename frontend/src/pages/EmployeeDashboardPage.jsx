@@ -11,6 +11,7 @@ import {
   createMyEmployeeBreak,
   deleteMyEmployeeBreak,
   sendMyEmployeeAppointmentReminder,
+  getReminderSettings,
 } from "../api/businessApi";
 import { formatDateLong, weekdayShort } from "../utils/format";
 
@@ -50,6 +51,9 @@ const sameLocalDay = (iso, date) => {
   return d.getFullYear() === date.getFullYear() && d.getMonth() === date.getMonth() && d.getDate() === date.getDate();
 };
 
+// Fallback resend cooldown until the real value is fetched from the backend (see getReminderSettings).
+const DEFAULT_REMINDER_COOLDOWN_MS = 60 * 60 * 1000;
+
 export default function EmployeeDashboardPage() {
   const navigate = useNavigate();
   const { token, logout } = useAuth();
@@ -67,6 +71,8 @@ export default function EmployeeDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reminderBusyId, setReminderBusyId] = useState(""); // appointment id currently being reminded
+  const [now, setNow] = useState(() => Date.now()); // ticks so the resend cooldown expires in the UI
+  const [cooldownMs, setCooldownMs] = useState(DEFAULT_REMINDER_COOLDOWN_MS); // fetched from the backend config
 
   // Add-break form.
   const [formDay, setFormDay] = useState(toYMD(weekStart));
@@ -133,6 +139,19 @@ export default function EmployeeDashboardPage() {
     loadData();
   }, [loadData]);
 
+  // Tick every 30s so the resend-cooldown label counts down and the button re-enables on its own.
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Load the resend-cooldown config once so the countdown matches the backend guard exactly.
+  useEffect(() => {
+    getReminderSettings()
+      .then((s) => setCooldownMs(s.cooldownMinutes * 60000))
+      .catch(() => {}); // keep the fallback default if it fails
+  }, []);
+
   const submitBreak = async (e) => {
     e.preventDefault();
     setFormError("");
@@ -189,6 +208,7 @@ export default function EmployeeDashboardPage() {
     } catch (err) {
       const status = err.response?.status;
       if (status === 409) setError("empDash.reminderNotAllowed");
+      else if (status === 429) setError("empDash.reminderCooldown");
       else if (status === 502) setError("empDash.reminderSendFailed");
       else setError("empDash.reminderFailed");
     } finally {
@@ -350,6 +370,11 @@ export default function EmployeeDashboardPage() {
                       <>
                         {dayAppts.map((a) => {
                           const isUpcoming = new Date(a.startTime) > new Date();
+                          const busy = reminderBusyId === a.id;
+                          const cooldownLeftMs = a.reminderSentAt
+                            ? cooldownMs - (now - new Date(a.reminderSentAt).getTime())
+                            : 0;
+                          const cooling = cooldownLeftMs > 0;
                           return (
                             <div key={a.id} className="flex items-center gap-3 text-sm">
                               <span className="w-24 shrink-0 tabular-nums text-slate-700">{hhmm(a.startTime, language)}–{hhmm(a.endTime, language)}</span>
@@ -362,14 +387,17 @@ export default function EmployeeDashboardPage() {
                                 <button
                                   type="button"
                                   onClick={() => handleSendReminder(a)}
-                                  disabled={reminderBusyId === a.id}
+                                  disabled={busy || cooling}
+                                  title={cooling ? t("empDash.reminderCooldown") : undefined}
                                   className="shrink-0 px-2 py-1 text-xs rounded-md border border-blue-200 text-blue-700 hover:bg-blue-50 transition-colors disabled:opacity-50"
                                 >
-                                  {reminderBusyId === a.id
+                                  {busy
                                     ? t("empDash.sendingReminder")
-                                    : a.reminderSentAt
-                                      ? t("empDash.resendReminder")
-                                      : t("empDash.sendReminder")}
+                                    : cooling
+                                      ? t("empDash.reminderCooldownIn", { minutes: Math.ceil(cooldownLeftMs / 60000) })
+                                      : a.reminderSentAt
+                                        ? t("empDash.resendReminder")
+                                        : t("empDash.sendReminder")}
                                 </button>
                               )}
                             </div>

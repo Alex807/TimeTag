@@ -28,8 +28,8 @@ spring:
       max-request-size: 16MB
 
   mail:
-    host: ${MAIL_HOST:smtp.gmail.com}
-    port: ${MAIL_PORT:587}
+    host: smtp.gmail.com
+    port: 587
     username: ${MAIL_USERNAME:}
     password: ${MAIL_PASSWORD:}
     properties:
@@ -68,9 +68,11 @@ timetag:
       auth-token: ${TWILIO_AUTH_TOKEN}
       from-number: +19843416282
   email:
-    provider: ${EMAIL_PROVIDER:log}      # "log" or "smtp"
-    from-address: ${MAIL_FROM_ADDRESS:${MAIL_USERNAME:no-reply@timetag.local}}
-    from-name: ${MAIL_FROM_NAME:TimeTag}
+    provider: smtp            # "log" or "smtp"
+    from-name: TimeTag
+  appointment-jobs:
+    reminder-cooldown-minutes: 59    # min gap before an employee can manually resend a reminder
+    completion-cron: "0 0 * * * *"   # mark past appointments COMPLETED — hourly
 
 google:
   client-id: ${GOOGLE_CLIENT_ID}

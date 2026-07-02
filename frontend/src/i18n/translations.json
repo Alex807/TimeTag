@@ -715,6 +715,50 @@
     "en": "This professional is no longer available.",
     "ro": "Acest profesionist nu mai este disponibil."
   },
+  "appt.reschedule": {
+    "en": "Reschedule",
+    "ro": "Reprogramează"
+  },
+  "resched.title": {
+    "en": "Reschedule appointment",
+    "ro": "Reprogramează programarea"
+  },
+  "resched.subtitle": {
+    "en": "Pick a new time for {service}.",
+    "ro": "Alege o oră nouă pentru {service}."
+  },
+  "resched.current": {
+    "en": "Currently {datetime}",
+    "ro": "Momentan {datetime}"
+  },
+  "resched.confirm": {
+    "en": "Confirm new time",
+    "ro": "Confirmă ora nouă"
+  },
+  "resched.saving": {
+    "en": "Saving...",
+    "ro": "Se salvează..."
+  },
+  "resched.noTimes": {
+    "en": "No free times on this day.",
+    "ro": "Nicio oră liberă în această zi."
+  },
+  "resched.errLoad": {
+    "en": "Could not load times.",
+    "ro": "Nu am putut încărca orele."
+  },
+  "resched.err": {
+    "en": "Could not reschedule. Please try again.",
+    "ro": "Reprogramarea a eșuat. Încearcă din nou."
+  },
+  "resched.err409": {
+    "en": "That time is no longer available. Pick another.",
+    "ro": "Acea oră nu mai este disponibilă. Alege alta."
+  },
+  "resched.errTooLate": {
+    "en": "This appointment is too close to reschedule — it must be at least 6 hours away.",
+    "ro": "Această programare este prea aproape pentru a fi reprogramată — trebuie să fie cu cel puțin 6 ore înainte."
+  },
   "nav.account": {
     "en": "Account",
     "ro": "Cont"
@@ -858,6 +902,14 @@
   "empDash.reminderSendFailed": {
     "en": "The email couldn't be sent. Please try again.",
     "ro": "Emailul nu a putut fi trimis. Încearcă din nou."
+  },
+  "empDash.reminderCooldown": {
+    "en": "A reminder was sent recently — please wait before resending.",
+    "ro": "O reamintire a fost trimisă recent — așteaptă înainte de a retrimite."
+  },
+  "empDash.reminderCooldownIn": {
+    "en": "Resend in {minutes}m",
+    "ro": "Retrimite în {minutes}m"
   },
   "empDash.reminderFailed": {
     "en": "Could not send the reminder. Please try again.",

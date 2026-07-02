@@ -187,12 +187,15 @@ export const setEmployeeSchedule = async (employeeId, days) => {
 
 // --- Available booking slots ---
 
-export const getAvailableSlots = async (serviceId, date, employeeId, granularity) => {
+export const getAvailableSlots = async (serviceId, date, employeeId, granularity, excludeAppointmentId) => {
   // date: "YYYY-MM-DD"; employeeId optional (omit for "any qualified employee").
   // granularity: 15 | 30 | 60 minutes between offered start times (defaults to 15 server-side).
+  // excludeAppointmentId (optional): ignore this appointment when computing availability — used by the
+  // reschedule picker so the booking being moved doesn't hide its own current/nearby slots.
   const params = { date };
   if (employeeId) params.employeeId = employeeId;
   if (granularity) params.granularity = granularity;
+  if (excludeAppointmentId) params.excludeAppointmentId = excludeAppointmentId;
   const response = await api.get(`/services/${serviceId}/available-slots`, { params });
   // { date, durationMinutes, employees: [{ employeeId, employeeName, slots: [ISO instants] }] }
   return response.data;
@@ -215,6 +218,13 @@ export const cancelAppointment = async (appointmentId) => {
   await api.patch(`/appointments/${appointmentId}/cancel`);
 };
 
+export const rescheduleAppointment = async (appointmentId, newStartTime) => {
+  // newStartTime: ISO instant string. The client moves their own confirmed appointment (same
+  // service + employee) to a new time. Returns the updated AppointmentResponse.
+  const response = await api.patch(`/appointments/${appointmentId}/reschedule`, { newStartTime });
+  return response.data;
+};
+
 // --- Owner calendar ---
 
 export const getEmployeeCalendar = async (employeeId, weekStart) => {
@@ -227,6 +237,12 @@ export const getEmployeeCalendar = async (employeeId, weekStart) => {
 export const getEmployeeCalendarBreaks = async (employeeId, weekStart) => {
   const response = await api.get(`/employees/${employeeId}/breaks`, { params: { weekStart } });
   return response.data; // [{ id, employeeId, startTime, endTime, reason }]
+};
+
+// Owner moves a confirmed appointment in a business they own to a new time (ownership checked server-side).
+export const rescheduleAppointmentAsOwner = async (appointmentId, newStartTime) => {
+  const response = await api.patch(`/owner/appointments/${appointmentId}/reschedule`, { newStartTime });
+  return response.data; // AppointmentResponse
 };
 
 // --- Client discovery (landing search + booking flow reads) ---
@@ -388,5 +404,11 @@ export const deleteMyEmployeeBreak = async (employeeId, breakId) => {
 export const sendMyEmployeeAppointmentReminder = async (employeeId, appointmentId) => {
   // Emails the client a reminder for this appointment (the employee owns it). Returns { sentAt }.
   const response = await api.post(`/employees/me/appointments/${appointmentId}/reminder`, null, { params: { employeeId } });
+  return response.data;
+};
+
+export const getReminderSettings = async () => {
+  // Reminder config the dashboard mirrors (e.g. the resend cooldown). Returns { cooldownMinutes }.
+  const response = await api.get("/employees/me/reminder-settings");
   return response.data;
 };
