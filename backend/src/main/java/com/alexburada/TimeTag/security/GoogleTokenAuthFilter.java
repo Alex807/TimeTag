@@ -1,5 +1,6 @@
 package com.alexburada.TimeTag.security;
 
+import com.alexburada.TimeTag.account.AccountProperties;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,6 +14,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -27,6 +29,7 @@ public class GoogleTokenAuthFilter extends OncePerRequestFilter {
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final GoogleTokenVerifier googleTokenVerifier;
+    private final AccountProperties accountProperties;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
@@ -47,12 +50,18 @@ public class GoogleTokenAuthFilter extends OncePerRequestFilter {
     }
 
     /**
-     * Every verified user currently gets a single ROLE_USER; per-business ownership is enforced
-     * in the service layer. This is the extension point for the planned role model
-     * (OWNER / EMPLOYEE / CLIENT): resolve the verified email to roles here — e.g. via a
-     * UserAccount lookup — and return the matching authorities. Nothing else in the chain changes.
+     * Every verified user gets ROLE_USER; emails on the configured admin allowlist additionally get
+     * ROLE_ADMIN, which the security chain uses to gate {@code /api/v1/admin/**}. Per-business
+     * ownership (OWNER / EMPLOYEE) is still enforced in the service layer.
      */
     private List<GrantedAuthority> resolveAuthorities(AuthenticatedUser user) {
-        return List.of(new SimpleGrantedAuthority("ROLE_USER"));
+        List<GrantedAuthority> authorities = new ArrayList<>();
+        authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
+        boolean isAdmin = accountProperties.getAdminEmails().stream()
+                .anyMatch(allowed -> allowed.equalsIgnoreCase(user.email()));
+        if (isAdmin) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+        }
+        return authorities;
     }
 }

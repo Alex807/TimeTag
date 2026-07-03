@@ -162,12 +162,6 @@ export default function EmployeeScheduleForm({ ownerEmail }) {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <div className="mb-6 rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-5">
-        <h2 className="text-2xl font-bold text-slate-900">{t("sched.title")}</h2>
-        <p className="text-sm text-slate-600 mt-1">
-          {t("sched.subtitle")}
-        </p>
-      </div>
 
       {loading && <p className="text-slate-600">{t("sched.loadingBusinesses")}</p>}
 

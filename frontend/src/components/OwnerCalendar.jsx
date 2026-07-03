@@ -300,10 +300,6 @@ export default function OwnerCalendar({ ownerEmail }) {
     // Wide layout: fills the available width on a laptop and caps on a monitor so day columns have
     // room to breathe (the grid keeps a min width + horizontal scroll as a fallback on small screens).
     <div className="w-full max-w-[1600px] mx-auto">
-      <div className="mb-6 rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-5">
-        <h2 className="text-2xl font-bold text-slate-900">{t("ownerCal.title")}</h2>
-        <p className="text-sm text-slate-600 mt-1">{t("ownerCal.subtitle")}</p>
-      </div>
 
       {loading && <p className="text-slate-600">{t("ownerCal.loadingBusinesses")}</p>}
       {!loading && error && (

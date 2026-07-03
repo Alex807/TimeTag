@@ -54,6 +54,16 @@ export async function uploadBusinessLogo(file, authToken) {
   return response.data.url;
 }
 
+// Uploads up to 10 gallery photos in a single multipart request (each appended under the same "files"
+// field, read as List<MultipartFile> on the backend) and returns their Cloudinary CDN URLs in order.
+// Those URLs go into the business payload's `galleryImages`.
+export async function uploadBusinessGallery(files, authToken) {
+  const formData = new FormData();
+  files.forEach((file) => formData.append("files", file));
+  const response = await api.post("/upload/gallery", formData, withToken(authToken));
+  return response.data.urls;
+}
+
 export const registerBusiness = async (data) => {
   const response = await api.post("/business", data);
   return response.data;
@@ -214,6 +224,12 @@ export const getMyAppointments = async () => {
   return response.data; // [AppointmentResponse] newest first
 };
 
+export const getAppointmentById = async (appointmentId) => {
+  // One of the caller's own appointments (for the detail page); 403/404 otherwise.
+  const response = await api.get(`/appointments/${appointmentId}`);
+  return response.data; // AppointmentResponse
+};
+
 export const cancelAppointment = async (appointmentId) => {
   await api.patch(`/appointments/${appointmentId}/cancel`);
 };
@@ -289,7 +305,7 @@ export const getLocationNames = async (q) => {
 
 export const getBusinessProfile = async (businessId) => {
   const response = await api.get(`/business/${businessId}`);
-  return response.data; // { id, businessName, businessLogo, category, address }
+  return response.data; // { id, businessName, businessLogo, galleryImages, category, address, latitude, longitude }
 };
 
 export const getBusinessServices = async (businessId) => {
@@ -324,6 +340,12 @@ export const submitEmployeeRegistration = async ({ tokenValue, employeeImage }, 
 // comes from the Bearer token; the backend authorizes against the admin email allowlist (403 if not).
 export const deleteSystemData = async () => {
   await api.delete("/admin/system-data");
+};
+
+// Aggregate platform counts for the admin dashboard. Admin-only (backend requires ROLE_ADMIN).
+export const getAdminStats = async () => {
+  const response = await api.get("/admin/stats");
+  return response.data; // { businessesTotal, businessesActive, usersTotal, owners, employees, clients, appointments..., servicesTotal, reviewsTotal }
 };
 
 // --- Pending Approvals (owner-only) ---
@@ -411,4 +433,58 @@ export const getReminderSettings = async () => {
   // Reminder config the dashboard mirrors (e.g. the resend cooldown). Returns { cooldownMinutes }.
   const response = await api.get("/employees/me/reminder-settings");
   return response.data;
+};
+
+// --- Reviews & ratings ---
+
+// The caller reviews their OWN completed appointment. body: { rating (1–5), comment? }. Returns the
+// created ReviewResponse.
+export const submitAppointmentReview = async (appointmentId, { rating, comment }) => {
+  const response = await api.post(`/appointments/${appointmentId}/review`, { rating, comment });
+  return response.data;
+};
+
+// The caller's own review for an appointment; the caller uses a 404 to mean "not reviewed yet".
+export const getAppointmentReview = async (appointmentId) => {
+  const response = await api.get(`/appointments/${appointmentId}/review`);
+  return response.data;
+};
+
+export const updateAppointmentReview = async (appointmentId, { rating, comment }) => {
+  const response = await api.put(`/appointments/${appointmentId}/review`, { rating, comment });
+  return response.data;
+};
+
+export const deleteAppointmentReview = async (appointmentId) => {
+  await api.delete(`/appointments/${appointmentId}/review`);
+};
+
+// Public: all reviews for a business, newest first.
+export const getBusinessReviews = async (businessId) => {
+  const response = await api.get(`/businesses/${businessId}/reviews`);
+  return response.data; // [{ id, rating, comment, clientName, employeeName, serviceName, createdAt, ... }]
+};
+
+// Public: a business's aggregate rating. Returns { averageRating, reviewCount }.
+export const getBusinessReviewSummary = async (businessId) => {
+  const response = await api.get(`/businesses/${businessId}/reviews/summary`);
+  return response.data;
+};
+
+// Public: per-professional aggregate ratings for a business — [{ employeeId, averageRating, reviewCount }].
+export const getProfessionalReviewSummaries = async (businessId) => {
+  const response = await api.get(`/businesses/${businessId}/professionals/reviews/summary`);
+  return response.data;
+};
+
+// Owner-only: reply to a review of a business they own (creates or updates the reply). Returns the
+// updated ReviewResponse (now carrying ownerReply / ownerReplyAt).
+export const replyToReview = async (reviewId, reply) => {
+  const response = await api.put(`/reviews/${reviewId}/reply`, { reply });
+  return response.data;
+};
+
+// Owner-only: remove their reply from a review.
+export const deleteReviewReply = async (reviewId) => {
+  await api.delete(`/reviews/${reviewId}/reply`);
 };

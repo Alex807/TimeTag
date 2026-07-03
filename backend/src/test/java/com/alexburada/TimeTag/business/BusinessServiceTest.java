@@ -13,6 +13,8 @@ import com.alexburada.TimeTag.exception.BusinessNotFoundException;
 import com.alexburada.TimeTag.exception.BusinessOwnershipException;
 import com.alexburada.TimeTag.geocoding.GeoLocation;
 import com.alexburada.TimeTag.geocoding.GeocodingService;
+import com.alexburada.TimeTag.offering.entity.Service;
+import com.alexburada.TimeTag.offering.repository.ServiceRepository;
 import com.alexburada.TimeTag.registration.entity.Employee;
 import com.alexburada.TimeTag.registration.repository.EmployeeRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,6 +43,8 @@ class BusinessServiceTest {
     @Mock
     private EmployeeRepository employeeRepository;
     @Mock
+    private ServiceRepository serviceRepository;
+    @Mock
     private GeocodingService geocodingService;
 
     @InjectMocks
@@ -67,7 +71,7 @@ class BusinessServiceTest {
     @Test
     void getBusinessSummary_succeeds() {
         BusinessSummaryResponse summary = new BusinessSummaryResponse(
-                businessId, "Acme Salon", null, BusinessCategory.BEAUTY, null, null, null);
+                businessId, "Acme Salon", null, List.of(), BusinessCategory.BEAUTY, null, null, null, "0700000000");
         when(businessRepository.findByIdAndActiveTrue(businessId)).thenReturn(Optional.of(business));
         when(businessMapper.toSummary(business)).thenReturn(summary);
 
@@ -95,19 +99,25 @@ class BusinessServiceTest {
     }
 
     @Test
-    void deleteBusiness_softDeletesAndCascadesToEmployees() {
+    void deleteBusiness_softDeletesAndCascadesToEmployeesAndServices() {
         Employee e1 = Employee.builder().id(UUID.randomUUID()).businessId(businessId).name("Ana").build();
         Employee e2 = Employee.builder().id(UUID.randomUUID()).businessId(businessId).name("Mihai").build();
+        Service s1 = Service.builder().id(UUID.randomUUID()).name("Haircut").active(true).build();
+        Service s2 = Service.builder().id(UUID.randomUUID()).name("Shave").active(true).build();
         when(businessRepository.findByIdAndActiveTrue(businessId)).thenReturn(Optional.of(business));
         when(employeeRepository.findByBusinessIdAndActiveTrue(businessId)).thenReturn(List.of(e1, e2));
+        when(serviceRepository.findByBusiness_IdAndActiveTrue(businessId)).thenReturn(List.of(s1, s2));
 
         service.deleteBusiness(businessId, OWNER);
 
-        // The business and all its employees are soft-deleted; nothing is hard-deleted (history is kept).
+        // The business and all its employees and services are soft-deleted; nothing is hard-deleted.
         assertThat(business.isActive()).isFalse();
         assertThat(e1.isActive()).isFalse();
         assertThat(e2.isActive()).isFalse();
+        assertThat(s1.isActive()).isFalse();
+        assertThat(s2.isActive()).isFalse();
         verify(employeeRepository).saveAll(List.of(e1, e2));
+        verify(serviceRepository).saveAll(List.of(s1, s2));
         verify(businessRepository).save(business);
         verify(businessRepository, never()).delete(any());
     }
@@ -121,6 +131,7 @@ class BusinessServiceTest {
         assertThat(business.isActive()).isTrue();
         verify(businessRepository, never()).save(any());
         verify(employeeRepository, never()).saveAll(any());
+        verify(serviceRepository, never()).saveAll(any());
     }
 
     @Test
@@ -134,7 +145,7 @@ class BusinessServiceTest {
     @Test
     void registerBusiness_geocodesAndStoresCoordinates() {
         BusinessRegistrationRequest request = new BusinessRegistrationRequest(
-                "Acme Salon", null, BusinessCategory.BEAUTY, null, null,
+                "Acme Salon", null, BusinessCategory.BEAUTY, null, List.of(), null,
                 "contact@acme.com", "0700000000",
                 new AddressDto("Strada Memorandumului", 10, "Cluj-Napoca", "400114", "Cluj"));
         Business entity = Business.builder()
@@ -161,7 +172,7 @@ class BusinessServiceTest {
     @Test
     void registerBusiness_geocodeFails_savesWithoutCoordinates() {
         BusinessRegistrationRequest request = new BusinessRegistrationRequest(
-                "Acme Salon", null, BusinessCategory.BEAUTY, null, null,
+                "Acme Salon", null, BusinessCategory.BEAUTY, null, List.of(), null,
                 "contact@acme.com", "0700000000",
                 new AddressDto("Nowhere", 1, "Void", "000000", "Void"));
         Business entity = Business.builder()

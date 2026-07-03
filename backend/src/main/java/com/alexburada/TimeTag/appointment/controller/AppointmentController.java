@@ -53,6 +53,19 @@ public class AppointmentController {
     }
 
     /**
+     * GET /api/v1/appointments/{id}
+     * One of the authenticated client's own appointments (for the detail page). The literal "/me"
+     * mapping above takes precedence, so this only matches a real id.
+     */
+    @GetMapping("/{id}")
+    public ResponseEntity<AppointmentResponse> getAppointment(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal AuthenticatedUser user
+    ) {
+        return ResponseEntity.ok(appointmentService.getMyAppointment(id, user.email()));
+    }
+
+    /**
      * PATCH /api/v1/appointments/{id}/cancel
      * Cancel one of the caller's own confirmed appointments.
      */

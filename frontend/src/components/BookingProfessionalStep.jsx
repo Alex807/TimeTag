@@ -1,12 +1,37 @@
+import { useEffect, useState } from "react";
 import { useLanguage } from "../context/LanguageContext";
+import { getProfessionalReviewSummaries } from "../api/businessApi";
+import StarRating from "./StarRating";
 
 /**
- * Wizard step 2: pick a professional. The first card is "No preference" (book any free
- * employee), then one card per qualified employee. Ratings are a later feature, so a muted
- * "No reviews yet" stands in for the stars.
+ * Wizard step 2: pick a professional. The first card is "No preference" (book any free employee),
+ * then one card per qualified employee, each showing that professional's average rating (loaded
+ * best-effort by business) or a muted "No reviews yet".
  */
-export default function BookingProfessionalStep({ professionals, selectedProfessionalId, onSelect }) {
+export default function BookingProfessionalStep({ professionals, selectedProfessionalId, onSelect, businessId }) {
   const { t } = useLanguage();
+
+  // Per-professional aggregate ratings keyed by employeeId, loaded best-effort so a failure here
+  // never blocks choosing a professional.
+  const [ratings, setRatings] = useState({});
+  useEffect(() => {
+    if (!businessId) return;
+    let cancelled = false;
+    getProfessionalReviewSummaries(businessId)
+      .then((list) => {
+        if (cancelled) return;
+        const map = {};
+        list.forEach((s) => {
+          map[s.employeeId] = s;
+        });
+        setRatings(map);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [businessId]);
+
   return (
     <div>
       <h1 className="text-3xl font-bold text-slate-900 mb-5">{t("booking.selectProfessional")}</h1>
@@ -46,7 +71,17 @@ export default function BookingProfessionalStep({ professionals, selectedProfess
               <div className="min-w-0">
                 <p className="font-semibold text-slate-900 truncate">{p.name}</p>
                 {p.description && <p className="text-sm text-slate-500 truncate">{p.description}</p>}
-                <p className="text-xs text-slate-400 mt-0.5">{t("biz.noReviews")}</p>
+                {ratings[p.employeeId] && ratings[p.employeeId].reviewCount > 0 ? (
+                  <div className="mt-0.5">
+                    <StarRating
+                      value={ratings[p.employeeId].averageRating}
+                      count={ratings[p.employeeId].reviewCount}
+                      size="text-xs"
+                    />
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-400 mt-0.5">{t("biz.noReviews")}</p>
+                )}
               </div>
             </div>
           </ProCard>

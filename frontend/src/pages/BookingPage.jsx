@@ -16,6 +16,7 @@ import BookingProfessionalStep from "../components/BookingProfessionalStep";
 import BookingTimeStep from "../components/BookingTimeStep";
 import BookingConfirmStep from "../components/BookingConfirmStep";
 import PhoneVerificationModal from "../components/PhoneVerificationModal";
+import LoginModal from "../components/LoginModal";
 
 const startOfToday = () => {
   const d = new Date();
@@ -49,10 +50,6 @@ export default function BookingPage() {
   const [confirmError, setConfirmError] = useState("");
   const [booked, setBooked] = useState(null);
   const [showPhoneModal, setShowPhoneModal] = useState(false);
-
-  useEffect(() => {
-    if (!token) navigate("/");
-  }, [token, navigate]);
 
   // Load the business profile + its services.
   useEffect(() => {
@@ -190,7 +187,16 @@ export default function BookingPage() {
     return { label: t("booking.confirmBooking"), disabled: !selectedTime, loading: confirming, onClick: handleConfirm };
   };
 
-  if (!token) return null;
+  // Booking needs sign-in. Rather than bouncing home, show the sign-in modal right here — the public
+  // business/service data has already loaded, so signing in drops the visitor straight into the wizard
+  // at the right step. Cancelling returns to the business page.
+  if (!token) {
+    return (
+      <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_#f4f8ff_0%,_#e8efff_42%,_#dce7fb_100%)]">
+        <LoginModal onClose={() => navigate(`/businesses/${businessId}`)} onSuccess={() => {}} />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_#f4f8ff_0%,_#e8efff_42%,_#dce7fb_100%)] text-slate-800">
@@ -247,6 +253,7 @@ export default function BookingPage() {
                     professionals={professionals}
                     selectedProfessionalId={selectedProfessionalId}
                     onSelect={handleSelectProfessional}
+                    businessId={businessId}
                   />
                 )}
                 {step === "time" && selectedService && (

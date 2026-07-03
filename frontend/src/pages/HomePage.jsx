@@ -11,13 +11,13 @@ export default function HomePage() {
 
   useEffect(() => {
     if (token) {
-      navigate("/menu");
+      navigate("/owner");
     }
   }, [token, navigate]);
 
   const handleSuccess = (credentialResponse) => {
     login(credentialResponse);
-    navigate("/menu");
+    navigate("/owner");
   };
 
   const handleError = () => {

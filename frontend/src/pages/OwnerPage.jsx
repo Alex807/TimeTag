@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSwitcher from "../components/LanguageSwitcher";
@@ -10,38 +10,96 @@ import ManageServicesForm from "../components/ManageServicesForm";
 import ManageEmployeesForm from "../components/ManageEmployeesForm";
 import EmployeeScheduleForm from "../components/EmployeeScheduleForm";
 import OwnerCalendar from "../components/OwnerCalendar";
+import ManageReviewsForm from "../components/ManageReviewsForm";
 import PhoneVerificationModal from "../components/PhoneVerificationModal";
 import Avatar from "../components/Avatar";
 
-export default function MenuPage() {
+const iconProps = {
+  className: "w-5 h-5 shrink-0",
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+};
+
+// Owner-workspace sections. Each is its own route (/owner/<key>) so the browser back/forward buttons
+// move between sections. "edit" is reached from the businesses list (not a sidebar item).
+const SECTIONS = [
+  {
+    key: "register",
+    labelKey: "menu.registerBusiness",
+    icon: (
+      <svg {...iconProps}><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M12 8v8M8 12h8" /></svg>
+    ),
+  },
+  {
+    key: "businesses",
+    labelKey: "menu.myBusinesses",
+    icon: (
+      <svg {...iconProps}><path d="M3 21h18" /><path d="M5 21V7l7-4 7 4v14" /><path d="M9 21v-5h6v5" /></svg>
+    ),
+  },
+  {
+    key: "services",
+    labelKey: "menu.manageServices",
+    icon: (
+      <svg {...iconProps}><path d="M8 6h13M8 12h13M8 18h13" /><path d="M3 6h.01M3 12h.01M3 18h.01" /></svg>
+    ),
+  },
+  {
+    key: "employees",
+    labelKey: "menu.manageEmployees",
+    icon: (
+      <svg {...iconProps}><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+    ),
+  },
+  {
+    key: "schedule",
+    labelKey: "menu.workingHours",
+    icon: (
+      <svg {...iconProps}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+    ),
+  },
+  {
+    key: "calendar",
+    labelKey: "menu.calendar",
+    icon: (
+      <svg {...iconProps}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+    ),
+  },
+  {
+    key: "reviews",
+    labelKey: "menu.reviews",
+    icon: (
+      <svg {...iconProps}><path d="M12 3l2.7 5.5 6 .9-4.3 4.2 1 6L12 17.8 6.6 19.6l1-6L3.3 9.4l6-.9z" /></svg>
+    ),
+  },
+];
+
+export default function OwnerPage() {
   const { user, token, account, logout, markPhoneVerified } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [activeView, setActiveView] = useState(null);
+  const { section } = useParams();
   const [selectedBusiness, setSelectedBusiness] = useState(null);
 
   useEffect(() => {
-    if (!token) {
-      navigate("/");
-    }
+    if (!token) navigate("/");
   }, [token, navigate]);
 
-  // The owner workspace isn't for employees — send them to their own dashboard.
+  // The owner workspace isn't for employees or admins — send them to their own home.
   useEffect(() => {
     if (account?.role === "EMPLOYEE") navigate("/employee", { replace: true });
+    else if (account?.role === "ADMIN") navigate("/admin", { replace: true });
   }, [account?.role, navigate]);
 
+  // Editing needs a business picked from the list; a direct hit on /owner/edit falls back to the list.
   useEffect(() => {
-    const requestedView = searchParams.get("view");
-    if (!requestedView) return;
-
-    if (["register", "list", "services", "employees", "schedule", "calendar"].includes(requestedView)) {
-      setActiveView(requestedView);
-      setSearchParams({}, { replace: true });
-    }
-  }, [searchParams, setSearchParams]);
+    if (section === "edit" && !selectedBusiness) navigate("/owner/businesses", { replace: true });
+  }, [section, selectedBusiness, navigate]);
 
   const handleLogout = () => {
     logout();
@@ -52,58 +110,33 @@ export default function MenuPage() {
 
   // Clients and employees must verify a phone; owners come back phoneRequired=false.
   const needsPhoneVerification = account?.phoneRequired && !account.phoneVerified;
+  const isActive = (key) => section === key || (key === "businesses" && section === "edit");
 
   return (
     <div className="flex min-h-screen bg-[radial-gradient(circle_at_top_left,_#f4f8ff_0%,_#e8efff_42%,_#dce7fb_100%)] text-slate-800">
       {/* Sidebar */}
       <aside className="w-64 bg-slate-950/95 border-r border-blue-200/30 p-4 flex flex-col shadow-2xl shadow-slate-900/10">
-        <button
-          type="button"
-          onClick={() => navigate("/")}
-          className="text-left mb-6"
-        >
+        <button type="button" onClick={() => navigate("/")} className="text-left mb-6">
           <h2 className="text-xl font-bold text-white tracking-tight">
             Time<span className="text-blue-300">Tag</span>
           </h2>
           <p className="text-xs text-slate-300 mt-1">{t("menu.ownerWorkspace")}</p>
         </button>
         <nav className="flex flex-col gap-2">
-          <button
-            onClick={() => setActiveView("register")}
-            className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
-          >
-            {t("menu.registerBusiness")}
-          </button>
-          <button
-            onClick={() => setActiveView("list")}
-            className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
-          >
-            {t("menu.myBusinesses")}
-          </button>
-          <button
-            onClick={() => setActiveView("services")}
-            className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
-          >
-            {t("menu.manageServices")}
-          </button>
-          <button
-            onClick={() => setActiveView("employees")}
-            className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
-          >
-            {t("menu.manageEmployees")}
-          </button>
-          <button
-            onClick={() => setActiveView("schedule")}
-            className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
-          >
-            {t("menu.workingHours")}
-          </button>
-          <button
-            onClick={() => setActiveView("calendar")}
-            className="text-left px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white font-medium transition-colors border border-transparent hover:border-blue-300/20"
-          >
-            {t("menu.calendar")}
-          </button>
+          {SECTIONS.map((s) => (
+            <button
+              key={s.key}
+              onClick={() => navigate(`/owner/${s.key}`)}
+              className={`flex items-center gap-3 text-left px-4 py-2 rounded-lg font-medium transition-colors border ${
+                isActive(s.key)
+                  ? "bg-blue-500/20 text-white border-blue-300/30"
+                  : "bg-white/5 hover:bg-white/10 text-slate-100 hover:text-white border-transparent hover:border-blue-300/20"
+              }`}
+            >
+              <span className={isActive(s.key) ? "text-blue-200" : "text-blue-300/70"}>{s.icon}</span>
+              {t(s.labelKey)}
+            </button>
+          ))}
         </nav>
       </aside>
 
@@ -142,48 +175,43 @@ export default function MenuPage() {
           </button>
         </header>
 
-        {/* Content area */}
+        {/* Content area — driven by the URL section */}
         <main className="flex-1 p-6">
-          {activeView === "list" && location.state?.flashMessage && (
+          {section === "businesses" && location.state?.flashMessage && (
             <div className="mb-4 p-3 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-sm shadow-sm">
               {location.state.flashMessage}
             </div>
           )}
-          {activeView === "register" && <RegisterBusinessForm />}
-          {activeView === "list" && (
+          {section === "register" && <RegisterBusinessForm />}
+          {section === "businesses" && (
             <BusinessList
               ownerEmail={user.email}
               onSelectBusiness={(business) => {
                 setSelectedBusiness(business);
-                setActiveView("edit");
+                navigate("/owner/edit");
               }}
               onDeleteSuccess={() => {
                 setSelectedBusiness(null);
-                setActiveView("list");
+                navigate("/owner/businesses");
               }}
             />
           )}
-          {activeView === "edit" && (
+          {section === "edit" && selectedBusiness && (
             <EditBusinessForm
               business={selectedBusiness}
               onSuccess={(updated) => setSelectedBusiness(updated)}
             />
           )}
-          {activeView === "services" && <ManageServicesForm ownerEmail={user.email} />}
-          {activeView === "employees" && <ManageEmployeesForm ownerEmail={user.email} />}
-          {activeView === "schedule" && <EmployeeScheduleForm ownerEmail={user.email} />}
-          {activeView === "calendar" && <OwnerCalendar ownerEmail={user.email} />}
-          {!activeView && (
-            <p className="text-gray-500">{t("menu.selectOption")}</p>
-          )}
+          {section === "services" && <ManageServicesForm ownerEmail={user.email} />}
+          {section === "employees" && <ManageEmployeesForm ownerEmail={user.email} />}
+          {section === "schedule" && <EmployeeScheduleForm ownerEmail={user.email} />}
+          {section === "calendar" && <OwnerCalendar ownerEmail={user.email} />}
+          {section === "reviews" && <ManageReviewsForm ownerEmail={user.email} />}
+          {!section && <p className="text-gray-500">{t("menu.selectOption")}</p>}
         </main>
       </div>
 
-      {needsPhoneVerification && (
-        <PhoneVerificationModal
-          onVerified={markPhoneVerified}
-        />
-      )}
+      {needsPhoneVerification && <PhoneVerificationModal onVerified={markPhoneVerified} />}
     </div>
   );
 }

@@ -15,6 +15,9 @@ public interface AppointmentService {
 
     List<AppointmentResponse> getMyAppointments(String clientEmail);
 
+    /** One of the client's own appointments, by id (for the detail page). 403 if it isn't theirs. */
+    AppointmentResponse getMyAppointment(UUID appointmentId, String clientEmail);
+
     void cancelAppointment(UUID appointmentId, String clientEmail);
 
     /** Owner calendar: an employee's confirmed appointments for the week starting {@code weekStart}. */

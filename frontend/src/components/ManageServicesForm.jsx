@@ -372,12 +372,6 @@ export default function ManageServicesForm({ ownerEmail }) {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <div className="mb-6 rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-5">
-        <h2 className="text-2xl font-bold text-slate-900">{t("svc.title")}</h2>
-        <p className="text-sm text-slate-600 mt-1">
-          {t("svc.subtitle")}
-        </p>
-      </div>
 
       {loading && <p className="text-slate-600">{t("svc.loadingBusinesses")}</p>}
 

@@ -3,20 +3,27 @@ package com.alexburada.TimeTag.business.entity;
 import  com.alexburada.TimeTag.business.enums.BusinessCategory;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -51,6 +58,23 @@ public class Business {
 
     @Column(length = 512)
     private String businessLogo;
+
+    /**
+     * Cloudinary URLs of the business's gallery photos (client results), shown as a carousel on the
+     * search cards and the business page. Stored in a separate {@code business_gallery_images} join
+     * table with an explicit {@code position} column so the display order the owner picked is preserved.
+     *
+     * <p>Eager on purpose: the gallery is a small, bounded list (max 10) that is always shown together
+     * with the business, and the public read paths (summary/search) run outside a transaction with
+     * {@code open-in-view} disabled — a lazy collection would fail to initialize there. Eager-loading one
+     * tiny ordered list per business is the simplest correct choice at this scale.
+     */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "business_gallery_images", joinColumns = @JoinColumn(name = "business_id"))
+    @OrderColumn(name = "position")
+    @Column(name = "image_url", length = 512)
+    @Builder.Default
+    private List<String> galleryImages = new ArrayList<>();
 
     @Column(length = 512)
     private String websiteUrl;

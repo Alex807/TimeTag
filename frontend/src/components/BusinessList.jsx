@@ -65,10 +65,6 @@ export default function BusinessList({
 
   return (
     <div className="max-w-3xl mx-auto">
-      <div className="mb-6 rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-5">
-        <h2 className="text-2xl font-bold text-slate-900">{t("bizList.title")}</h2>
-        <p className="text-sm text-slate-600 mt-1">{t("bizList.subtitle")}</p>
-      </div>
 
       {error && (
         <div className="mb-4 p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-sm shadow-sm">{t(error)}</div>

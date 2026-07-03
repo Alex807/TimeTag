@@ -18,4 +18,7 @@ public interface BusinessRepository extends JpaRepository<Business, UUID> {
     List<Business> findByOwnerEmailAndActiveTrue(String ownerEmail);
 
     Optional<Business> findByIdAndActiveTrue(UUID id);
+
+    /** Count of active (non-soft-deleted) businesses (admin dashboard). */
+    long countByActiveTrue();
 }

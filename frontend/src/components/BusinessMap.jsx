@@ -19,21 +19,44 @@ const pinIcon = L.divIcon({
   popupAnchor: [0, -38],
 });
 
-// With 2+ pins, zoom/pan the map so they all fit; a single pin keeps the fixed center + zoom.
-function FitBounds({ points }) {
+// The client's own position ("you are here") — same teardrop shape in red so it reads clearly apart
+// from the indigo business pins.
+const userPinIcon = L.divIcon({
+  className: "",
+  html: `
+    <svg width="30" height="40" viewBox="0 0 30 40" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 2px 3px rgba(15,23,42,0.35));">
+      <path d="M15 0C6.716 0 0 6.716 0 15c0 10.5 15 25 15 25s15-14.5 15-25C30 6.716 23.284 0 15 0Z" fill="#dc2626"/>
+      <circle cx="15" cy="15" r="5.5" fill="#ffffff"/>
+    </svg>`,
+  iconSize: [30, 40],
+  iconAnchor: [15, 40],
+  popupAnchor: [0, -38],
+});
+
+// Collect the map's points-of-interest (businesses + the optional user location) as [lat, lng] pairs.
+const coordsOf = (points, userLocation) => {
+  const coords = points.map((p) => [p.latitude, p.longitude]);
+  if (userLocation) coords.push([userLocation.latitude, userLocation.longitude]);
+  return coords;
+};
+
+// With 2+ points, zoom/pan the map so they all fit; a single point keeps the fixed center + zoom.
+function FitBounds({ points, userLocation, defaultZoom }) {
   const map = useMap();
   useEffect(() => {
-    if (points.length > 1) {
-      const bounds = L.latLngBounds(points.map((p) => [p.latitude, p.longitude]));
-      map.fitBounds(bounds, { padding: [40, 40] });
+    const coords = coordsOf(points, userLocation);
+    if (coords.length > 1) {
+      map.fitBounds(L.latLngBounds(coords), { padding: [40, 40] });
+    } else if (coords.length === 1) {
+      map.setView(coords[0], defaultZoom);
     }
-  }, [points, map]);
+  }, [points, userLocation, defaultZoom, map]);
   return null;
 }
 
-// A single "reset view" button: returns the map to north AND re-frames the original business
-// location(s), after the user has panned / zoomed / rotated away.
-function ResetViewButton({ points, defaultZoom }) {
+// A single "reset view" button: returns the map to north AND re-frames the original location(s)
+// (businesses + the user pin), after the user has panned / zoomed / rotated away.
+function ResetViewButton({ points, userLocation, defaultZoom }) {
   const map = useMap();
   const ref = useRef(null);
 
@@ -47,10 +70,11 @@ function ResetViewButton({ points, defaultZoom }) {
 
   const resetView = () => {
     if (map.setBearing) map.setBearing(0); // back to north (leaflet-rotate)
-    if (points.length > 1) {
-      map.fitBounds(L.latLngBounds(points.map((p) => [p.latitude, p.longitude])), { padding: [40, 40] });
-    } else if (points.length === 1) {
-      map.setView([points[0].latitude, points[0].longitude], defaultZoom);
+    const coords = coordsOf(points, userLocation);
+    if (coords.length > 1) {
+      map.fitBounds(L.latLngBounds(coords), { padding: [40, 40] });
+    } else if (coords.length === 1) {
+      map.setView(coords[0], defaultZoom);
     }
   };
 
@@ -72,21 +96,26 @@ function ResetViewButton({ points, defaultZoom }) {
 }
 
 /**
- * A read-only OpenStreetMap map (free, no API key) with one or more business pins. Renders nothing when
- * no point has coordinates. `onSelect(point)` makes each pin's popup name a clickable link (used on the
- * search page to open a business). Zoom is via scroll-wheel / pinch — the +/- control is hidden. The
- * `relative z-0` wrapper keeps Leaflet's internal high z-index panes from escaping over other page content.
+ * A read-only OpenStreetMap map (free, no API key) with one or more business pins, plus an optional red
+ * "you are here" pin from `userLocation` ({ latitude, longitude, label }). Renders nothing when there's
+ * nothing to show. `onSelect(point)` makes each business pin's popup name a clickable link (used on the
+ * search page). Zoom is via scroll-wheel / pinch — the +/- control is hidden. The `relative z-0` wrapper
+ * keeps Leaflet's internal high z-index panes from escaping over other page content.
  */
 export default function BusinessMap({
   points,
+  userLocation = null,
   heightClass = "h-96",
   scrollZoom = true,
   defaultZoom = 15,
   onSelect,
 }) {
   const located = points.filter((p) => p.latitude != null && p.longitude != null);
-  if (located.length === 0) return null;
-  const center = [located[0].latitude, located[0].longitude];
+  const hasUser = userLocation && userLocation.latitude != null && userLocation.longitude != null;
+  if (located.length === 0 && !hasUser) return null;
+  const center = hasUser
+    ? [userLocation.latitude, userLocation.longitude]
+    : [located[0].latitude, located[0].longitude];
 
   return (
     <MapContainer
@@ -124,8 +153,13 @@ export default function BusinessMap({
           )}
         </Marker>
       ))}
-      <FitBounds points={located} />
-      <ResetViewButton points={located} defaultZoom={defaultZoom} />
+      {hasUser && (
+        <Marker position={[userLocation.latitude, userLocation.longitude]} icon={userPinIcon}>
+          {userLocation.label && <Popup>{userLocation.label}</Popup>}
+        </Marker>
+      )}
+      <FitBounds points={located} userLocation={hasUser ? userLocation : null} defaultZoom={defaultZoom} />
+      <ResetViewButton points={located} userLocation={hasUser ? userLocation : null} defaultZoom={defaultZoom} />
     </MapContainer>
   );
 }

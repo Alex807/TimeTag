@@ -17,11 +17,11 @@ import java.util.Map;
 public class CloudinaryServiceImpl implements CloudinaryService {
 
     private static final String LOGOS_FOLDER = "timetag/logos";
+    private static final String GALLERY_FOLDER = "timetag/gallery";
     private static final String PROFILE_FOLDER = "timetag/user_profile";
 
-    // The app's upload folders. A system reset clears their CONTENTS but keeps the folders. "gallery"
-    // is reserved for the upcoming business-images feature; clearing it now keeps a reset complete.
-    private static final List<String> UPLOAD_FOLDERS = List.of(LOGOS_FOLDER, "timetag/gallery", PROFILE_FOLDER);
+    // The app's upload folders. A system reset clears their CONTENTS but keeps the folders.
+    private static final List<String> UPLOAD_FOLDERS = List.of(LOGOS_FOLDER, GALLERY_FOLDER, PROFILE_FOLDER);
 
     private final Cloudinary cloudinary;
 
@@ -33,6 +33,15 @@ public class CloudinaryServiceImpl implements CloudinaryService {
     @Override
     public String uploadProfileImage(MultipartFile file) {
         return upload(file, PROFILE_FOLDER);
+    }
+
+    @Override
+    public List<String> uploadGalleryImages(List<MultipartFile> files) {
+        // Upload one by one and keep the input order so the owner's chosen gallery order is preserved.
+        // The batch is capped upstream (controller + DTO validation), so a simple sequential loop is fine.
+        return files.stream()
+                .map(file -> upload(file, GALLERY_FOLDER))
+                .toList();
     }
 
     private String upload(MultipartFile file, String folder) {

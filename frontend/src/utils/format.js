@@ -103,3 +103,26 @@ export const formatPriceRange = (prices) => {
     ? `${min.toFixed(2)} ${PRICE_CURRENCY}`
     : `${min.toFixed(2)} – ${max.toFixed(2)} ${PRICE_CURRENCY}`;
 };
+
+// Great-circle distance between two lat/lng points, in metres (Haversine). Used to rank and annotate
+// search results by how far they are from the client's current location — computed on the client, since
+// the search response already carries each business's coordinates.
+export const haversineMeters = (lat1, lng1, lat2, lng2) => {
+  const R = 6371000; // Earth radius in metres
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+};
+
+// A short human distance: at/above 1 km → "2.4 km" (one decimal); under 1 km → metres rounded to the
+// nearest 100 m with a 100 m floor ("300 m", "900 m") so a very-close result never reads "0 m".
+export const formatDistance = (meters) => {
+  if (meters == null) return "";
+  if (meters >= 1000) return `${(meters / 1000).toFixed(1)} km`;
+  const rounded = Math.max(100, Math.round(meters / 100) * 100);
+  return `${rounded} m`;
+};
