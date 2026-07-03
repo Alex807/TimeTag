@@ -1,6 +1,11 @@
 package com.alexburada.TimeTag.admin.service;
 
+import com.alexburada.TimeTag.admin.dto.AdminStatsResponse;
+
 public interface AdminService {
+
+    /** Aggregate platform counts for the admin dashboard. Admin-only (gated at the security layer). */
+    AdminStatsResponse getStats();
 
     /**
      * Wipes ALL application data so the app can run from scratch: every table's rows (the schema,

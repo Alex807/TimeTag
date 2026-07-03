@@ -8,6 +8,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.util.List;
+
 public record BusinessUpdateRequest(
 
         @NotBlank(message = "Business name is required")
@@ -22,6 +24,11 @@ public record BusinessUpdateRequest(
 
         @Size(max = 512, message = "Logo URL must not exceed 512 characters")
         String businessLogo,
+
+        // Full replacement gallery: the URLs the business should have after the update, in display order
+        // (kept existing URLs + any newly uploaded ones). Optional; capped at 10, each URL at 512 chars.
+        @Size(max = 10, message = "A business can have at most 10 gallery images")
+        List<@Size(max = 512, message = "Gallery image URL must not exceed 512 characters") String> galleryImages,
 
         @Size(max = 512, message = "Website URL must not exceed 512 characters")
         String websiteUrl,
@@ -42,4 +49,3 @@ public record BusinessUpdateRequest(
         @Valid
         AddressDto physicalAddress
 ) {}
-

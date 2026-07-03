@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { updateBusiness, uploadBusinessLogo, getLocationNames } from "../api/businessApi";
+import { updateBusiness, uploadBusinessLogo, uploadBusinessGallery, getLocationNames } from "../api/businessApi";
 import { useLanguage } from "../context/LanguageContext";
 import { categoryName } from "../utils/format";
 import { ROMANIAN_COUNTIES, filterCounties } from "../utils/counties";
 import Autocomplete from "./Autocomplete";
 import LogoUploader from "./LogoUploader";
+import GalleryUploader from "./GalleryUploader";
 
 const BUSINESS_CATEGORIES = [
   "MEDICAL", "BEAUTY", "CONSULTING", "FITNESS", "LEGAL",
@@ -24,12 +25,19 @@ export default function EditBusinessForm({ business, onSuccess }) {
   const [loading, setLoading] = useState(false);
   const [logoFile, setLogoFile] = useState(null);
   const [logoUploaderKey, setLogoUploaderKey] = useState(0);
+  // Gallery: existing URLs the owner keeps + new files uploaded on submit (full-replace on save).
+  const [galleryKept, setGalleryKept] = useState([]);
+  const [galleryFiles, setGalleryFiles] = useState([]);
+  const [galleryUploaderKey, setGalleryUploaderKey] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
     if (business) {
       setLogoFile(null);
       setLogoUploaderKey((prev) => prev + 1);
+      setGalleryKept(business.galleryImages || []);
+      setGalleryFiles([]);
+      setGalleryUploaderKey((prev) => prev + 1);
       setForm({
         businessName: business.businessName || "",
         legalName: business.legalName || "",
@@ -119,11 +127,15 @@ export default function EditBusinessForm({ business, onSuccess }) {
         payload.businessLogo = business.businessLogo;
       }
 
+      // Full replacement: kept existing URLs + any newly uploaded ones (may be empty to clear the gallery).
+      const uploadedGallery = galleryFiles.length > 0 ? await uploadBusinessGallery(galleryFiles) : [];
+      payload.galleryImages = [...galleryKept, ...uploadedGallery];
+
       const updated = await updateBusiness(business.id, payload);
       const successText = t("editBiz.success");
       setSuccessMessage(successText);
       onSuccess(updated);
-      navigate("/menu?view=list", {
+      navigate("/owner/businesses", {
         replace: true,
         state: { flashMessage: successText },
       });
@@ -151,10 +163,6 @@ export default function EditBusinessForm({ business, onSuccess }) {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <div className="mb-6 rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-5">
-        <h2 className="text-2xl font-bold text-slate-900">{t("editBiz.title")}</h2>
-        <p className="text-sm text-slate-600 mt-1">{t("editBiz.subtitle")}</p>
-      </div>
 
       {successMessage && (
         <div className="mb-4 p-3 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-sm shadow-sm">{successMessage}</div>
@@ -196,6 +204,18 @@ export default function EditBusinessForm({ business, onSuccess }) {
               showUploadButton={false}
               onFileSelected={(file) => setLogoFile(file)}
               onUploadError={(msg) => setServerErrors((prev) => [...prev, msg])}
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.gallery")}</label>
+            <GalleryUploader
+              key={galleryUploaderKey}
+              initialUrls={business.galleryImages || []}
+              onChange={({ keptUrls, newFiles }) => {
+                setGalleryKept(keptUrls);
+                setGalleryFiles(newFiles);
+              }}
             />
           </div>
           <div>

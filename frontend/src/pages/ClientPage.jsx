@@ -30,7 +30,7 @@ export default function ClientPage() {
 
   const handleSuccess = (credentialResponse) => {
     login(credentialResponse);
-    navigate("/menu");
+    navigate("/owner");
   };
 
   const handleError = () => {
@@ -67,7 +67,7 @@ export default function ClientPage() {
           {token ? (
             <>
               <button
-                onClick={() => navigate("/menu")}
+                onClick={() => navigate("/owner")}
                 className="btn-indigo px-4 py-1.5 rounded-lg text-sm font-medium cursor-pointer"
               >
                 {t("common.forBusiness")}

@@ -234,6 +234,44 @@ class AppointmentServiceTest {
     }
 
     @Test
+    void getMyAppointment_succeeds() {
+        UUID apptId = UUID.randomUUID();
+        Appointment appt = Appointment.builder()
+                .id(apptId).clientEmail(CLIENT_EMAIL).status(AppointmentStatus.CONFIRMED)
+                .business(business).service(service).employee(employee)
+                .startTime(start).endTime(start.plusSeconds(1800)).build();
+        AppointmentResponse resp = new AppointmentResponse(
+                apptId, businessId, "Acme Salon", serviceId, "Haircut", new BigDecimal("50.00"),
+                employeeId, "Ana Pop", start, start.plusSeconds(1800), AppointmentStatus.CONFIRMED, null, null, false);
+        when(appointmentRepository.findById(apptId)).thenReturn(Optional.of(appt));
+        when(appointmentMapper.toResponse(appt)).thenReturn(resp);
+
+        AppointmentResponse result = appointmentService.getMyAppointment(apptId, CLIENT_EMAIL);
+
+        assertThat(result).isEqualTo(resp);
+    }
+
+    @Test
+    void getMyAppointment_notOwner_throwsAccess() {
+        UUID apptId = UUID.randomUUID();
+        Appointment appt = Appointment.builder()
+                .id(apptId).clientEmail("someone.else@example.com").status(AppointmentStatus.CONFIRMED).build();
+        when(appointmentRepository.findById(apptId)).thenReturn(Optional.of(appt));
+
+        assertThatThrownBy(() -> appointmentService.getMyAppointment(apptId, CLIENT_EMAIL))
+                .isInstanceOf(AppointmentAccessException.class);
+    }
+
+    @Test
+    void getMyAppointment_notFound_throws() {
+        UUID apptId = UUID.randomUUID();
+        when(appointmentRepository.findById(apptId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> appointmentService.getMyAppointment(apptId, CLIENT_EMAIL))
+                .isInstanceOf(AppointmentNotFoundException.class);
+    }
+
+    @Test
     void cancelAppointment_succeeds() {
         UUID apptId = UUID.randomUUID();
         Appointment appt = Appointment.builder()

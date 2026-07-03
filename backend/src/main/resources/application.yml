@@ -50,7 +50,6 @@ cloudinary:
 timetag:
   account:
     # Bootstrap ADMIN accounts: any email here resolves to ADMIN on login.
-    # The role is then stored and sticky (never demoted even if removed here).
     admin-emails: [andreiburada52@gmail.com]
   geocoding:
     # OpenStreetMap Nominatim — free address→coordinates, no API key. Its policy asks for a
@@ -72,7 +71,7 @@ timetag:
     from-name: TimeTag
   appointment-jobs:
     reminder-cooldown-minutes: 59    # min gap before an employee can manually resend a reminder
-    completion-cron: "0 0 * * * *"   # mark past appointments COMPLETED — hourly
+    completion-cron: "0 */15 * * * *"   # mark past appointments COMPLETED — every 15 minutes
 
 google:
   client-id: ${GOOGLE_CLIENT_ID}

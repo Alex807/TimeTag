@@ -341,7 +341,7 @@ class OfferingServiceTest {
     @Test
     void searchServices_anyTime_groupsByBusinessUsingPlainQuery() {
         BusinessSummaryResponse summary = new BusinessSummaryResponse(
-                businessId, "Acme Salon", null, BusinessCategory.BEAUTY, null, null, null);
+                businessId, "Acme Salon", null, List.of(), BusinessCategory.BEAUTY, null, null, null, "0700000000");
         ServiceResponse serviceResponse = new ServiceResponse(
                 serviceId, businessId, "Haircut", "Men's haircut", new BigDecimal("50.00"),
                 30, ServiceCategory.HAIR, true, service.getCreatedAt());
@@ -367,7 +367,7 @@ class OfferingServiceTest {
     @Test
     void searchServices_withTimeWindow_usesAvailabilityQueryWithDerivedDayAndWindow() {
         BusinessSummaryResponse summary = new BusinessSummaryResponse(
-                businessId, "Acme Salon", null, BusinessCategory.BEAUTY, null, null, null);
+                businessId, "Acme Salon", null, List.of(), BusinessCategory.BEAUTY, null, null, null, "0700000000");
         ServiceResponse serviceResponse = new ServiceResponse(
                 serviceId, businessId, "Haircut", "Men's haircut", new BigDecimal("50.00"),
                 30, ServiceCategory.HAIR, true, service.getCreatedAt());

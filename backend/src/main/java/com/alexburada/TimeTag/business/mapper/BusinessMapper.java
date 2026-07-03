@@ -10,6 +10,9 @@ import com.alexburada.TimeTag.business.entity.Business;
 import com.alexburada.TimeTag.business.entity.Coordinates;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Component
 public class BusinessMapper {
 
@@ -28,6 +31,7 @@ public class BusinessMapper {
                 .legalName(request.legalName())
                 .businessCategory(request.businessCategory())
                 .businessLogo(request.businessLogo())
+                .galleryImages(copyOrEmpty(request.galleryImages()))
                 .websiteUrl(request.websiteUrl())
                 .primaryEmail(request.primaryEmail())
                 .primaryPhoneNumber(request.primaryPhoneNumber())
@@ -43,6 +47,15 @@ public class BusinessMapper {
         business.setWebsiteUrl(request.websiteUrl());
         business.setPrimaryEmail(request.primaryEmail());
         business.setPrimaryPhoneNumber(request.primaryPhoneNumber());
+
+        // Replace the gallery in place (clear + addAll) rather than swapping the list reference — the
+        // safe pattern for a JPA @ElementCollection, so Hibernate diffs and rewrites the join-table rows.
+        // A null payload means "no images". This is a full replacement: whatever URLs the client sends
+        // (kept existing ones + newly uploaded ones) become the gallery.
+        business.getGalleryImages().clear();
+        if (request.galleryImages() != null) {
+            business.getGalleryImages().addAll(request.galleryImages());
+        }
 
         Address address = Address.builder()
                 .streetName(request.physicalAddress().streetName())
@@ -70,10 +83,12 @@ public class BusinessMapper {
                 business.getId(),
                 business.getBusinessName(),
                 business.getBusinessLogo(),
+                copyOrEmpty(business.getGalleryImages()),
                 business.getBusinessCategory(),
                 toAddressDto(business.getPhysicalAddress()),
                 coordinates != null ? coordinates.getLatitude() : null,
-                coordinates != null ? coordinates.getLongitude() : null
+                coordinates != null ? coordinates.getLongitude() : null,
+                business.getPrimaryPhoneNumber()
         );
     }
 
@@ -87,11 +102,17 @@ public class BusinessMapper {
                 business.getLegalName(),
                 business.getBusinessCategory(),
                 business.getBusinessLogo(),
+                copyOrEmpty(business.getGalleryImages()),
                 business.getWebsiteUrl(),
                 business.getPrimaryEmail(),
                 business.getPrimaryPhoneNumber(),
                 addressDto,
                 business.getCreatedAt()
         );
+    }
+
+    /** Defensive copy so responses never leak the entity's managed collection; null becomes empty. */
+    private List<String> copyOrEmpty(List<String> values) {
+        return values == null ? new ArrayList<>() : new ArrayList<>(values);
     }
 }

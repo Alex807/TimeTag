@@ -13,6 +13,7 @@ import com.alexburada.TimeTag.exception.BusinessAlreadyExistsException;
 import com.alexburada.TimeTag.exception.BusinessNotFoundException;
 import com.alexburada.TimeTag.exception.BusinessOwnershipException;
 import com.alexburada.TimeTag.geocoding.GeocodingService;
+import com.alexburada.TimeTag.offering.repository.ServiceRepository;
 import com.alexburada.TimeTag.registration.entity.Employee;
 import com.alexburada.TimeTag.registration.repository.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,7 @@ public class BusinessServiceImpl implements BusinessService {
     private final BusinessRepository businessRepository;
     private final BusinessMapper businessMapper;
     private final EmployeeRepository employeeRepository;
+    private final ServiceRepository serviceRepository;
     private final GeocodingService geocodingService;
 
     @Override
@@ -103,11 +105,16 @@ public class BusinessServiceImpl implements BusinessService {
         }
 
         // Soft delete: keep the row (and its appointment history) but mark it inactive, cascading the
-        // same to its employees. The business and its staff then drop out of discovery, booking and
-        // role derivation, while existing appointments are preserved.
+        // same to its employees and services. The business, its staff and its offerings then drop out
+        // of discovery, booking and role derivation, while existing appointments are preserved.
         List<Employee> employees = employeeRepository.findByBusinessIdAndActiveTrue(id);
         employees.forEach(employee -> employee.setActive(false));
         employeeRepository.saveAll(employees);
+
+        // var avoids importing the offering "Service" entity, which would clash with the @Service annotation.
+        var services = serviceRepository.findByBusiness_IdAndActiveTrue(id);
+        services.forEach(service -> service.setActive(false));
+        serviceRepository.saveAll(services);
 
         business.setActive(false);
         businessRepository.save(business);

@@ -263,6 +263,54 @@
     "en": "Show map",
     "ro": "Arată harta"
   },
+  "searchpage.filters": {
+    "en": "Filters",
+    "ro": "Filtre"
+  },
+  "searchpage.results": {
+    "en": "{count} results",
+    "ro": "{count} rezultate"
+  },
+  "searchpage.locationDenied": {
+    "en": "Couldn't get your location. Check your browser's location permission.",
+    "ro": "Nu am putut obține locația. Verifică permisiunea de locație din browser."
+  },
+  "filters.sortBy": {
+    "en": "Sort by",
+    "ro": "Sortează după"
+  },
+  "filters.priceLow": {
+    "en": "Price: low to high",
+    "ro": "Preț: crescător"
+  },
+  "filters.priceHigh": {
+    "en": "Price: high to low",
+    "ro": "Preț: descrescător"
+  },
+  "filters.rating": {
+    "en": "Best rating",
+    "ro": "Cel mai bun rating"
+  },
+  "filters.nearest": {
+    "en": "Nearest to me",
+    "ro": "Cel mai aproape de mine"
+  },
+  "filters.az": {
+    "en": "Name: A–Z",
+    "ro": "Nume: A–Z"
+  },
+  "filters.clear": {
+    "en": "Clear",
+    "ro": "Resetează"
+  },
+  "filters.combineHint": {
+    "en": "Pick several — they combine in the order you tap them.",
+    "ro": "Alege mai multe — se combină în ordinea selectării."
+  },
+  "map.youAreHere": {
+    "en": "You are here",
+    "ro": "Ești aici"
+  },
   "searchpage.broadenedIn": {
     "en": "No exact matches for \"{q}\" — showing all services in {city}.",
     "ro": "Niciun rezultat exact pentru „{q}” — afișăm toate serviciile din {city}."
@@ -298,6 +346,118 @@
   "biz.noReviews": {
     "en": "No reviews yet",
     "ro": "Încă fără recenzii"
+  },
+  "reviews.title": {
+    "en": "Reviews",
+    "ro": "Recenzii"
+  },
+  "reviews.leaveTitle": {
+    "en": "Leave a review",
+    "ro": "Lasă o recenzie"
+  },
+  "reviews.yourReview": {
+    "en": "Your review",
+    "ro": "Recenzia ta"
+  },
+  "reviews.forProfessional": {
+    "en": "for {name}",
+    "ro": "pentru {name}"
+  },
+  "reviews.commentPlaceholder": {
+    "en": "Share a few words about your experience…",
+    "ro": "Spune câteva cuvinte despre experiența ta…"
+  },
+  "reviews.submit": {
+    "en": "Post review",
+    "ro": "Publică recenzia"
+  },
+  "reviews.update": {
+    "en": "Save changes",
+    "ro": "Salvează modificările"
+  },
+  "reviews.saving": {
+    "en": "Saving…",
+    "ro": "Se salvează…"
+  },
+  "reviews.edit": {
+    "en": "Edit",
+    "ro": "Editează"
+  },
+  "reviews.delete": {
+    "en": "Delete",
+    "ro": "Șterge"
+  },
+  "reviews.deleteConfirm": {
+    "en": "Delete your review?",
+    "ro": "Ștergi recenzia ta?"
+  },
+  "reviews.ratingRequired": {
+    "en": "Please select a rating.",
+    "ro": "Te rugăm să alegi o notă."
+  },
+  "reviews.errorLoad": {
+    "en": "Could not load your review.",
+    "ro": "Nu am putut încărca recenzia ta."
+  },
+  "reviews.errorSave": {
+    "en": "Could not save your review. Please try again.",
+    "ro": "Nu am putut salva recenzia. Încearcă din nou."
+  },
+  "reviews.count": {
+    "en": "{count} reviews",
+    "ro": "{count} recenzii"
+  },
+  "reviews.countOne": {
+    "en": "1 review",
+    "ro": "o recenzie"
+  },
+  "reviews.anonymous": {
+    "en": "Anonymous",
+    "ro": "Anonim"
+  },
+  "reviews.ownerResponse": {
+    "en": "Response from the owner",
+    "ro": "Răspuns din partea afacerii"
+  },
+  "menu.reviews": {
+    "en": "Reviews",
+    "ro": "Recenzii"
+  },
+  "ownerReviews.title": {
+    "en": "Reviews",
+    "ro": "Recenzii"
+  },
+  "ownerReviews.subtitle": {
+    "en": "Read what clients say and reply to their reviews.",
+    "ro": "Vezi ce spun clienții și răspunde la recenziile lor."
+  },
+  "ownerReviews.loadFailed": {
+    "en": "Could not load reviews.",
+    "ro": "Nu am putut încărca recenziile."
+  },
+  "ownerReviews.saveFailed": {
+    "en": "Could not save your reply. Please try again.",
+    "ro": "Nu am putut salva răspunsul. Încearcă din nou."
+  },
+  "ownerReviews.reply": {
+    "en": "Reply",
+    "ro": "Răspunde"
+  },
+  "ownerReviews.replyPlaceholder": {
+    "en": "Write a public response…",
+    "ro": "Scrie un răspuns public…"
+  },
+  "ownerReviews.saveReply": {
+    "en": "Post reply",
+    "ro": "Publică răspunsul"
+  },
+  "ownerReviews.yourReply": {
+    "en": "Your reply",
+    "ro": "Răspunsul tău"
+  },
+  "ownerReviews.deleteReplyConfirm": {
+    "en": "Remove your reply?",
+    "ro": "Elimini răspunsul tău?"
   },
   "biz.getDirections": {
     "en": "Get directions",
@@ -762,6 +922,62 @@
   "resched.lockedHint": {
     "en": "Locked within 6h",
     "ro": "Blocat sub 6h"
+  },
+  "filter.filters": {
+    "en": "Filters",
+    "ro": "Filtre"
+  },
+  "filter.all": {
+    "en": "All",
+    "ro": "Toate"
+  },
+  "filter.status": {
+    "en": "Status",
+    "ro": "Stare"
+  },
+  "filter.time": {
+    "en": "Time",
+    "ro": "Perioadă"
+  },
+  "filter.today": {
+    "en": "Today",
+    "ro": "Astăzi"
+  },
+  "filter.thisWeek": {
+    "en": "This week",
+    "ro": "Săptămâna aceasta"
+  },
+  "filter.thisMonth": {
+    "en": "This month",
+    "ro": "Luna aceasta"
+  },
+  "appt.noMatches": {
+    "en": "No appointments match these filters.",
+    "ro": "Nicio programare nu corespunde acestor filtre."
+  },
+  "appt.doesNotRepeat": {
+    "en": "Does not repeat",
+    "ro": "Nu se repetă"
+  },
+  "appt.bookAgain": {
+    "en": "Book again",
+    "ro": "Programează din nou"
+  },
+  "apptDetail.notFound": {
+    "en": "This appointment could not be found.",
+    "ro": "Această programare nu a fost găsită."
+  },
+  "apptDetail.rebookChecking": {
+    "en": "Checking availability…",
+    "ro": "Se verifică disponibilitatea…"
+  },
+  "apptDetail.rebookUnavailable": {
+    "en": "This service is no longer available for booking.",
+    "ro": "Acest serviciu nu mai este disponibil pentru programare."
+  },
+  "apptDetail.directions": {
+    "en": "Get directions",
+    "ro": "Vezi direcții"
   },
   "nav.account": {
     "en": "Account",
@@ -1975,6 +2191,86 @@
     "en": "Only JPG, PNG, WEBP or GIF files are accepted.",
     "ro": "Sunt acceptate doar fișiere JPG, PNG, WEBP sau GIF."
   },
+  "bizForm.gallery": {
+    "en": "Business gallery (client results)",
+    "ro": "Galeria afacerii (rezultate clienți)"
+  },
+  "gallery.hint": {
+    "en": "Add up to 10 photos of your work. Each is cropped to a 16:9 frame so your gallery looks consistent.",
+    "ro": "Adaugă până la 10 fotografii cu munca ta. Fiecare este decupată la un cadru 16:9 pentru un aspect uniform."
+  },
+  "gallery.count": {
+    "en": "{count} / {max} photos",
+    "ro": "{count} / {max} fotografii"
+  },
+  "gallery.remove": {
+    "en": "Remove photo",
+    "ro": "Elimină fotografia"
+  },
+  "gallery.close": {
+    "en": "Close",
+    "ro": "Închide"
+  },
+  "gallery.expand": {
+    "en": "Enlarge",
+    "ro": "Mărește"
+  },
+  "gallery.photoAlt": {
+    "en": "Gallery photo {n}",
+    "ro": "Fotografie galerie {n}"
+  },
+  "gallery.errTooMany": {
+    "en": "You can upload at most {max} photos.",
+    "ro": "Poți încărca cel mult {max} fotografii."
+  },
+  "gallery.errTooLarge": {
+    "en": "Each photo must be under 15 MB.",
+    "ro": "Fiecare fotografie trebuie să aibă sub 15 MB."
+  },
+  "gallery.errBadType": {
+    "en": "Only JPG, PNG, WEBP or GIF files are accepted.",
+    "ro": "Sunt acceptate doar fișiere JPG, PNG, WEBP sau GIF."
+  },
+  "gallery.prev": {
+    "en": "Previous photo",
+    "ro": "Fotografia anterioară"
+  },
+  "gallery.next": {
+    "en": "Next photo",
+    "ro": "Fotografia următoare"
+  },
+  "gallery.cropTitle": {
+    "en": "Crop photo to 16:9",
+    "ro": "Decupează fotografia la 16:9"
+  },
+  "gallery.cropHint": {
+    "en": "Drag to reposition, and use the slider to zoom.",
+    "ro": "Trage pentru a repoziționa și folosește glisorul pentru zoom."
+  },
+  "gallery.cropRemaining": {
+    "en": "{count} photos in the queue",
+    "ro": "{count} fotografii în coadă"
+  },
+  "gallery.cropSave": {
+    "en": "Add photo",
+    "ro": "Adaugă fotografia"
+  },
+  "gallery.cropSkip": {
+    "en": "Skip",
+    "ro": "Renunță"
+  },
+  "gallery.zoom": {
+    "en": "Zoom",
+    "ro": "Zoom"
+  },
+  "gallery.processing": {
+    "en": "Adding…",
+    "ro": "Se adaugă…"
+  },
+  "gallery.cropFailed": {
+    "en": "Couldn't crop that image. Please try another.",
+    "ro": "Nu am putut decupa imaginea. Încearcă alta."
+  },
   "role.admin": {
     "en": "Admin",
     "ro": "Administrator"
@@ -2004,8 +2300,8 @@
     "ro": "Această acțiune șterge definitiv totul și nu poate fi anulată:"
   },
   "admin.bullet1": {
-    "en": "All businesses, services and staff",
-    "ro": "Toate afacerile, serviciile și personalul"
+    "en": "All businesses, services, staff and reviews",
+    "ro": "Toate afacerile, serviciile, personalul și recenziile"
   },
   "admin.bullet2": {
     "en": "All appointments and working hours",
@@ -2016,8 +2312,8 @@
     "ro": "Toate linkurile de înregistrare, cererile și conturile"
   },
   "admin.bullet4": {
-    "en": "All uploaded images (logos and gallery)",
-    "ro": "Toate imaginile încărcate (logo-uri și galerie)"
+    "en": "All uploaded images (logos, galleries and profile photos)",
+    "ro": "Toate imaginile încărcate (logo-uri, galerii și poze de profil)"
   },
   "admin.typeToConfirm": {
     "en": "Type \"{phrase}\" to confirm:",
@@ -2042,6 +2338,62 @@
   "admin.error": {
     "en": "Deletion failed. Please try again.",
     "ro": "Ștergerea a eșuat. Încearcă din nou."
+  },
+  "admin.title": {
+    "en": "Administrator",
+    "ro": "Administrator"
+  },
+  "admin.overview": {
+    "en": "Platform overview",
+    "ro": "Prezentare generală"
+  },
+  "admin.statBusinesses": {
+    "en": "Businesses",
+    "ro": "Afaceri"
+  },
+  "admin.statActive": {
+    "en": "active",
+    "ro": "active"
+  },
+  "admin.statUsers": {
+    "en": "Users",
+    "ro": "Utilizatori"
+  },
+  "admin.statOwners": {
+    "en": "owners",
+    "ro": "proprietari"
+  },
+  "admin.statEmployees": {
+    "en": "staff",
+    "ro": "angajați"
+  },
+  "admin.statClients": {
+    "en": "clients",
+    "ro": "clienți"
+  },
+  "admin.statAppointments": {
+    "en": "Appointments",
+    "ro": "Programări"
+  },
+  "admin.statServices": {
+    "en": "Services",
+    "ro": "Servicii"
+  },
+  "admin.statReviews": {
+    "en": "Reviews",
+    "ro": "Recenzii"
+  },
+  "admin.dangerZone": {
+    "en": "Danger zone",
+    "ro": "Zonă periculoasă"
+  },
+  "admin.dangerZoneDesc": {
+    "en": "Permanently and irreversibly erase all application data — every record in the database and every uploaded image. This cannot be undone.",
+    "ro": "Șterge permanent și ireversibil toate datele aplicației — fiecare înregistrare din baza de date și fiecare imagine încărcată. Această acțiune nu poate fi anulată."
+  },
+  "admin.statsError": {
+    "en": "Could not load platform statistics.",
+    "ro": "Nu am putut încărca statisticile platformei."
   },
   "account.title": {
     "en": "Account details",

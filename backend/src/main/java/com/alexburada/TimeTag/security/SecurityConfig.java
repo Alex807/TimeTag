@@ -1,5 +1,6 @@
 package com.alexburada.TimeTag.security;
 
+import com.alexburada.TimeTag.account.AccountProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -41,7 +42,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    GoogleTokenVerifier googleTokenVerifier,
-                                                   CorsConfigurationSource corsConfigurationSource)
+                                                   CorsConfigurationSource corsConfigurationSource,
+                                                   AccountProperties accountProperties)
             throws Exception {
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
@@ -58,11 +60,17 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/business/{id}").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/businesses/{businessId}/services").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/services/{serviceId}/professionals").permitAll()
+                        // Public ratings so anonymous visitors see them while browsing/searching.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/businesses/{businessId}/reviews").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/businesses/{businessId}/reviews/summary").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/businesses/{businessId}/professionals/reviews/summary").permitAll()
+                        // Admin surface — only allowlisted admins (granted ROLE_ADMIN in the auth filter).
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 // Return 401 instead of redirecting to a login page for unauthenticated requests.
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-                .addFilterBefore(new GoogleTokenAuthFilter(googleTokenVerifier),
+                .addFilterBefore(new GoogleTokenAuthFilter(googleTokenVerifier, accountProperties),
                         UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

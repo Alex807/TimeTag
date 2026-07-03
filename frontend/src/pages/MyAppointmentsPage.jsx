@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { getMyAppointments, cancelAppointment } from "../api/businessApi";
-import { formatDateLong, formatTimeRange } from "../utils/format";
+import { getMyAppointments } from "../api/businessApi";
+import { formatDateLong, formatTimeRange, PRICE_CURRENCY } from "../utils/format";
 import { useLanguage } from "../context/LanguageContext";
-import RescheduleModal from "../components/RescheduleModal";
 
 const STATUS_BADGE = {
   CONFIRMED: "bg-blue-50 text-blue-700 border-blue-200",
@@ -12,19 +11,18 @@ const STATUS_BADGE = {
   COMPLETED: "bg-slate-100 text-slate-600 border-slate-200",
 };
 
-// Clients may reschedule only while the appointment is still at least 6h away (mirrors the backend rule).
-const RESCHEDULE_CUTOFF_MS = 6 * 60 * 60 * 1000;
-
 export default function MyAppointmentsPage() {
   const navigate = useNavigate();
   const { token } = useAuth();
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
 
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [cancellingId, setCancellingId] = useState(null);
-  const [reschedulingAppt, setReschedulingAppt] = useState(null);
+
+  const [showFilters, setShowFilters] = useState(false);
+  const [statusFilter, setStatusFilter] = useState("ALL"); // ALL | CONFIRMED | COMPLETED | CANCELLED
+  const [timeFilter, setTimeFilter] = useState("ALL"); // ALL | WEEK | MONTH
 
   useEffect(() => {
     if (!token) navigate("/");
@@ -46,44 +44,54 @@ export default function MyAppointmentsPage() {
     loadAppointments();
   }, [loadAppointments]);
 
-  const handleCancel = async (appointment) => {
-    const confirmed = window.confirm(
-      t("appt.cancelConfirm", {
-        service: appointment.serviceName,
-        date: formatDateLong(new Date(appointment.startTime), language),
-      })
-    );
-    if (!confirmed) return;
-
-    setCancellingId(appointment.id);
-    setError("");
-    try {
-      await cancelAppointment(appointment.id);
-      setAppointments((prev) =>
-        prev.map((a) => (a.id === appointment.id ? { ...a, status: "CANCELLED" } : a))
-      );
-    } catch (err) {
-      const status = err.response?.status;
-      if (status === 409) setError("appt.err409");
-      else if (status === 403) setError("appt.err403");
-      else setError("appt.errGeneric");
-    } finally {
-      setCancellingId(null);
-    }
-  };
-
-  const handleRescheduled = (updated) => {
-    setAppointments((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
-    setReschedulingAppt(null);
-  };
-
   // Read "now" once at mount (a lazy initializer keeps render pure).
   const [now] = useState(() => Date.now());
+
+  // Current calendar week (Monday-based) and month bounds — for the time filter.
+  const { dayStart, dayEnd, weekStart, weekEnd, monthStart, monthEnd } = useMemo(() => {
+    const d = new Date(now);
+    d.setHours(0, 0, 0, 0);
+    const de = new Date(d);
+    de.setDate(d.getDate() + 1); // start of tomorrow
+    const dow = d.getDay(); // 0=Sun..6=Sat
+    const ws = new Date(d);
+    ws.setDate(d.getDate() + (dow === 0 ? -6 : 1 - dow)); // Monday of this week
+    const we = new Date(ws);
+    we.setDate(ws.getDate() + 7);
+    const ms = new Date(now);
+    ms.setHours(0, 0, 0, 0);
+    ms.setDate(1);
+    const me = new Date(ms);
+    me.setMonth(ms.getMonth() + 1);
+    return {
+      dayStart: d.getTime(),
+      dayEnd: de.getTime(),
+      weekStart: ws.getTime(),
+      weekEnd: we.getTime(),
+      monthStart: ms.getTime(),
+      monthEnd: me.getTime(),
+    };
+  }, [now]);
+
+  const matchesFilters = (a) => {
+    if (statusFilter !== "ALL" && a.status !== statusFilter) return false;
+    if (timeFilter !== "ALL") {
+      const ts = new Date(a.startTime).getTime();
+      if (timeFilter === "TODAY") return ts >= dayStart && ts < dayEnd;
+      if (timeFilter === "WEEK") return ts >= weekStart && ts < weekEnd;
+      if (timeFilter === "MONTH") return ts >= monthStart && ts < monthEnd;
+    }
+    return true;
+  };
+
+  const filtersActive = statusFilter !== "ALL" || timeFilter !== "ALL";
+  const visible = appointments.filter(matchesFilters);
+
   const isUpcoming = (a) => a.status === "CONFIRMED" && new Date(a.startTime).getTime() >= now;
-  const upcoming = appointments
+  const upcoming = visible
     .filter(isUpcoming)
     .sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
-  const past = appointments.filter((a) => !isUpcoming(a)); // backend already returns newest first
+  const past = visible.filter((a) => !isUpcoming(a)); // backend already returns newest first
 
   if (!token) return null;
 
@@ -93,7 +101,50 @@ export default function MyAppointmentsPage() {
         <button type="button" onClick={() => navigate("/")} className="text-sm text-slate-500 hover:text-slate-800 mb-4">
           ← {t("common.home")}
         </button>
-        <h1 className="text-3xl font-bold text-slate-900 mb-5">{t("nav.myAppointments")}</h1>
+        <div className="flex items-center justify-between gap-3 mb-5">
+          <h1 className="text-3xl font-bold text-slate-900">{t("nav.myAppointments")}</h1>
+          {!loading && !error && appointments.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowFilters((v) => !v)}
+              aria-expanded={showFilters}
+              className={`text-sm font-medium px-3 py-1.5 rounded-full border transition-colors ${
+                filtersActive
+                  ? "border-blue-300 bg-blue-50 text-blue-700"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+              }`}
+            >
+              {t("filter.filters")}{filtersActive ? " •" : ""}
+            </button>
+          )}
+        </div>
+
+        {showFilters && !loading && !error && appointments.length > 0 && (
+          <div className="mb-6 p-4 rounded-2xl bg-white/85 backdrop-blur border border-blue-200/60 shadow-sm space-y-3">
+            <FilterRow
+              label={t("filter.status")}
+              value={statusFilter}
+              onChange={setStatusFilter}
+              options={[
+                ["ALL", t("filter.all")],
+                ["CONFIRMED", t("status.CONFIRMED")],
+                ["COMPLETED", t("status.COMPLETED")],
+                ["CANCELLED", t("status.CANCELLED")],
+              ]}
+            />
+            <FilterRow
+              label={t("filter.time")}
+              value={timeFilter}
+              onChange={setTimeFilter}
+              options={[
+                ["ALL", t("filter.all")],
+                ["TODAY", t("filter.today")],
+                ["WEEK", t("filter.thisWeek")],
+                ["MONTH", t("filter.thisMonth")],
+              ]}
+            />
+          </div>
+        )}
 
         {loading && <p className="text-slate-600">{t("common.loading")}</p>}
         {!loading && error && (
@@ -113,118 +164,140 @@ export default function MyAppointmentsPage() {
           </div>
         )}
 
-        {!loading && !error && appointments.length > 0 && (
+        {!loading && !error && appointments.length > 0 && visible.length === 0 && (
+          <p className="text-slate-600">{t("appt.noMatches")}</p>
+        )}
+
+        {!loading && !error && visible.length > 0 && (
           <div className="space-y-8">
             <Section title={t("appt.upcoming")} appointments={upcoming} emptyText={t("appt.noUpcoming")}>
               {(a) => (
-                <AppointmentCard
-                  key={a.id}
-                  appointment={a}
-                  cancellable
-                  cancelling={cancellingId === a.id}
-                  onCancel={() => handleCancel(a)}
-                  onReschedule={() => setReschedulingAppt(a)}
-                />
+                <AppointmentCard key={a.id} appointment={a} onOpen={() => navigate(`/appointments/${a.id}`)} />
               )}
             </Section>
             <Section title={t("appt.pastCancelled")} appointments={past} emptyText={t("appt.nothingHere")}>
-              {(a) => <AppointmentCard key={a.id} appointment={a} />}
+              {(a) => (
+                <AppointmentCard key={a.id} appointment={a} onOpen={() => navigate(`/appointments/${a.id}`)} />
+              )}
             </Section>
           </div>
         )}
       </div>
-
-      {reschedulingAppt && (
-        <RescheduleModal
-          appointment={reschedulingAppt}
-          onClose={() => setReschedulingAppt(null)}
-          onRescheduled={handleRescheduled}
-        />
-      )}
     </div>
   );
 }
 
 function Section({ title, appointments, emptyText, children }) {
+  // Collapsible: cards shown by default (triangle points up); collapsed hides them (triangle down).
+  const [open, setOpen] = useState(true);
   return (
     <div>
-      <h2 className="text-lg font-semibold text-slate-800 mb-3">{title}</h2>
-      {appointments.length === 0 ? (
-        <p className="text-sm text-slate-500">{emptyText}</p>
-      ) : (
-        <div className="space-y-3">{appointments.map(children)}</div>
-      )}
+      <h2 className="mb-3">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="flex items-center gap-2 text-lg font-semibold text-slate-800 hover:text-slate-900"
+        >
+          <svg
+            className={`w-3 h-3 text-slate-500 transition-transform ${open ? "" : "rotate-180"}`}
+            viewBox="0 0 10 10"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M5 2l4 6H1z" />
+          </svg>
+          {title} <span className="text-slate-400 font-normal">({appointments.length})</span>
+        </button>
+      </h2>
+      {open &&
+        (appointments.length === 0 ? (
+          <p className="text-sm text-slate-500">{emptyText}</p>
+        ) : (
+          <div className="space-y-3">{appointments.map(children)}</div>
+        ))}
     </div>
   );
 }
 
-function AppointmentCard({ appointment, cancellable = false, cancelling = false, onCancel, onReschedule }) {
-  const { t, language } = useLanguage();
-  // Hide "Reschedule" once we're inside the 6h window; the backend enforces the same rule.
-  const canReschedule = new Date(appointment.startTime).getTime() - Date.now() >= RESCHEDULE_CUTOFF_MS;
+function FilterRow({ label, value, onChange, options }) {
   return (
-    <div className="p-4 bg-white/85 backdrop-blur border border-blue-200/60 rounded-2xl shadow-md shadow-blue-950/5">
-      <div className="flex items-start justify-between gap-4">
+    <div className="flex items-center gap-2 flex-wrap">
+      <span className="text-xs font-semibold text-slate-500 w-16 shrink-0">{label}</span>
+      <div className="flex gap-2 flex-wrap">
+        {options.map(([val, text]) => (
+          <button
+            key={val}
+            type="button"
+            onClick={() => onChange(val)}
+            aria-pressed={value === val}
+            className={`px-3 py-1 text-sm rounded-full border transition-colors ${
+              value === val
+                ? "bg-slate-900 text-white border-slate-900"
+                : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
+            }`}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// A read-only summary card. The whole card is clickable and opens the appointment's detail page,
+// where the actions (reschedule / cancel / book again) live.
+function AppointmentCard({ appointment, onOpen }) {
+  const { t, language } = useLanguage();
+  const durationMin = durationMinutes(appointment);
+  return (
+    <div
+      onClick={onOpen}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpen?.();
+        }
+      }}
+      className="p-4 bg-white/85 backdrop-blur border border-blue-200/60 rounded-2xl shadow-md shadow-blue-950/5 cursor-pointer transition-all hover:border-blue-300 hover:shadow-lg"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <span
+          className={`px-2 py-0.5 text-xs rounded-full border ${
+            STATUS_BADGE[appointment.status] || STATUS_BADGE.COMPLETED
+          }`}
+        >
+          {t(`status.${appointment.status}`)}
+        </span>
+        <svg className="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+        </svg>
+      </div>
+
+      <p className="text-lg font-bold text-slate-900 mt-2">
+        {formatDateLong(new Date(appointment.startTime), language)}
+      </p>
+
+      <div className="mt-3 pt-3 border-t border-slate-100 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <p className="font-bold text-slate-900">{appointment.serviceName}</p>
-            <span
-              className={`px-2 py-0.5 text-xs rounded-full border ${
-                STATUS_BADGE[appointment.status] || STATUS_BADGE.COMPLETED
-              }`}
-            >
-              {t(`status.${appointment.status}`)}
-            </span>
-          </div>
-          <p className="text-sm text-slate-600 mt-0.5">
+          <p className="font-semibold text-slate-800 truncate">{appointment.serviceName}</p>
+          <p className="text-sm text-slate-500 mt-0.5 truncate">
             {appointment.businessName} · {t("booking.withName", { name: appointment.employeeName })}
+          </p>
+          <p className="text-sm text-slate-500 mt-0.5">
+            {formatTimeRange(appointment.startTime, durationMin, language)} · {t("svc.minutesShort", { count: durationMin })}
           </p>
           {appointment.professionalRemoved && (
             <p className="mt-1 inline-block px-2 py-0.5 text-xs rounded-full border bg-amber-50 text-amber-700 border-amber-200">
               {t("appt.professionalRemoved")}
             </p>
           )}
-          <p className="text-sm text-slate-700 mt-1">
-            {formatDateLong(new Date(appointment.startTime), language)} · {formatTimeRange(appointment.startTime, durationMinutes(appointment), language)}
-          </p>
         </div>
-        {cancellable && (
-          <div className="shrink-0 flex flex-col gap-2">
-            {canReschedule ? (
-              <button
-                type="button"
-                onClick={onReschedule}
-                className="px-3 py-1 text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-md transition-colors"
-              >
-                {t("appt.reschedule")}
-              </button>
-            ) : (
-              // Within 6h: show a disabled, explained "Reschedule". The tooltip title sits on the
-              // wrapper because a disabled <button> doesn't fire hover events, so its own title
-              // would never appear; a small always-visible caption covers mobile/touch too.
-              <div title={t("resched.errTooLate")} className="flex flex-col gap-0.5">
-                <button
-                  type="button"
-                  disabled
-                  className="px-3 py-1 text-sm bg-slate-100 text-slate-400 rounded-md cursor-not-allowed"
-                >
-                  {t("appt.reschedule")}
-                </button>
-                <span className="text-[10px] text-slate-400 text-center leading-tight">
-                  {t("resched.lockedHint")}
-                </span>
-              </div>
-            )}
-            <button
-              type="button"
-              onClick={onCancel}
-              disabled={cancelling}
-              className="px-3 py-1 text-sm bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-md transition-colors disabled:opacity-50"
-            >
-              {cancelling ? t("appt.cancelling") : t("common.cancel")}
-            </button>
-          </div>
-        )}
+        <span className="text-sm font-semibold text-slate-800 shrink-0">
+          {Number(appointment.price).toFixed(2)} {PRICE_CURRENCY}
+        </span>
       </div>
     </div>
   );

@@ -107,4 +107,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
      * this (with CONFIRMED) to mark elapsed appointments COMPLETED.
      */
     List<Appointment> findByStatusAndEndTimeLessThan(AppointmentStatus status, Instant cutoff);
+
+    /** Count of appointments in a given status (admin dashboard). */
+    long countByStatus(AppointmentStatus status);
 }

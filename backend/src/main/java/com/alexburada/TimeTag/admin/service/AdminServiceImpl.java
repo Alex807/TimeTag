@@ -1,9 +1,13 @@
 package com.alexburada.TimeTag.admin.service;
 
 import com.alexburada.TimeTag.account.AccountProperties;
+import com.alexburada.TimeTag.account.enums.UserRole;
 import com.alexburada.TimeTag.account.repository.UserAccountRepository;
+import com.alexburada.TimeTag.admin.dto.AdminStatsResponse;
+import com.alexburada.TimeTag.appointment.enums.AppointmentStatus;
 import com.alexburada.TimeTag.appointment.repository.AppointmentRepository;
 import com.alexburada.TimeTag.availability.repository.WorkingHoursRepository;
+import com.alexburada.TimeTag.breaks.repository.BreakBlockRepository;
 import com.alexburada.TimeTag.business.repository.BusinessRepository;
 import com.alexburada.TimeTag.cloudinary.CloudinaryService;
 import com.alexburada.TimeTag.exception.AdminAccessDeniedException;
@@ -13,6 +17,7 @@ import com.alexburada.TimeTag.phoneverification.repository.PhoneVerificationCode
 import com.alexburada.TimeTag.registration.repository.EmployeeRepository;
 import com.alexburada.TimeTag.registration.repository.PendingEmployeeRegistrationRepository;
 import com.alexburada.TimeTag.registration.repository.RegistrationTokenRepository;
+import com.alexburada.TimeTag.review.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -26,8 +31,10 @@ public class AdminServiceImpl implements AdminService {
     private final AccountProperties accountProperties;
     private final CloudinaryService cloudinaryService;
 
-    // Every repository, so we can clear each table.
+    // Every repository, so we can count and clear each table.
+    private final ReviewRepository reviewRepository;
     private final AppointmentRepository appointmentRepository;
+    private final BreakBlockRepository breakBlockRepository;
     private final PhoneVerificationCodeRepository phoneVerificationCodeRepository;
     private final WorkingHoursRepository workingHoursRepository;
     private final EmployeeServiceRepository employeeServiceRepository;
@@ -39,13 +46,34 @@ public class AdminServiceImpl implements AdminService {
     private final BusinessRepository businessRepository;
 
     @Override
+    @Transactional(readOnly = true)
+    public AdminStatsResponse getStats() {
+        return new AdminStatsResponse(
+                businessRepository.count(),
+                businessRepository.countByActiveTrue(),
+                userAccountRepository.count(),
+                userAccountRepository.countByRole(UserRole.OWNER),
+                userAccountRepository.countByRole(UserRole.EMPLOYEE),
+                userAccountRepository.countByRole(UserRole.CLIENT),
+                appointmentRepository.count(),
+                appointmentRepository.countByStatus(AppointmentStatus.CONFIRMED),
+                appointmentRepository.countByStatus(AppointmentStatus.COMPLETED),
+                appointmentRepository.countByStatus(AppointmentStatus.CANCELLED),
+                serviceRepository.count(),
+                reviewRepository.count());
+    }
+
+    @Override
     @Transactional
     public void deleteAllData(String requesterEmail) {
         verifyAdmin(requesterEmail);
 
-        // Delete ROWS only (deleteAllInBatch issues a single DELETE per table) — tables, columns and
-        // constraints are preserved. Order is children -> parents to respect the foreign keys.
+        // Hard-delete every row, children -> parents to respect the foreign keys. Reviews and breaks
+        // reference appointments/employees, so they go first — omitting reviews (as before) would make
+        // the appointment delete fail on the review FK once any review exists.
+        reviewRepository.deleteAllInBatch();
         appointmentRepository.deleteAllInBatch();
+        breakBlockRepository.deleteAllInBatch();
         phoneVerificationCodeRepository.deleteAllInBatch();
         workingHoursRepository.deleteAllInBatch();
         employeeServiceRepository.deleteAllInBatch();
@@ -54,10 +82,12 @@ public class AdminServiceImpl implements AdminService {
         serviceRepository.deleteAllInBatch();
         registrationTokenRepository.deleteAllInBatch();
         userAccountRepository.deleteAllInBatch();
-        businessRepository.deleteAllInBatch();
+        // deleteAll (not the batch variant) so Hibernate also clears the @ElementCollection gallery
+        // table (business_gallery_images); a bulk "delete from business" would hit that table's FK.
+        businessRepository.deleteAll();
 
-        // Clear the Cloudinary upload folders' contents. Runs only after every delete succeeded, and
-        // is best-effort (never throws), so the transaction still commits even if Cloudinary is down.
+        // Erase the external image data too: clear the Cloudinary upload folders' contents. Best-effort
+        // (never throws), so the wipe still commits even if Cloudinary is unreachable.
         cloudinaryService.deleteAllUploads();
 
         log.warn("System data wipe completed by admin '{}'.", requesterEmail);

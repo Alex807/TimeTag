@@ -107,6 +107,18 @@ public class AppointmentServiceImpl implements AppointmentService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public AppointmentResponse getMyAppointment(UUID appointmentId, String clientEmail) {
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new AppointmentNotFoundException(
+                        "Appointment with id '" + appointmentId + "' not found."));
+        if (!appointment.getClientEmail().equalsIgnoreCase(clientEmail)) {
+            throw new AppointmentAccessException("You can only view your own appointments.");
+        }
+        return appointmentMapper.toResponse(appointment);
+    }
+
+    @Override
     @Transactional
     public void cancelAppointment(UUID appointmentId, String clientEmail) {
         Appointment appointment = appointmentRepository.findById(appointmentId)

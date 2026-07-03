@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { registerBusiness, uploadBusinessLogo, getLocationNames } from "../api/businessApi";
+import { registerBusiness, uploadBusinessLogo, uploadBusinessGallery, getLocationNames } from "../api/businessApi";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { categoryName } from "../utils/format";
 import { ROMANIAN_COUNTIES, filterCounties } from "../utils/counties";
 import Autocomplete from "./Autocomplete";
 import LogoUploader from "./LogoUploader";
+import GalleryUploader from "./GalleryUploader";
 
 const BUSINESS_CATEGORIES = [
   "MEDICAL", "BEAUTY", "CONSULTING", "FITNESS", "LEGAL",
@@ -39,6 +40,10 @@ export default function RegisterBusinessForm() {
   const [loading, setLoading] = useState(false);
   const [logoFile, setLogoFile] = useState(null);
   const [logoUploaderKey, setLogoUploaderKey] = useState(0);
+  // Gallery: existing URLs kept (always empty on registration) + new files uploaded on submit.
+  const [galleryKept, setGalleryKept] = useState([]);
+  const [galleryFiles, setGalleryFiles] = useState([]);
+  const [galleryUploaderKey, setGalleryUploaderKey] = useState(0);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -117,6 +122,13 @@ export default function RegisterBusinessForm() {
         payload.businessLogo = uploadedLogoUrl;
       }
 
+      if (galleryFiles.length > 0) {
+        const uploadedGallery = await uploadBusinessGallery(galleryFiles);
+        payload.galleryImages = [...galleryKept, ...uploadedGallery];
+      } else if (galleryKept.length > 0) {
+        payload.galleryImages = galleryKept;
+      }
+
       const res = await registerBusiness(payload);
       // Registering your first business promotes CLIENT -> OWNER; refresh the role so the UI updates.
       refreshAccount();
@@ -124,6 +136,9 @@ export default function RegisterBusinessForm() {
       setForm(initialForm);
       setLogoFile(null);
       setLogoUploaderKey((prev) => prev + 1);
+      setGalleryKept([]);
+      setGalleryFiles([]);
+      setGalleryUploaderKey((prev) => prev + 1);
     } catch (err) {
       if (err.response) {
         const data = err.response.data;
@@ -149,10 +164,6 @@ export default function RegisterBusinessForm() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <div className="mb-6 rounded-2xl bg-white/80 backdrop-blur border border-blue-200/60 shadow-lg shadow-blue-950/5 p-5">
-        <h2 className="text-2xl font-bold text-slate-900">{t("regBiz.title")}</h2>
-        <p className="text-sm text-slate-600 mt-1">{t("regBiz.subtitle")}</p>
-      </div>
 
       {successMessage && (
         <div className="mb-4 p-3 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-sm shadow-sm">{successMessage}</div>
@@ -199,6 +210,18 @@ export default function RegisterBusinessForm() {
               showUploadButton={false}
               onFileSelected={(file) => setLogoFile(file)}
               onUploadError={(msg) => setServerErrors((prev) => [...prev, msg])}
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">{t("bizForm.gallery")}</label>
+            <GalleryUploader
+              key={galleryUploaderKey}
+              initialUrls={[]}
+              onChange={({ keptUrls, newFiles }) => {
+                setGalleryKept(keptUrls);
+                setGalleryFiles(newFiles);
+              }}
             />
           </div>
 

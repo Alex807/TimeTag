@@ -11,7 +11,7 @@ export default function BusinessPage() {
   const [showLoginModal, setShowLoginModal] = useState(false);
 
   const goToRegister = () => {
-    navigate("/menu?view=register");
+    navigate("/owner/register");
   };
 
   const handleRegisterClick = () => {

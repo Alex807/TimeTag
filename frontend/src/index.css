@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Hide the scrollbar visually while keeping scroll (used on the search results list). */
+.no-scrollbar {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE / old Edge */
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome / Safari */
+}
+
 /* ── Orb 1: large purple blob, slow orbit ── */
 @keyframes orb1 {
   0%   { transform: translate(0px, 0px) scale(1); }
