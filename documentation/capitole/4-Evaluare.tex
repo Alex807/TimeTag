@@ -17,7 +17,11 @@ Pentru ca prezentarea să rămână concretă, ambele niveluri sunt ilustrate pe
 funcționalitate: înregistrarea unui angajat într-o afacere. Este vorba de fluxul în care
 proprietarul afacerii creează o invitație de înregistrare cu un număr limitat de utilizări,
 un angajat își trimite datele pe baza acelei invitații, iar proprietarul aprobă cererea,
-moment în care angajatul este adăugat efectiv în sistem.
+moment în care angajatul este adăugat efectiv în sistem. După prezentarea celor două
+niveluri, cel mai important caz de utilizare al aplicației -- crearea unei programări --
+este urmărit separat, de la testele unitare ale regulilor sale până la parcursul complet
+de integrare, iar la final acoperirea codului, măsurată pe întreaga aplicație, arată cât
+de bine sunt testate principalele cazuri de utilizare.
 
 \subsection{Testare unitară}
 
@@ -91,40 +95,134 @@ o cerere trimisă pe o invitație epuizată este respinsă cu codul
 	\label{code:test-integrare}
 \end{code}
 
-Privite împreună, cele două niveluri de testare se completează reciproc: testele unitare
-acoperă în detaliu ramurile de decizie din interiorul fiecărei operații, iar cele de
-integrare confirmă că fluxul principal funcționează cap la cap. \Cref{tab:teste} rezumă,
-pentru fiecare operație a funcționalității de înregistrare a angajaților, câte teste de
-fiecare fel au fost scrise.
+Testarea de integrare nu se oprește la înrolare: fiecare caz de utilizare principal al
+aplicației are propria suită de integrare, cu cel puțin două teste, astfel încât toate
+drumurile pe care le bat utilizatorii sunt verificate cap la cap, prin cereri HTTP reale.
+Cele mai bogate suite acoperă căutarea publică a serviciilor -- treisprezece teste pentru
+potrivirea după text liber și categorie, filtrarea după localitate și fereastra orară,
+extinderea căutării la nivel de județ și accesul anonim -- și programările, unde, pe lângă
+rezervarea prezentată în detaliu în subsecțiunea următoare, sunt parcurse reprogramarea și
+trimiterea reamintirii prin e-mail. Suite dedicate verifică apoi autentificarea și
+derivarea rolului, verificarea numărului de telefon cu codul primit prin SMS, înscrierea
+afacerii cu siglă, galerie și geocodare -- inclusiv refuzul cu \texttt{403~Forbidden} al
+modificărilor venite de la alt cont și dispariția din căutarea publică a unei afaceri
+închise --, definirea programului de lucru și a pauzelor, panoul angajatului, întregul
+ciclu al recenziilor și, la final, pagina de administrare, unde testele confirmă că
+statisticile și ștergerea datelor sistemului sunt accesibile doar contului de
+administrator.
+
+\subsection{Studiu de caz: testarea creării unei programări}
+
+Crearea unei programări este cel mai important caz de utilizare al aplicației: este
+motivul pentru care există restul sistemului și, în același timp, locul unde se
+concentrează cele mai multe reguli -- disponibilitatea angajatului, evitarea
+suprapunerilor, drepturile fiecărui participant. Din acest motiv, el este și cazul de
+utilizare cu cel mai mare efort de testare, urmărit aici de la testele unitare ale
+fiecărei reguli până la parcursul complet prin API.
+
+La nivel unitar, prima componentă verificată este motorul de intervale libere, cu
+unsprezece teste. Ele pornesc de la cazul de bază -- o zi întreagă de program fără nicio
+programare întoarce toate intervalele posibile -- și strâng apoi, pe rând, câte o regulă:
+o programare confirmată elimină intervalele care s-ar suprapune cu ea; pauzele definite de
+angajat blochează intervalele respective; intervalele din trecut nu sunt oferite; o zi
+fără program de lucru întoarce lista goală; pasul dintre intervalele propuse urmează
+granularitatea cerută de interfață. Sunt verificate și subtilitățile mai puțin evidente:
+clientului nu i se oferă intervale care s-ar suprapune cu propriile lui programări de la
+alte afaceri, un angajat necalificat pentru serviciu este respins cu excepție, iar la
+reprogramare intervalul programării mutate este exclus din propriul calcul de conflicte,
+ca ea să nu se blocheze singură.
+
+A doua componentă, serviciul de programări, este acoperită de douăzeci și cinci de teste
+unitare care parcurg întregul ciclu de viață. Pentru creare sunt verificate atât cazul de
+succes, cât și fiecare mod de eșec în parte: serviciul sau angajatul inexistent, angajatul
+necalificat, intervalul ocupat între timp și clientul care are deja o programare
+confirmată suprapusă. Pentru anulare, testele confirmă că doar clientul programării o
+poate anula și doar cât timp este confirmată. Reprogramarea are regulile cele mai fine:
+noul interval trebuie validat cu același motor de sloturi, clientul nu mai poate muta o
+programare cu mai puțin de șase ore înainte de început, în timp ce proprietarul, care
+reprogramează în numele afacerii, nu este supus acestei restricții -- fiecare dintre
+aceste ramuri are testul ei.
+
+Peste testele unitare, parcursul complet este verificat printr-un test de integrare care
+urmează pașii exacți ai Ioanei din \cref{sec:scenarii_utilizare}. Testul pregătește în
+baza de date o afacere cu un serviciu, un angajat calificat și program de lucru, apoi
+execută prin cereri HTTP reale întregul flux: cere intervalele libere ale zilei, rezervă
+primul interval și primește programarea confirmată, încearcă să rezerve din nou același
+interval și este refuzat cu \texttt{409~Conflict}, regăsește programarea în lista
+propriilor programări, constată că intervalul rezervat a dispărut din ofertă, anulează
+programarea și verifică, la final, că intervalul a redevenit disponibil. Aceleiași suite
+îi aparțin și parcursul de reprogramare -- programarea este mutată pe un alt interval
+liber, vechiul interval reapare în ofertă, iar noul interval dispare -- și verificarea
+regulii de timp: o mutare încercată cu mai puțin de șase ore înainte de început este
+respinsă cu \texttt{422~Unprocessable~Entity}. Teste separate confirmă că, fără jeton de
+autentificare, cererea de rezervare este respinsă cu \texttt{401~Unauthorized}, iar
+reamintirea trimisă de angajat ajunge la expeditorul de e-mail cu adresa angajatului
+setată pentru răspuns și lasă în urmă momentul trimiterii.
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=\textwidth]{code-snipets/ch4-test-programare-e2e.png}
+	\caption{Testul de integrare cap-coadă al rezervării: sloturi, rezervare, conflict,
+		anulare și eliberarea intervalului}
+	\label{code:test-programare-e2e}
+\end{code}
+
+\subsection{Acoperirea codului și sinteza testării}
+
+Ca metrică pentru cât de bine acoperă testele aplicația s-a folosit \textbf{acoperirea
+codului} (\textit{code coverage}) la nivel de linie: procentul de linii de cod executate
+de cel puțin un test din suita completă. Măsurătoarea a fost făcută cu instrumentul
+JaCoCo, rulat peste toate cele 230 de teste ale proiectului -- 184 unitare, 45 de
+integrare și un test de bază care verifică pornirea întregului context al aplicației.
+
+Pe ansamblul serverului, testele acoperă 76\% din liniile de cod, adică 1.476 din cele
+1.940 de linii executabile. Distribuția efortului rămâne deliberată: stratul de servicii,
+acolo unde trăiesc regulile afacerii, este acoperit în proporție de peste 93\%, cu
+serviciile din nucleul aplicației aproape integral verificate -- 98,7\% pentru
+programări, 99\% pentru disponibilitate, 100\% pentru serviciile oferite --, iar testele
+de integrare, trecând prin controllere și prin maparea răspunsurilor, ridică și
+acoperirea straturilor pe care testele unitare le ocolesc.
+Procentele rămân scăzute doar în adaptoarele către serviciile externe -- trimiterea reală
+de e-mailuri, SMS-uri, încărcarea în Cloudinary și geocodarea --, care împachetează
+biblioteci terțe și nu pot fi verificate cinstit fără serviciul real de partea cealaltă.
+Acestea sunt excluse conștient din testare și înlocuite în teste de variantele lor de
+dezvoltare sau de obiecte simulate.
+
+Pentru o imagine de ansamblu asupra felului în care se distribuie testele, fiecare caz de
+utilizare principal al aplicației este prezentat mai jos cu numărul lui de teste unitare
+și de integrare și cu acoperirea de linii măsurată pe modulele care îl implementează.
 
 \begin{table}[H]
 	\centering
-	\begin{tabular}{lcc}
+	\begin{tabular}{lccc}
 		\hline
-		\textbf{Scenariu (operație)} & \textbf{Teste unitare} & \textbf{Teste de integrare} \\
+		\textbf{Caz de utilizare} & \textbf{Teste unitare} & \textbf{Teste de integrare} & \textbf{Acoperire} \\
 		\hline
-		Creare token de înregistrare & 3 & 0 \\
-		Vizualizare token & 2 & 0 \\
-		Dezactivare token & 2 & 0 \\
-		Trimitere înregistrare în așteptare & 8 & 1 \\
-		Listare înregistrări în așteptare & 3 & 0 \\
-		Aprobarea unei înregistrări & 4 & 1 \\
-		Respingerea unei înregistrări & 2 & 0 \\
-		Aprobare în masă & 4 & 0 \\
-		Respingere în masă & 4 & 0 \\
-		Flux complet (end-to-end) & -- & 1 \\
+		Autentificarea și gestiunea contului & 8 & 3 & 79\% \\
+		Verificarea numărului de telefon & 10 & 2 & 75\% \\
+		Înscrierea și administrarea afacerii & 14 & 3 & 90\% \\
+		Serviciile oferite și căutarea publică & 29 & 13 & 85\% \\
+		Înrolarea angajaților & 37 & 8 & 72\% \\
+		Programul de lucru și pauzele & 16 & 2 & 98\% \\
+		Programările și reamintirile & 48 & 6 & 96\% \\
+		Panoul angajatului & 4 & 2 & 75\% \\
+		Recenziile & 16 & 3 & 85\% \\
+		Administrarea sistemului & 2 & 3 & 100\% \\
 		\hline
-		\textbf{Total} & \textbf{32} & \textbf{3} \\
+		\textbf{Total aplicație} & \textbf{184} & \textbf{45} & \textbf{76\%} \\
 		\hline
 	\end{tabular}
-	\caption{Numărul de teste unitare și de integrare pe operațiile funcționalității de
-		înregistrare a angajaților}
+	\caption{Testele unitare, testele de integrare și acoperirea de linii pentru
+		principalele cazuri de utilizare ale aplicației}
 	\label{tab:teste}
 \end{table}
 
-Se observă că efortul de testare unitară s-a concentrat pe operațiile cu cele mai multe
-cazuri de tratat – trimiterea unei cereri și aprobarea ei – în timp ce testele de integrare
-acoperă, printr-un singur parcurs complet și două verificări de eroare, lanțul esențial al
-funcționalității.
+Citit pe rânduri, \cref{tab:teste} arată că efortul de testare urmează importanța
+funcționalităților: nucleul aplicației -- programările, disponibilitatea și căutarea --
+rămâne cel mai bine acoperit, atât ca număr de teste, cât și ca procent. În același timp,
+fiecare caz de utilizare are acum cel puțin două teste de integrare, astfel încât niciun
+flux pe care utilizatorii îl parcurg nu rămâne verificat doar în izolare: de la
+autentificare până la ștergerea datelor de către administrator, fiecare drum are cel
+puțin un parcurs complet prin API și o verificare a regulilor de acces.
 
 \section{Validarea externă a soluției propuse}

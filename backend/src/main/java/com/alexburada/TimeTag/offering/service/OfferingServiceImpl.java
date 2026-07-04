@@ -150,8 +150,7 @@ public class OfferingServiceImpl implements OfferingService {
                                                 LocalDate date, LocalTime from, LocalTime to) {
         String q = blankToNull(query);
         String city = blankToNull(location);
-        // Free text matches loosely: besides the service name, it also matches by category, so typing
-        // e.g. "massage" surfaces MASSAGE services even when the owner named one "Masaj suedez".
+        // Free text matches loosely: besides the service name, it also matches by category,
         List<ServiceCategory> qCats = matchingCategories(q);
 
         // First, the exact-city search.
@@ -159,7 +158,6 @@ public class OfferingServiceImpl implements OfferingService {
         String widenedCounty = null;
 
         // If the chosen city has no businesses, widen to its county: re-run filtering by the business
-        // district (= county) instead of the city, and tell the caller we broadened so it can explain.
         if (matches.isEmpty() && city != null) {
             String county = locationService.countyOf(city).orElse(null);
             if (county != null) {

@@ -2,6 +2,10 @@ package com.alexburada.TimeTag.appointment;
 
 import com.alexburada.TimeTag.appointment.dto.AppointmentResponse;
 import com.alexburada.TimeTag.appointment.dto.CreateAppointmentRequest;
+import com.alexburada.TimeTag.appointment.dto.RescheduleRequest;
+import com.alexburada.TimeTag.appointment.entity.Appointment;
+import com.alexburada.TimeTag.appointment.enums.AppointmentStatus;
+import com.alexburada.TimeTag.appointment.repository.AppointmentRepository;
 import com.alexburada.TimeTag.availability.dto.AvailableSlotsResponse;
 import com.alexburada.TimeTag.availability.entity.WorkingHours;
 import com.alexburada.TimeTag.availability.repository.WorkingHoursRepository;
@@ -34,6 +38,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -67,6 +72,7 @@ class AppointmentIntegrationTest {
     private final EmployeeRepository employeeRepository;
     private final EmployeeServiceRepository employeeServiceRepository;
     private final WorkingHoursRepository workingHoursRepository;
+    private final AppointmentRepository appointmentRepository;
 
     @MockitoBean
     private GoogleTokenVerifier googleTokenVerifier;
@@ -193,5 +199,63 @@ class AppointmentIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void reschedule_endToEnd_movesAppointmentAndSwapsTheFreeSlots() throws Exception {
+        // Book the first offered slot.
+        Instant original = fetchSlots().employees().get(0).slots().get(0);
+        CreateAppointmentRequest request =
+                new CreateAppointmentRequest(service.getId(), employee.getId(), original, null);
+        String bookedJson = mockMvc.perform(post("/api/v1/appointments")
+                        .header("Authorization", "Bearer " + CLIENT_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        AppointmentResponse booked = objectMapper.readValue(bookedJson, AppointmentResponse.class);
+
+        // Move it to the first slot still free after the booking.
+        Instant newStart = fetchSlots().employees().get(0).slots().get(0);
+        String movedJson = mockMvc.perform(patch("/api/v1/appointments/{id}/reschedule", booked.id())
+                        .header("Authorization", "Bearer " + CLIENT_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new RescheduleRequest(newStart))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CONFIRMED"))
+                .andReturn().getResponse().getContentAsString();
+        AppointmentResponse moved = objectMapper.readValue(movedJson, AppointmentResponse.class);
+        assertThat(moved.startTime()).isEqualTo(newStart);
+
+        // The old time is offered again, the new time is not.
+        var slotsAfter = fetchSlots().employees().get(0).slots();
+        assertThat(slotsAfter).contains(original);
+        assertThat(slotsAfter).doesNotContain(newStart);
+    }
+
+    @Test
+    void reschedule_lessThanSixHoursBeforeStart_returnsUnprocessableEntity() throws Exception {
+        // Seed a confirmed appointment starting in two hours — inside the client cutoff window.
+        Instant soonStart = Instant.now().plus(Duration.ofHours(2));
+        Appointment soon = appointmentRepository.save(Appointment.builder()
+                .business(service.getBusiness())
+                .service(service)
+                .employee(employee)
+                .clientEmail("client@example.com")
+                .clientName("Client One")
+                .startTime(soonStart)
+                .endTime(soonStart.plus(Duration.ofMinutes(30)))
+                .status(AppointmentStatus.CONFIRMED)
+                .build());
+
+        mockMvc.perform(patch("/api/v1/appointments/{id}/reschedule", soon.getId())
+                        .header("Authorization", "Bearer " + CLIENT_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new RescheduleRequest(soonStart.plus(Duration.ofHours(3))))))
+                .andExpect(status().isUnprocessableEntity());
+
+        Appointment unchanged = appointmentRepository.findById(soon.getId()).orElseThrow();
+        assertThat(unchanged.getStartTime()).isEqualTo(soonStart);
     }
 }

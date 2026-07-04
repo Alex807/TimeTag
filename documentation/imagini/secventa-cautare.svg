@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="880" viewBox="0 0 1500 880">
+  <defs>
+    <marker id="af" markerWidth="15" markerHeight="13" refX="12" refY="6.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1,1 L13,6.5 L1,12 Z" fill="black"/>
+    </marker>
+    <marker id="ao" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M2,1 L13,7 L2,13" fill="none" stroke="black" stroke-width="2"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1500" height="880" fill="white"/>
+
+  <circle cx="90" cy="46" r="13" fill="none" stroke="black" stroke-width="2.5"/>
+  <line x1="90" y1="59" x2="90" y2="92" stroke="black" stroke-width="2.5"/>
+  <line x1="70" y1="70" x2="110" y2="70" stroke="black" stroke-width="2.5"/>
+  <line x1="90" y1="92" x2="74" y2="116" stroke="black" stroke-width="2.5"/>
+  <line x1="90" y1="92" x2="106" y2="116" stroke="black" stroke-width="2.5"/>
+  <text x="90" y="140" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">Client</text>
+
+  <rect x="225" y="60" width="150" height="44" fill="white" stroke="black" stroke-width="2"/>
+  <text x="300" y="88" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">:Frontend</text>
+
+  <rect x="450" y="60" width="220" height="44" fill="white" stroke="black" stroke-width="2"/>
+  <text x="560" y="88" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">:CatalogController</text>
+
+  <rect x="725" y="60" width="210" height="44" fill="white" stroke="black" stroke-width="2"/>
+  <text x="830" y="88" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">:OfferingService</text>
+
+  <rect x="985" y="60" width="210" height="44" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1090" y="88" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">:LocationService</text>
+
+  <rect x="1245" y="60" width="230" height="44" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1360" y="88" font-family="Courier New" font-size="18" font-weight="bold" text-anchor="middle" fill="black">:ServiceRepository</text>
+
+  <line x1="90" y1="148" x2="90" y2="840" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <line x1="300" y1="104" x2="300" y2="840" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <line x1="560" y1="104" x2="560" y2="840" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <line x1="830" y1="104" x2="830" y2="840" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <line x1="1090" y1="104" x2="1090" y2="840" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <line x1="1360" y1="104" x2="1360" y2="840" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+
+  <rect x="294" y="165" width="12" height="595" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="554" y="220" width="12" height="485" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="824" y="270" width="12" height="385" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="1084" y="425" width="12" height="70" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="1354" y="320" width="12" height="70" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="1354" y="525" width="12" height="70" fill="white" stroke="black" stroke-width="1.5"/>
+
+  <line x1="90" y1="170" x2="290" y2="170" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="192" y="158" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">criteriile căutării</text>
+
+  <line x1="306" y1="225" x2="550" y2="225" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="428" y="213" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">GET /search/services</text>
+
+  <line x1="566" y1="275" x2="820" y2="275" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="693" y="263" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">searchServices(criterii)</text>
+
+  <line x1="836" y1="325" x2="1350" y2="325" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="1000" y="313" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">serviciile din localitate</text>
+
+  <line x1="1354" y1="385" x2="840" y2="385" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="1000" y="373" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">rezultatele din oraș</text>
+
+  <line x1="836" y1="430" x2="1080" y2="430" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="958" y="400" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">[niciun rezultat]</text>
+  <text x="958" y="420" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">countyOf(localitate)</text>
+
+  <line x1="1084" y1="490" x2="840" y2="490" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="958" y="478" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">județul</text>
+
+  <line x1="836" y1="530" x2="1350" y2="530" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="1000" y="518" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">serviciile din județ</text>
+
+  <line x1="1354" y1="590" x2="840" y2="590" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="1000" y="578" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">rezultatele din județ</text>
+
+  <line x1="824" y1="645" x2="570" y2="645" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="693" y="633" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">ServiceSearchResponse</text>
+
+  <line x1="554" y1="695" x2="310" y2="695" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="428" y="683" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">200 OK (rezultate)</text>
+
+  <line x1="294" y1="750" x2="96" y2="750" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="192" y="738" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">lista rezultatelor</text>
+</svg>

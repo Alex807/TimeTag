@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1610" height="1650" viewBox="15 65 1610 1650">
+  <defs>
+    <marker id="arr" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M2,1 L13,7 L2,13" fill="none" stroke="black" stroke-width="2"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1620" height="1780" fill="white"/>
+
+  <rect x="170" y="80" width="1170" height="1620" fill="white" stroke="black" stroke-width="2.5"/>
+  <text x="755" y="136" font-family="Courier New" font-size="41.8" font-weight="bold" text-anchor="middle" fill="black">TimeTag</text>
+
+  <line x1="112" y1="527" x2="222" y2="220" stroke="black" stroke-width="2"/>
+  <line x1="112" y1="527" x2="221" y2="343" stroke="black" stroke-width="2"/>
+  <line x1="112" y1="527" x2="221" y2="466" stroke="black" stroke-width="2"/>
+  <line x1="112" y1="527" x2="222" y2="714" stroke="black" stroke-width="2"/>
+  <line x1="112" y1="527" x2="223" y2="962" stroke="black" stroke-width="2"/>
+
+  <line x1="112" y1="1387" x2="222" y2="1152" stroke="black" stroke-width="2"/>
+  <line x1="112" y1="1387" x2="221" y2="1388" stroke="black" stroke-width="2"/>
+  <line x1="112" y1="1387" x2="222" y2="1502" stroke="black" stroke-width="2"/>
+  <line x1="112" y1="1387" x2="223" y2="1618" stroke="black" stroke-width="2"/>
+
+  <line x1="1418" y1="500" x2="1288" y2="282" stroke="black" stroke-width="2"/>
+  <line x1="1418" y1="500" x2="1289" y2="406" stroke="black" stroke-width="2"/>
+  <line x1="1418" y1="500" x2="1290" y2="530" stroke="black" stroke-width="2"/>
+  <line x1="1418" y1="500" x2="1289" y2="653" stroke="black" stroke-width="2"/>
+  <line x1="1418" y1="500" x2="1288" y2="778" stroke="black" stroke-width="2"/>
+  <line x1="1418" y1="500" x2="1286" y2="962" stroke="black" stroke-width="2"/>
+
+  <line x1="1418" y1="1200" x2="1290" y2="1208" stroke="black" stroke-width="2"/>
+  <line x1="1418" y1="1200" x2="1289" y2="1330" stroke="black" stroke-width="2"/>
+
+  <ellipse cx="380" cy="210" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="380" y="204" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Caută servicii după</text>
+  <text x="380" y="230" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">localitate și dată</text>
+
+  <ellipse cx="380" cy="338" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="380" y="332" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Vizualizează profilul</text>
+  <text x="380" y="358" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">unei afaceri</text>
+
+  <ellipse cx="380" cy="466" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="380" y="460" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Își vizualizează</text>
+  <text x="380" y="486" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">programările</text>
+
+  <ellipse cx="380" cy="594" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="380" y="588" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Anulează sau</text>
+  <text x="380" y="614" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">reprogramează</text>
+
+  <ellipse cx="380" cy="722" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="380" y="730" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Adaugă o recenzie</text>
+
+  <ellipse cx="380" cy="850" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="380" y="844" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Își verifică numărul</text>
+  <text x="380" y="870" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">de telefon</text>
+
+  <ellipse cx="380" cy="978" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="380" y="972" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Creează o</text>
+  <text x="380" y="998" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">programare</text>
+
+  <ellipse cx="750" cy="978" rx="146" ry="48" fill="white" stroke="black" stroke-width="2"/>
+  <text x="750" y="972" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Se autentifică cu</text>
+  <text x="750" y="998" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">contul Google</text>
+
+  <ellipse cx="1130" cy="274" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1130" y="268" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Actualizează profilul</text>
+  <text x="1130" y="294" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">și galeria afacerii</text>
+
+  <ellipse cx="1130" cy="402" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1130" y="396" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Gestionează</text>
+  <text x="1130" y="422" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">serviciile oferite</text>
+
+  <ellipse cx="1130" cy="530" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1130" y="524" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Gestionează angajații</text>
+  <text x="1130" y="550" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">și înrolarea acestora</text>
+
+  <ellipse cx="1130" cy="658" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1130" y="652" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Consultă calendarul</text>
+  <text x="1130" y="678" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">angajaților</text>
+
+  <ellipse cx="1130" cy="786" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1130" y="794" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Răspunde la recenzii</text>
+
+  <ellipse cx="1130" cy="978" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1130" y="972" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Își înscrie</text>
+  <text x="1130" y="998" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">afacerea</text>
+
+  <ellipse cx="380" cy="1146" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="380" y="1140" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Își consultă</text>
+  <text x="380" y="1166" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">programările</text>
+
+  <ellipse cx="380" cy="1266" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="380" y="1260" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Trimite reamintire</text>
+  <text x="380" y="1286" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">prin e-mail</text>
+
+  <ellipse cx="380" cy="1386" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="380" y="1380" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Își consultă programul</text>
+  <text x="380" y="1406" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">de lucru</text>
+
+  <ellipse cx="380" cy="1506" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="380" y="1500" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Se înregistrează cu</text>
+  <text x="380" y="1526" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">token de invitație</text>
+
+  <ellipse cx="380" cy="1626" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="380" y="1620" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Își gestionează</text>
+  <text x="380" y="1646" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">pauzele</text>
+
+  <ellipse cx="1130" cy="1210" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1130" y="1204" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Gestionează și șterge</text>
+  <text x="1130" y="1230" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">datele sistemului</text>
+
+  <ellipse cx="1130" cy="1338" rx="182" ry="42" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1130" y="1332" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Consultă statisticile</text>
+  <text x="1130" y="1358" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">sistemului</text>
+
+  <line x1="380" y1="892" x2="380" y2="930" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="398" y="918" font-family="Courier New" font-size="18.7" text-anchor="start" fill="black">«extend»</text>
+
+  <line x1="380" y1="552" x2="380" y2="514" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="398" y="538" font-family="Courier New" font-size="18.7" text-anchor="start" fill="black">«extend»</text>
+
+  <line x1="380" y1="1224" x2="380" y2="1192" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="398" y="1214" font-family="Courier New" font-size="18.7" text-anchor="start" fill="black">«extend»</text>
+
+  <line x1="562" y1="978" x2="600" y2="978" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="581" y="962" font-family="Courier New" font-size="18.7" text-anchor="middle" fill="black">«include»</text>
+
+  <line x1="948" y1="978" x2="900" y2="978" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="924" y="962" font-family="Courier New" font-size="18.7" text-anchor="middle" fill="black">«include»</text>
+
+  <line x1="516" y1="1108" x2="662" y2="1020" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="600" y="1082" font-family="Courier New" font-size="18.7" text-anchor="middle" fill="black">«include»</text>
+
+  <line x1="970" y1="1188" x2="876" y2="1004" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="948" y="1112" font-family="Courier New" font-size="18.7" text-anchor="middle" fill="black">«include»</text>
+
+  <circle cx="85" cy="470" r="16" fill="none" stroke="black" stroke-width="2.5"/>
+  <line x1="85" y1="486" x2="85" y2="545" stroke="black" stroke-width="2.5"/>
+  <line x1="60" y1="505" x2="110" y2="505" stroke="black" stroke-width="2.5"/>
+  <line x1="85" y1="545" x2="63" y2="585" stroke="black" stroke-width="2.5"/>
+  <line x1="85" y1="545" x2="107" y2="585" stroke="black" stroke-width="2.5"/>
+  <text x="85" y="615" font-family="Courier New" font-size="26.4" font-weight="bold" text-anchor="middle" fill="black">Client</text>
+
+  <circle cx="85" cy="1330" r="16" fill="none" stroke="black" stroke-width="2.5"/>
+  <line x1="85" y1="1346" x2="85" y2="1405" stroke="black" stroke-width="2.5"/>
+  <line x1="60" y1="1365" x2="110" y2="1365" stroke="black" stroke-width="2.5"/>
+  <line x1="85" y1="1405" x2="63" y2="1445" stroke="black" stroke-width="2.5"/>
+  <line x1="85" y1="1405" x2="107" y2="1445" stroke="black" stroke-width="2.5"/>
+  <text x="85" y="1475" font-family="Courier New" font-size="26.4" font-weight="bold" text-anchor="middle" fill="black">Angajat</text>
+
+  <circle cx="1445" cy="440" r="16" fill="none" stroke="black" stroke-width="2.5"/>
+  <line x1="1445" y1="456" x2="1445" y2="515" stroke="black" stroke-width="2.5"/>
+  <line x1="1420" y1="475" x2="1470" y2="475" stroke="black" stroke-width="2.5"/>
+  <line x1="1445" y1="515" x2="1423" y2="555" stroke="black" stroke-width="2.5"/>
+  <line x1="1445" y1="515" x2="1467" y2="555" stroke="black" stroke-width="2.5"/>
+  <text x="1412" y="588" font-family="Courier New" font-size="26.4" font-weight="bold" text-anchor="start" fill="black">Proprietar</text>
+
+  <circle cx="1445" cy="1140" r="16" fill="none" stroke="black" stroke-width="2.5"/>
+  <line x1="1445" y1="1156" x2="1445" y2="1215" stroke="black" stroke-width="2.5"/>
+  <line x1="1420" y1="1175" x2="1470" y2="1175" stroke="black" stroke-width="2.5"/>
+  <line x1="1445" y1="1215" x2="1423" y2="1255" stroke="black" stroke-width="2.5"/>
+  <line x1="1445" y1="1215" x2="1467" y2="1255" stroke="black" stroke-width="2.5"/>
+  <text x="1412" y="1288" font-family="Courier New" font-size="26.4" font-weight="bold" text-anchor="start" fill="black">Administrator</text>
+</svg>

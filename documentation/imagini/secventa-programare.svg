@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1250" viewBox="0 0 1700 1250">
+  <defs>
+    <marker id="af" markerWidth="15" markerHeight="13" refX="12" refY="6.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1,1 L13,6.5 L1,12 Z" fill="black"/>
+    </marker>
+    <marker id="ao" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M2,1 L13,7 L2,13" fill="none" stroke="black" stroke-width="2"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1700" height="1250" fill="white"/>
+
+  <circle cx="90" cy="46" r="13" fill="none" stroke="black" stroke-width="2.5"/>
+  <line x1="90" y1="59" x2="90" y2="92" stroke="black" stroke-width="2.5"/>
+  <line x1="70" y1="70" x2="110" y2="70" stroke="black" stroke-width="2.5"/>
+  <line x1="90" y1="92" x2="74" y2="116" stroke="black" stroke-width="2.5"/>
+  <line x1="90" y1="92" x2="106" y2="116" stroke="black" stroke-width="2.5"/>
+  <text x="90" y="140" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">Client</text>
+
+  <rect x="225" y="60" width="150" height="44" fill="white" stroke="black" stroke-width="2"/>
+  <text x="300" y="88" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">:Frontend</text>
+
+  <rect x="460" y="60" width="180" height="44" fill="white" stroke="black" stroke-width="2"/>
+  <text x="550" y="88" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">:SlotController</text>
+
+  <rect x="710" y="60" width="180" height="44" fill="white" stroke="black" stroke-width="2"/>
+  <text x="800" y="88" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">:SlotService</text>
+
+  <rect x="940" y="60" width="260" height="44" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1070" y="88" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">:AppointmentController</text>
+
+  <rect x="1220" y="60" width="230" height="44" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1335" y="88" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">:AppointmentService</text>
+
+  <rect x="1470" y="60" width="225" height="44" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1583" y="88" font-family="Courier New" font-size="16" font-weight="bold" text-anchor="middle" fill="black">:AppointmentRepository</text>
+
+  <line x1="90" y1="148" x2="90" y2="1210" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <line x1="300" y1="104" x2="300" y2="1210" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <line x1="550" y1="104" x2="550" y2="1210" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <line x1="800" y1="104" x2="800" y2="1210" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <line x1="1070" y1="104" x2="1070" y2="1210" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <line x1="1335" y1="104" x2="1335" y2="1210" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <line x1="1583" y1="104" x2="1583" y2="1210" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+
+  <rect x="294" y="165" width="12" height="965" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="544" y="215" width="12" height="235" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="794" y="265" width="12" height="135" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="806" y="300" width="12" height="45" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="1064" y="605" width="12" height="465" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="1329" y="655" width="12" height="365" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="794" y="700" width="12" height="55" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="1577" y="850" width="12" height="60" fill="white" stroke="black" stroke-width="1.5"/>
+
+  <line x1="90" y1="170" x2="290" y2="170" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="192" y="158" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">serviciul, angajata, ziua</text>
+
+  <line x1="306" y1="220" x2="540" y2="220" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="428" y="208" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">GET /available-slots</text>
+
+  <line x1="556" y1="270" x2="790" y2="270" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="673" y="258" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">getAvailableSlots(...)</text>
+
+  <path d="M 818 300 L 878 300 L 878 335 L 822 335" fill="none" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="890" y="312" font-family="Courier New" font-size="16" text-anchor="start" fill="black">programul de lucru − pauzele −</text>
+  <text x="890" y="334" font-family="Courier New" font-size="16" text-anchor="start" fill="black">programările confirmate</text>
+
+  <line x1="794" y1="395" x2="560" y2="395" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="673" y="383" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">intervalele libere</text>
+
+  <line x1="544" y1="445" x2="310" y2="445" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="428" y="433" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">200 OK (sloturi)</text>
+
+  <line x1="294" y1="495" x2="96" y2="495" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="192" y="483" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">afișează intervalele</text>
+
+  <line x1="90" y1="550" x2="290" y2="550" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="192" y="538" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">alege ora și confirmă</text>
+
+  <line x1="306" y1="605" x2="1060" y2="605" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="683" y="593" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">POST /api/v1/appointments</text>
+
+  <line x1="1076" y1="655" x2="1325" y2="655" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="1200" y="643" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">createAppointment(cerere)</text>
+
+  <line x1="1329" y1="705" x2="810" y2="705" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="1000" y="693" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">intervalul mai este liber?</text>
+
+  <line x1="794" y1="755" x2="1325" y2="755" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="1000" y="743" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">da / nu</text>
+
+  <line x1="1341" y1="855" x2="1573" y2="855" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="1455" y="825" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">[interval liber]</text>
+  <text x="1455" y="845" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">save(CONFIRMED)</text>
+
+  <line x1="1577" y1="905" x2="1345" y2="905" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="1455" y="893" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">programarea</text>
+
+  <line x1="1329" y1="965" x2="1080" y2="965" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="1200" y="953" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">AppointmentResponse</text>
+
+  <line x1="1064" y1="1020" x2="310" y2="1020" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="683" y="1008" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">201 Created (JSON)</text>
+
+  <line x1="294" y1="1080" x2="96" y2="1080" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="192" y="1068" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">confirmarea programării</text>
+</svg>

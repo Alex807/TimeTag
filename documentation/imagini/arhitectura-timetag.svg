@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1264" height="1644" viewBox="128 10 1264 1644">
+  <defs>
+    <marker id="ah" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1,1 L12,6 L1,11 Z" fill="#33415f"/>
+    </marker>
+  </defs>
+
+  <rect x="128" y="10" width="1264" height="1644" fill="#f5f6fa"/>
+
+  <circle cx="700" cy="58" r="26" fill="#dfe5f0" stroke="#33415f" stroke-width="2.5"/>
+  <path d="M 652 122 Q 700 76 748 122" fill="none" stroke="#33415f" stroke-width="2.5"/>
+  <text x="700" y="154" font-family="Segoe UI, Arial, sans-serif" font-size="26.4" font-weight="bold" text-anchor="middle" fill="#1c2540">Utilizatorul (în browser)</text>
+
+  <line x1="630" y1="170" x2="630" y2="224" stroke="#33415f" stroke-width="2.5" marker-end="url(#ah)"/>
+  <text x="612" y="203" font-family="Segoe UI, Arial, sans-serif" font-size="20.9" text-anchor="end" fill="#47536f">interacțiune</text>
+  <line x1="770" y1="224" x2="770" y2="170" stroke="#33415f" stroke-width="2.5" marker-end="url(#ah)"/>
+  <text x="788" y="203" font-family="Segoe UI, Arial, sans-serif" font-size="20.9" text-anchor="start" fill="#47536f">interfața grafică</text>
+
+  <rect x="150" y="230" width="1100" height="430" rx="14" fill="#e8ecf5" stroke="#33415f" stroke-width="2.5"/>
+  <text x="700" y="272" font-family="Segoe UI, Arial, sans-serif" font-size="28.6" font-weight="bold" text-anchor="middle" fill="#1c2540">Frontend – aplicația React (SPA)</text>
+
+  <rect x="180" y="300" width="640" height="130" rx="10" fill="#ffffff" stroke="#33415f" stroke-width="1.5"/>
+  <text x="500" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="23.1" font-weight="bold" text-anchor="middle" fill="#1c2540">Pagini</text>
+  <text x="500" y="360" font-family="Segoe UI, Arial, sans-serif" font-size="19.8" text-anchor="middle" fill="#47536f">căutare · profil afacere · rezervare · programările mele</text>
+  <text x="500" y="388" font-family="Segoe UI, Arial, sans-serif" font-size="19.8" text-anchor="middle" fill="#47536f">panou proprietar · panou angajat · administrare</text>
+
+  <rect x="840" y="300" width="380" height="130" rx="10" fill="#ffffff" stroke="#33415f" stroke-width="1.5"/>
+  <text x="1030" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="23.1" font-weight="bold" text-anchor="middle" fill="#1c2540">Componente reutilizabile</text>
+  <text x="1030" y="360" font-family="Segoe UI, Arial, sans-serif" font-size="19.8" text-anchor="middle" fill="#47536f">formulare, carduri de afaceri,</text>
+  <text x="1030" y="388" font-family="Segoe UI, Arial, sans-serif" font-size="19.8" text-anchor="middle" fill="#47536f">caruselul galeriei de imagini</text>
+
+  <rect x="180" y="450" width="470" height="90" rx="10" fill="#ffffff" stroke="#33415f" stroke-width="1.5"/>
+  <text x="415" y="482" font-family="Segoe UI, Arial, sans-serif" font-size="23.1" font-weight="bold" text-anchor="middle" fill="#1c2540">Context global</text>
+  <text x="415" y="512" font-family="Segoe UI, Arial, sans-serif" font-size="19.8" text-anchor="middle" fill="#47536f">sesiunea Google, rolul curent, limba</text>
+
+  <rect x="680" y="450" width="540" height="90" rx="10" fill="#ffffff" stroke="#33415f" stroke-width="1.5"/>
+  <text x="950" y="482" font-family="Segoe UI, Arial, sans-serif" font-size="23.1" font-weight="bold" text-anchor="middle" fill="#1c2540">Internaționalizare (ro / en)</text>
+  <text x="950" y="512" font-family="Segoe UI, Arial, sans-serif" font-size="19.8" text-anchor="middle" fill="#47536f">toate textele interfeței, într-un singur fișier de traduceri</text>
+
+  <rect x="180" y="560" width="1040" height="70" rx="10" fill="#ffffff" stroke="#33415f" stroke-width="1.5"/>
+  <text x="700" y="603" font-family="Segoe UI, Arial, sans-serif" font-size="23.1" font-weight="bold" text-anchor="middle" fill="#1c2540">Stratul de comunicare cu serverul – apeluri REST prin Axios</text>
+
+  <line x1="640" y1="660" x2="640" y2="786" stroke="#33415f" stroke-width="2.5" marker-end="url(#ah)"/>
+  <text x="622" y="712" font-family="Segoe UI, Arial, sans-serif" font-size="20.9" text-anchor="end" fill="#47536f">cereri REST (JSON),</text>
+  <text x="622" y="738" font-family="Segoe UI, Arial, sans-serif" font-size="20.9" text-anchor="end" fill="#47536f">cu jetonul de identitate</text>
+  <line x1="770" y1="786" x2="770" y2="660" stroke="#33415f" stroke-width="2.5" marker-end="url(#ah)"/>
+  <text x="788" y="726" font-family="Segoe UI, Arial, sans-serif" font-size="20.9" text-anchor="start" fill="#47536f">răspunsuri JSON</text>
+
+  <rect x="150" y="790" width="1100" height="620" rx="14" fill="#e8ecf5" stroke="#33415f" stroke-width="2.5"/>
+  <text x="700" y="832" font-family="Segoe UI, Arial, sans-serif" font-size="28.6" font-weight="bold" text-anchor="middle" fill="#1c2540">Backend – serverul Spring Boot</text>
+
+  <rect x="180" y="860" width="1040" height="70" rx="10" fill="#ffffff" stroke="#33415f" stroke-width="1.5"/>
+  <text x="700" y="903" font-family="Segoe UI, Arial, sans-serif" font-size="23.1" font-weight="bold" text-anchor="middle" fill="#1c2540">Filtrul de securitate – validează jetonul Google și stabilește rolul</text>
+
+  <rect x="180" y="970" width="480" height="80" rx="10" fill="#ffffff" stroke="#33415f" stroke-width="1.5"/>
+  <text x="420" y="1002" font-family="Segoe UI, Arial, sans-serif" font-size="23.1" font-weight="bold" text-anchor="middle" fill="#1c2540">Controllere REST</text>
+  <text x="420" y="1032" font-family="Segoe UI, Arial, sans-serif" font-size="19.8" text-anchor="middle" fill="#47536f">primesc cererile și validează datele</text>
+
+  <line x1="420" y1="1050" x2="420" y2="1076" stroke="#33415f" stroke-width="2.5" marker-end="url(#ah)"/>
+
+  <rect x="180" y="1080" width="480" height="80" rx="10" fill="#ffffff" stroke="#33415f" stroke-width="1.5"/>
+  <text x="420" y="1112" font-family="Segoe UI, Arial, sans-serif" font-size="23.1" font-weight="bold" text-anchor="middle" fill="#1c2540">Servicii – logica afacerii</text>
+  <text x="420" y="1142" font-family="Segoe UI, Arial, sans-serif" font-size="19.8" text-anchor="middle" fill="#47536f">aplică regulile și verifică drepturile</text>
+
+  <line x1="420" y1="1160" x2="420" y2="1186" stroke="#33415f" stroke-width="2.5" marker-end="url(#ah)"/>
+
+  <rect x="180" y="1190" width="480" height="80" rx="10" fill="#ffffff" stroke="#33415f" stroke-width="1.5"/>
+  <text x="420" y="1222" font-family="Segoe UI, Arial, sans-serif" font-size="23.1" font-weight="bold" text-anchor="middle" fill="#1c2540">Repository – accesul la date (JPA)</text>
+  <text x="420" y="1252" font-family="Segoe UI, Arial, sans-serif" font-size="19.8" text-anchor="middle" fill="#47536f">citește și scrie în baza de date</text>
+
+  <rect x="700" y="970" width="520" height="300" rx="10" fill="#ffffff" stroke="#33415f" stroke-width="1.5"/>
+  <text x="960" y="1002" font-family="Segoe UI, Arial, sans-serif" font-size="23.1" font-weight="bold" text-anchor="middle" fill="#1c2540">Module pe funcționalități</text>
+  <text x="960" y="1035" font-family="Segoe UI, Arial, sans-serif" font-size="20.9" text-anchor="middle" fill="#47536f">conturi și roluri · afaceri și galeria de imagini</text>
+  <text x="960" y="1065" font-family="Segoe UI, Arial, sans-serif" font-size="20.9" text-anchor="middle" fill="#47536f">servicii oferite · programări și reamintiri</text>
+  <text x="960" y="1095" font-family="Segoe UI, Arial, sans-serif" font-size="20.9" text-anchor="middle" fill="#47536f">disponibilitate și pauze · înrolarea angajaților</text>
+  <text x="960" y="1125" font-family="Segoe UI, Arial, sans-serif" font-size="20.9" text-anchor="middle" fill="#47536f">recenzii · verificarea telefonului</text>
+  <text x="960" y="1155" font-family="Segoe UI, Arial, sans-serif" font-size="20.9" text-anchor="middle" fill="#47536f">e-mail · localități și geocodare · administrare</text>
+  <text x="960" y="1215" font-family="Segoe UI, Arial, sans-serif" font-size="19.8" font-style="italic" text-anchor="middle" fill="#47536f">fiecare modul urmează aceleași trei straturi:</text>
+  <text x="960" y="1243" font-family="Segoe UI, Arial, sans-serif" font-size="19.8" font-style="italic" text-anchor="middle" fill="#47536f">controller – service – repository</text>
+
+  <text x="700" y="1345" font-family="Segoe UI, Arial, sans-serif" font-size="20.9" font-style="italic" text-anchor="middle" fill="#47536f">serverul comunică cu baza de date și cu serviciile externe de mai jos</text>
+
+  <line x1="280" y1="1410" x2="280" y2="1483" stroke="#33415f" stroke-width="2.5" marker-end="url(#ah)"/>
+  <text x="298" y="1452" font-family="Segoe UI, Arial, sans-serif" font-size="20.9" text-anchor="start" fill="#47536f">SQL</text>
+  <line x1="470" y1="1410" x2="470" y2="1493" stroke="#33415f" stroke-width="2.5" marker-end="url(#ah)"/>
+  <line x1="660" y1="1410" x2="660" y2="1493" stroke="#33415f" stroke-width="2.5" marker-end="url(#ah)"/>
+  <line x1="850" y1="1410" x2="850" y2="1493" stroke="#33415f" stroke-width="2.5" marker-end="url(#ah)"/>
+  <line x1="1040" y1="1410" x2="1040" y2="1493" stroke="#33415f" stroke-width="2.5" marker-end="url(#ah)"/>
+  <line x1="1230" y1="1410" x2="1230" y2="1493" stroke="#33415f" stroke-width="2.5" marker-end="url(#ah)"/>
+
+  <path d="M 1250 460 L 1330 460 L 1330 1450" fill="none" stroke="#33415f" stroke-width="2.5" stroke-dasharray="10,7"/>
+  <line x1="1330" y1="1450" x2="1270" y2="1496" stroke="#33415f" stroke-width="2.5" stroke-dasharray="10,7" marker-end="url(#ah)"/>
+  <text transform="rotate(90 1352 900)" x="1352" y="900" font-family="Segoe UI, Arial, sans-serif" font-size="20.9" text-anchor="middle" fill="#47536f">autentificare – obținerea jetonului de identitate</text>
+
+  <ellipse cx="280" cy="1517" rx="90" ry="18" fill="#dfe5f0" stroke="#33415f" stroke-width="2"/>
+  <path d="M 190 1517 L 190 1615 A 90 18 0 0 0 370 1615 L 370 1517" fill="#dfe5f0" stroke="#33415f" stroke-width="2"/>
+  <ellipse cx="280" cy="1517" rx="90" ry="18" fill="#dfe5f0" stroke="#33415f" stroke-width="2"/>
+  <text x="280" y="1578" font-family="Segoe UI, Arial, sans-serif" font-size="23.1" font-weight="bold" text-anchor="middle" fill="#1c2540">Baza de date</text>
+  <text x="280" y="1606" font-family="Segoe UI, Arial, sans-serif" font-size="19.8" text-anchor="middle" fill="#47536f">PostgreSQL</text>
+
+  <rect x="385" y="1500" width="170" height="110" rx="10" fill="#e8ecf5" stroke="#33415f" stroke-width="2"/>
+  <text x="470" y="1545" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#1c2540">Cloudinary</text>
+  <text x="470" y="1578" font-family="Segoe UI, Arial, sans-serif" font-size="18.7" text-anchor="middle" fill="#47536f">stocarea imaginilor</text>
+
+  <rect x="575" y="1500" width="170" height="110" rx="10" fill="#e8ecf5" stroke="#33415f" stroke-width="2"/>
+  <text x="660" y="1545" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#1c2540">SMTP (Gmail)</text>
+  <text x="660" y="1578" font-family="Segoe UI, Arial, sans-serif" font-size="18.7" text-anchor="middle" fill="#47536f">trimitere e-mailuri</text>
+
+  <rect x="765" y="1500" width="170" height="110" rx="10" fill="#e8ecf5" stroke="#33415f" stroke-width="2"/>
+  <text x="850" y="1545" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#1c2540">Twilio</text>
+  <text x="850" y="1578" font-family="Segoe UI, Arial, sans-serif" font-size="18.7" text-anchor="middle" fill="#47536f">SMS de verificare</text>
+
+  <rect x="955" y="1500" width="170" height="110" rx="10" fill="#e8ecf5" stroke="#33415f" stroke-width="2"/>
+  <text x="1040" y="1530" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#1c2540">Nominatim</text>
+  <text x="1040" y="1555" font-family="Segoe UI, Arial, sans-serif" font-size="18.7" text-anchor="middle" fill="#47536f">(OpenStreetMap)</text>
+  <text x="1040" y="1580" font-family="Segoe UI, Arial, sans-serif" font-size="18.7" text-anchor="middle" fill="#47536f">geocodarea</text>
+  <text x="1040" y="1605" font-family="Segoe UI, Arial, sans-serif" font-size="18.7" text-anchor="middle" fill="#47536f">adreselor</text>
+
+  <rect x="1145" y="1500" width="170" height="110" rx="10" fill="#e8ecf5" stroke="#33415f" stroke-width="2"/>
+  <text x="1230" y="1538" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#1c2540">Google</text>
+  <text x="1230" y="1562" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#1c2540">Identity</text>
+  <text x="1230" y="1590" font-family="Segoe UI, Arial, sans-serif" font-size="18.7" text-anchor="middle" fill="#47536f">validarea jetonului</text>
+</svg>

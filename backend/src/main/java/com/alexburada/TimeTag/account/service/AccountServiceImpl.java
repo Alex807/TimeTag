@@ -37,9 +37,6 @@ public class AccountServiceImpl implements AccountService {
 
         account.setRole(resolveRole(email));
 
-        // Seed the display name from Google only when we don't already have one — never overwrites a
-        // value the user has edited. The avatar is seeded on creation only, so a later "remove photo"
-        // stays removed (we don't resurrect it from Google on the next login).
         if (isBlank(account.getFirstName()) && !isBlank(firstName)) account.setFirstName(firstName.trim());
         if (isBlank(account.getLastName()) && !isBlank(lastName)) account.setLastName(lastName.trim());
         if (isNew && !isBlank(picture)) account.setImageUrl(picture.trim());

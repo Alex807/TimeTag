@@ -1,10 +1,638 @@
 \chapter{Aplicație}\label{cap:aplicatie}
 \thispagestyle{pagestyle}
 
-\section{Specificarea aplicației}
+\section{Specificarea aplicației}\label{sec:specificare}
 
-\section{Prezentarea de ansamblu a arhitecturii}
+TimeTag este o aplicație web de programări prin care afacerile din domeniul serviciilor
+își pot publica oferta, iar clienții pot căuta un serviciu și își pot rezerva singuri un
+interval liber, direct din browser. Sistemul distinge patru roluri: clientul, proprietarul
+unei afaceri, angajatul și administratorul platformei. Rolul nu este ales manual la
+înregistrare, ci este derivat din date la fiecare autentificare: proprietarul unei afaceri
+active primește rolul de proprietar, un angajat activ pe cel de angajat, conturile aflate
+pe lista de administratori a serverului devin administratori, iar toți ceilalți utilizatori
+sunt considerați clienți. Pentru a arăta concret ce poate face fiecare rol, secțiunea
+pornește de la scenariul de referință introdus în \cref{sec:scenariu_referinta} și îl
+urmărește din perspectiva fiecărui actor, apoi sintetizează cazurile de utilizare în
+\cref{diagram:usecase} și le discută pe rând.
 
-\section{Prezentarea subsistemelor}
+\subsection{Scenarii de utilizare}\label{sec:scenarii_utilizare}
 
-\section{Interfața cu utilizatorul}
+\paragraph{Perspectiva clientei.} Ioana vrea să se tundă sâmbătă și nu are timp să sune
+la salon în timpul programului. Deschide TimeTag și, fără să aibă nevoie de cont,
+completează căutarea de pe prima pagină: serviciul dorit, localitatea și data. Primește
+lista afacerilor care oferă serviciul căutat și sunt deschise în ziua respectivă, iar dacă
+în orașul ei nu se găsește niciun rezultat, căutarea se lărgește automat la localitățile
+din același județ. Din listă deschide profilul salonului \enquote{Eleganza}, unde vede
+galeria de imagini, serviciile cu prețuri și durate, echipa și recenziile lăsate de alte
+cliente. Alege serviciul de tuns și angajata preferată, iar aplicația îi arată intervalele
+încă libere din ziua aleasă. Pentru a confirma programarea se autentifică cu contul
+Google, iar pentru că este prima ei programare, i se cere să își verifice numărul de
+telefon printr-un cod primit prin SMS. După confirmare, programarea apare în pagina
+programărilor proprii, de unde o poate anula sau reprograma, iar după ce vizita a avut
+loc poate lăsa o recenzie.
+
+\paragraph{Perspectiva proprietarei.} Maria, proprietara salonului, se autentifică cu
+contul Google și completează formularul de înscriere a afacerii: numele și descrierea
+salonului, localitatea aleasă din nomenclatorul de localități, datele de contact, sigla și
+până la zece imagini de prezentare pentru galerie. Odată înscrisă afacerea, contul ei
+primește rolul de proprietar. Își definește apoi serviciile, fiecare cu denumire,
+categorie, durată și preț, și stabilește care angajate le pot presta. Pentru a-și aduce
+echipa în aplicație generează câte un token de invitație, iar când angajatele își depun
+cererile de înrolare, le aprobă din panoul de administrare al salonului și le setează
+fiecăreia programul de lucru. De aici încolo poate urmări calendarul fiecărei angajate,
+poate reprograma o vizită atunci când o clientă sună să mute ora și poate răspunde
+public la recenziile primite.
+
+\paragraph{Perspectiva angajatei.} Andreea, una dintre cele trei angajate ale salonului,
+primește de la Maria token-ul de invitație. Se autentifică cu contul Google, introduce
+token-ul și își trimite cererea de înrolare; după ce Maria o aprobă, contul ei primește
+rolul de angajat. Din panoul propriu își vede programările -- cine vine, la ce oră și
+pentru ce serviciu --, își consultă programul de lucru stabilit de Maria și își poate
+adăuga pauze, care blochează intervalele respective la rezervare. Înaintea unei programări
+confirmate poate trimite clientei o reamintire prin e-mail; mesajul este expediat de
+sistem, dar poartă numele Andreei și are adresa ei setată pentru răspuns, astfel încât
+clienta îi poate scrie direct.
+
+\paragraph{Perspectiva administratorului.} Rolul de administrator este rezervat
+conturilor aflate pe o listă definită în configurarea serverului, iar un astfel de cont
+primește drepturi depline la autentificare. Administratorul urmărește starea platformei
+printr-un set de statistici -- numărul de conturi pe fiecare rol, numărul de afaceri
+active, distribuția programărilor pe stări, numărul de servicii și de recenzii -- și
+gestionează datele întregului sistem, cu acces nelimitat asupra lor, inclusiv cu
+posibilitatea de a le șterge complet.
+
+\subsection{Diagrama cazurilor de utilizare}\label{sec:diagrama_usecase}
+
+\Cref{diagram:usecase} sintetizează scenariile de mai sus sub forma diagramei UML a
+cazurilor de utilizare. Cei patru actori reprezintă roluri, nu persoane: același cont
+Google poate fi într-o zi client și, după înscrierea unei afaceri, proprietar. Căutarea
+serviciilor și vizualizarea profilului unei afaceri sunt publice, accesibile și
+vizitatorilor neautentificați; toate celelalte operații presupun autentificarea cu contul
+Google. Pentru lizibilitate, relația 'include' către autentificare este figurată doar
+pentru cazul de utilizare principal al fiecărui rol, nu pentru fiecare caz în parte.
+Relațiile 'extend' marchează comportamente condiționate: verificarea numărului de telefon
+apare doar atunci când clientul nu are încă un număr confirmat, anularea sau
+reprogramarea pornesc din lista programărilor proprii, iar reamintirea prin e-mail se
+trimite din lista programărilor angajatului. Conform convenției UML, cazurile de
+utilizare care extind un caz de bază nu sunt legate direct de actor.
+
+\begin{diagram}[H]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/usecase-timetag.png}
+	\caption{Diagrama cazurilor de utilizare ale sistemului TimeTag}
+	\label{diagram:usecase}
+\end{diagram}
+
+\subsection{Cazurile de utilizare principale}\label{sec:cazuri_utilizare}
+
+Cazurile de utilizare din \cref{diagram:usecase} sunt discutate pe scurt în continuare,
+în ordinea în care apar în fluxul obișnuit al aplicației.
+
+\paragraph{Autentificarea cu contul Google.} Aplicația nu gestionează parole proprii:
+utilizatorul apasă butonul de conectare, își alege contul Google, iar aplicația primește
+un jeton de identitate pe care serverul îl validează la fiecare cerere. La prima
+autentificare, contul este creat automat în baza de date, iar la fiecare autentificare
+ulterioară rolul este recalculat după regulile descrise la începutul secțiunii. Condiția
+de intrare este existența unui cont Google valid, iar la ieșire utilizatorul are o
+sesiune autentificată și un rol atribuit, în funcție de care interfața îi arată doar
+paginile relevante.
+
+\paragraph{Căutarea serviciilor după localitate și dată.} Cazul de utilizare este public
+și pornește de pe prima pagină a aplicației. Clientul poate combina mai multe criterii:
+un text liber căutat în denumirile serviciilor, o categorie, localitatea și, opțional, o
+dată însoțită de un interval orar. Rezultatele sunt afacerile care oferă servicii active
+potrivite criteriilor și al căror program de lucru se suprapune cu fereastra de timp
+cerută. Căutarea încearcă mai întâi potrivirea exactă pe localitate, iar dacă aceasta nu
+întoarce niciun rezultat, se extinde la localitățile din același județ, astfel încât
+clientul să primească alternative apropiate în loc de o listă goală.
+
+\paragraph{Vizualizarea profilului unei afaceri.} Tot fără autentificare, clientul poate
+deschide pagina dedicată unei afaceri, care adună într-un singur loc informațiile
+relevante pentru decizia de rezervare: descrierea și datele de contact, sigla, galeria de
+imagini, lista serviciilor cu durate și prețuri, echipa de profesioniști și recenziile
+primite, împreună cu nota medie. Din această pagină pornește fluxul de rezervare: fiecare
+serviciu are un buton de programare care duce clientul direct în pasul de alegere a
+profesionistului și a intervalului.
+
+\paragraph{Crearea unei programări.} Clientul alege serviciul, profesionistul și ziua
+dorită, iar aplicația calculează intervalele încă disponibile pe baza programului de
+lucru al angajatului, din care scade pauzele definite și programările deja confirmate.
+Operația necesită autentificare, iar la salvare serverul reverifică disponibilitatea
+intervalului și respinge cererea dacă între timp altcineva a ocupat locul sau dacă
+clientul are deja o programare confirmată care se suprapune. Programarea nou-creată
+primește starea \enquote{confirmată} și devine vizibilă atât clientului, cât și
+angajatului și proprietarului.
+
+\paragraph{Verificarea numărului de telefon.} Cazul de utilizare extinde crearea unei
+programări și apare doar atunci când clientul sau angajatul nu are încă un număr de
+telefon confirmat; proprietarii sunt scutiți de acest pas. Utilizatorul își introduce
+numărul, primește prin SMS un cod de confirmare și îl introduce în aplicație. Odată
+confirmat, numărul rămâne asociat contului și pasul nu se mai repetă la programările
+următoare. Verificarea există pentru ca afacerea să aibă un mijloc real de contact al
+clientului în cazul unei probleme cu programarea.
+
+\paragraph{Gestionarea programărilor proprii.} Clientul își vede toate programările,
+viitoare și trecute, cu detaliile fiecăreia: serviciul, profesionistul, data și starea.
+O programare confirmată poate fi anulată, ceea ce eliberează automat intervalul pentru
+alți clienți, sau reprogramată într-un alt interval liber al aceluiași profesionist.
+Programările al căror interval a trecut sunt marcate automat de sistem ca finalizate,
+fără vreo intervenție manuală, iar din acel moment clientul nu le mai poate modifica,
+dar poate lăsa o recenzie.
+
+\paragraph{Recenziile și răspunsurile la recenzii.} După ce o programare a fost
+finalizată, clientul îi poate acorda o notă de la 1 la 5 și un comentariu, pe care le
+poate modifica sau șterge ulterior. Recenziile sunt afișate public pe profilul afacerii,
+împreună cu nota medie generală și cu media fiecărui profesionist în parte, astfel încât
+clienții noi să își poată alege angajatul în cunoștință de cauză. Proprietarul poate
+publica un răspuns la fiecare recenzie, vizibil sub aceasta, și îl poate retrage oricând;
+mecanismul îi oferă un drept la replică și poate interveni cu un comentariu propriu.
+
+\paragraph{Înscrierea afacerii.} Orice utilizator autentificat își poate înscrie o
+afacere completând un formular cu numele, descrierea, localitatea -- aleasă dintr-un
+nomenclator al localităților din România -- și datele de contact. Tot aici încarcă sigla
+și până la zece imagini de prezentare, stocate în serviciul extern Cloudinary, care
+formează galeria afișată pe profilul public. La finalizarea înscrierii, contul primește
+rolul de proprietar, iar afacerea devine imediat vizibilă în căutare, urmând ca
+proprietarul să își definească serviciile și echipa.
+
+\paragraph{Actualizarea profilului și a galeriei afacerii.} Proprietarul poate modifica
+oricând datele afacerii: descrierea, datele de contact, sigla sau imaginile din galerie,
+cu aceeași limită de zece imagini. Imaginile eliminate sunt șterse și din Cloudinary,
+pentru a nu acumula fișiere orfane. Tot de aici proprietarul își poate închide afacerea;
+ea nu mai apare în căutări, iar rolul contului redevine cel de client la următoarea
+autentificare, datele istorice rămânând însă păstrate în sistem.
+
+\paragraph{Gestionarea serviciilor oferite.} Proprietarul își administrează catalogul de
+servicii: adaugă servicii noi cu denumire, categorie, durată și preț, le modifică sau le
+retrage pe cele care nu se mai oferă. Pentru fiecare serviciu stabilește care angajați îl
+pot presta, iar această asignare este cea care determină ce profesioniști îi sunt
+propuși clientului la rezervare și pentru cine se calculează intervalele libere. Un
+serviciu fără niciun angajat asignat rămâne vizibil pe profil, dar nu poate fi rezervat.
+
+\paragraph{Gestionarea angajaților și înrolarea acestora.} Înrolarea are două capete:
+proprietarul generează un token de invitație pe care i-l transmite angajatului, iar
+angajatul, autentificat cu contul Google, își depune cererea de înrolare pe baza
+token-ului. Cererile ajung în lista de așteptare a afacerii, unde proprietarul le poate
+aproba sau respinge, individual sau în bloc, iar angajatul este anunțat prin e-mail de
+decizie. După aprobare, proprietarul îi definește angajatului programul de lucru
+săptămânal, îi poate actualiza descrierea în cadrul afacerii sau îl poate elimina
+din echipă atunci când colaborarea încetează.
+
+\paragraph{Consultarea calendarului angajaților.} Proprietarul poate deschide calendarul
+oricărui angajat al afacerii și vede programările acestuia pe zile, cu clientul,
+serviciul și intervalul fiecăreia. Din același calendar poate reprograma o vizită într-un
+alt interval liber, situație frecventă atunci când clienții cer telefonic mutarea orei
+sau când programul angajatului se schimbă. Regulile de disponibilitate rămân aceleași ca
+la rezervarea făcută de client, astfel încât nici proprietarul să nu poată crea
+suprapuneri.
+
+\paragraph{Panoul angajatului.} Un angajat poate fi membru al uneia sau mai multor
+afaceri, iar panoul propriu îi arată, pentru fiecare, programările din ziua sau perioada
+selectată și programul de lucru stabilit de proprietar. Singura parte a programului pe
+care și-o administrează singur sunt pauzele: își poate adăuga sau șterge intervale de
+indisponibilitate, care sunt scăzute din intervalele oferite clienților la rezervare.
+Panoul este gândit ca un instrument de lucru zilnic, nu de administrare, așa că restul
+datelor afacerii îi sunt doar vizibile, nu editabile.
+
+\paragraph{Trimiterea reamintirilor prin e-mail.} Pentru o programare confirmată și încă
+viitoare, angajatul poate trimite clientului, cu un singur buton, un e-mail de reamintire
+cu detaliile vizitei. Mesajul este expediat de pe adresa aplicației, dar poartă numele
+angajatului ca expeditor afișat și adresa lui personală ca adresă de răspuns, astfel
+încât clientul care răspunde ajunge direct la omul cu care are programarea. Sistemul
+reține momentul trimiterii și îl afișează în panou, ca angajatul să vadă dintr-o privire
+căror clienți le-a scris deja.
+
+\paragraph{Administrarea sistemului.} Administratorul dispune de o pagină de ansamblu cu
+statisticile platformei: numărul total de conturi și împărțirea lor pe roluri, numărul de
+afaceri înregistrate și câte dintre ele sunt active, distribuția programărilor pe stări,
+numărul de servicii din cataloage și numărul de recenzii. Pe lângă monitorizare,
+administratorul gestionează datele întregului sistem, cu acces nelimitat asupra lor,
+inclusiv cu posibilitatea de a le șterge complet -- o operație destructivă, rezervată
+exclusiv acestui rol și protejată de verificarea rolului pe server.
+
+\section{Prezentarea de ansamblu a arhitecturii}\label{sec:arhitectura}
+
+TimeTag urmează arhitectura client-server descrisă în \cref{sec:tehnologii_folosite} și
+este alcătuită din două blocuri mari care rulează separat: aplicația de frontend, executată
+în browserul utilizatorului, și serverul de backend, care păstrează datele și aplică
+regulile afacerii. Cele două comunică exclusiv prin cereri REST cu date în format JSON,
+astfel încât fiecare bloc poate fi dezvoltat și testat independent. \Cref{diagram:arhitectura}
+prezintă schema bloc a sistemului, împreună cu serviciile externe pe care se sprijină.
+
+\begin{diagram}[H]
+	\centering
+	\includegraphics[width=0.92\textwidth]{imagini/arhitectura-timetag.png}
+	\caption{Schema bloc a arhitecturii sistemului TimeTag}
+	\label{diagram:arhitectura}
+\end{diagram}
+
+Primul bloc, frontendul, este o aplicație de tip \textit{single-page application} scrisă
+în React și construită cu Vite. În interiorul ei se disting câteva subblocuri cu roluri
+clare. Paginile corespund fluxurilor principale ale aplicației -- căutarea, profilul unei
+afaceri, rezervarea, programările proprii, panoul proprietarului, panoul angajatului și
+pagina de administrare -- iar rutarea între ele se face în browser, fără reîncărcarea
+paginii. Componentele reutilizabile adună elementele de interfață folosite în mai multe
+locuri, cum sunt formularele, cardurile de afaceri din rezultatele căutării sau caruselul
+prin care se răsfoiește galeria de imagini. Contextul global păstrează starea comună
+întregii aplicații: sesiunea Google a utilizatorului, rolul primit de la server și limba
+aleasă. Partea de internaționalizare ține toate textele interfeței într-un singur fișier
+de traduceri, cu variante în română și engleză, astfel încât schimbarea limbii se reflectă
+imediat în toată aplicația. La bază, stratul de comunicare construiește apelurile REST
+către server prin biblioteca Axios și atașează automat jetonul de identitate fiecărei
+cereri care are nevoie de autentificare.
+
+Al doilea bloc, backendul, este un server Spring Boot care expune API-ul REST consumat de
+frontend. Prima componentă întâlnită de orice cerere este filtrul de securitate, care
+validează jetonul Google, identifică utilizatorul și îi stabilește rolul; abia apoi
+cererea ajunge la restul aplicației. Codul serverului este organizat pe module de
+funcționalități -- conturi și roluri, afaceri și galeria de imagini, servicii oferite,
+programări și reamintiri, disponibilitate și pauze, înrolarea angajaților, recenzii,
+verificarea telefonului, e-mail, localități și geocodare, administrare -- iar fiecare
+modul urmează aceeași structură internă pe trei straturi, prezentată în
+\cref{sec:tehnologii_folosite}: controllerul REST primește cererea și validează datele de
+intrare, serviciul aplică regulile afacerii și verifică drepturile, iar stratul repository
+citește și scrie datele prin JPA. Persistența este asigurată de o bază de date PostgreSQL.
+
+Pe lângă baza de date, serverul se sprijină pe câteva servicii externe, fiecare cu un rol
+bine delimitat. Cloudinary stochează imaginile încărcate în aplicație: sigla și galeria
+fiecărei afaceri, respectiv imaginea de profil a utilizatorilor. Contul SMTP de Gmail este
+folosit pentru e-mailurile trimise de sistem, de la deciziile de înrolare până la
+reamintirile expediate de angajați. Twilio livrează codurile SMS pentru verificarea
+numărului de telefon, iar Nominatim, geocoderul liber al proiectului OpenStreetMap,
+transformă adresa unei afaceri în coordonate geografice la înscriere. Serviciul Google
+Identity este singurul cu care interacționează ambele blocuri: frontendul obține de la el
+jetonul de identitate la autentificare, iar backendul îl validează la fiecare cerere.
+Subsistemele importante ale aplicației sunt prezentate în detaliu în secțiunea următoare.
+
+\section{Prezentarea subsistemelor}\label{sec:subsisteme}
+
+Modulele backend-ului enumerate în \cref{diagram:arhitectura} pot fi grupate în patru
+subsisteme mai mari, prezentate pe rând în această secțiune: conturile și securitatea,
+afacerile și angajații, căutarea și descoperirea serviciilor, respectiv programările și notificările.
+Fiecare subsistem este descris prin diagrama sa de clase și prin una sau două diagrame de
+secvență care urmăresc scenariul cel mai reprezentativ. Pentru lizibilitate, diagramele de
+clase rețin doar clasele definitorii, cu atributele și operațiile esențiale; clasele DTO
+folosite la transportul datelor și clasele de configurare au fost omise.
+
+\subsection{Subsistemul de conturi și securitate}\label{sec:subsistem_conturi}
+
+Subsistemul de conturi răspunde de identitatea utilizatorilor și cuprinde trei părți care
+lucrează împreună: validarea jetonului Google, gestiunea contului cu rolul său și
+verificarea numărului de telefon. Prima parte este formată din clasele
+\texttt{GoogleTokenAuthFilter} și \texttt{GoogleTokenVerifier}: filtrul citește antetul
+de autorizare al fiecărei cereri HTTP, iar verificatorul validează criptografic jetonul
+și produce un obiect \texttt{AuthenticatedUser}, cu adresa de e-mail, numele și imaginea
+de profil extrase din jeton. Acest obiect devine identitatea de încredere a cererii, așa
+că niciun controller nu primește identitatea clientului ca simplu parametru, ci o ia
+întotdeauna din contextul de securitate.
+
+A doua parte gravitează în jurul entității \texttt{UserAccount}, care păstrează adresa de
+e-mail drept cheie unică a contului, rolul curent, numărul de telefon cu starea lui de
+verificare și câmpurile de profil. Interfața \texttt{AccountService}, implementată de
+\texttt{AccountServiceImpl}, expune operația centrală \texttt{resolveAccount}: la fiecare
+autentificare, contul este căutat după e-mail, este creat automat dacă nu există, iar
+rolul este recalculat după ierarhia administrator, proprietar, angajat, client. Regula de
+derivare ține cont doar de înregistrările active, astfel încât un proprietar care își
+închide afacerea redevine client fără nicio intervenție manuală.
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/ch3-determine-role.png}
+	\caption{Determinarea rolului unui cont la autentificare, în \texttt{AccountServiceImpl}}
+	\label{code:determine-role}
+\end{code}
+
+A treia parte, verificarea telefonului, folosește entitatea
+\texttt{PhoneVerificationCode}, în care codul trimis este păstrat doar sub formă de
+rezumat criptografic, împreună cu termenul de expirare și numărul de încercări permise.
+Trimiterea efectivă a SMS-ului trece prin interfața \texttt{SmsSender}, cu două
+implementări interschimbabile alese prin configurare: \texttt{TwilioSmsSender}, care
+livrează mesaje reale prin serviciul Twilio, și \texttt{LogSmsSender}, care doar scrie
+codul în jurnalul aplicației și permite testarea întregului flux fără costuri. Structura
+subsistemului este redată în \cref{diagram:clase-conturi}.
+
+\begin{diagram}[H]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/clase-conturi.png}
+	\caption{Diagrama de clase a subsistemului de conturi și securitate}
+	\label{diagram:clase-conturi}
+\end{diagram}
+
+Scenariul reprezentativ al subsistemului este autentificarea, urmărită în
+\cref{diagram:secv-autentificare}. Frontendul obține jetonul de identitate de la Google
+și îl trimite serverului împreună cu cererea de rezolvare a contului. Filtrul de
+securitate verifică jetonul și lasă cererea, acum autentificată, să ajungă la
+\texttt{AccountController}, care deleagă serviciului operația \texttt{resolveAccount}.
+Serviciul caută contul după e-mail, îl creează dacă nu există, își recalculează rolul
+prin \texttt{determineRole} și întoarce frontendului rolul împreună cu starea verificării
+telefonului, pe baza cărora interfața afișează paginile potrivite rolului.
+
+\begin{diagram}[H]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/secventa-autentificare.png}
+	\caption{Diagrama de secvență pentru autentificare și stabilirea rolului}
+	\label{diagram:secv-autentificare}
+\end{diagram}
+
+\subsection{Subsistemul de afaceri și angajați}\label{sec:subsistem_afaceri}
+
+Al doilea subsistem acoperă ciclul de viață al unei afaceri și aducerea echipei ei în
+aplicație. Din acest punct înainte, diagramele de clase arată doar interfețele
+serviciilor; implementarea fiecăreia urmează același model interfață--implementare
+prezentat la subsistemul de conturi și a fost omisă pentru lizibilitate. Nucleul este
+entitatea \texttt{Business}, care păstrează datele de prezentare ale afacerii -- nume,
+categorie, descriere, date de contact --, adresa fizică împreună cu coordonatele
+geografice obținute la înscriere și cele două tipuri de imagini: sigla și galeria.
+Galeria este o listă ordonată de adrese Cloudinary, limitată la zece imagini și stocată
+într-un tabel asociat cu o coloană explicită de poziție, astfel încât ordinea aleasă de
+proprietar la încărcare este exact ordinea afișată în carusel.
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/ch3-inscriere-galerie.png}
+	\caption{Salvarea siglei și a galeriei de imagini la înscrierea afacerii}
+	\label{code:inscriere-galerie}
+\end{code}
+
+Operațiile asupra afacerii trec prin interfața \texttt{BusinessService}: înscrierea
+validează datele, cere serviciului \texttt{GeocodingService} coordonatele adresei și
+salvează entitatea; actualizarea verifică mai întâi că solicitantul este chiar
+proprietarul; iar ștergerea este una logică, afacerea fiind doar dezactivată, pentru ca
+programările și recenziile istorice să rămână consistente. Încărcarea imaginilor este
+separată de restul fluxului: frontendul trimite fișierele către
+\texttt{CloudinaryController}, primește înapoi adresele publice generate de Cloudinary și
+abia apoi trimite cererea de înscriere sau de actualizare, cu adresele deja incluse.
+Astfel serverul nu păstrează niciodată fișiere pe disc, iar formularul poate afișa
+imaginile imediat după încărcare.
+
+Partea de înrolare a angajaților este construită în jurul a trei entități.
+\texttt{RegistrationToken} este invitația emisă de proprietar, cu un număr maxim de
+utilizări și posibilitatea de a fi dezactivată oricând. Pe baza ei, angajatul își depune
+cererea, materializată în \texttt{PendingEmployeeRegistration}, care trece prin stările
+din \texttt{RegistrationStatus}: în așteptare, aprobată sau respinsă. La aprobare se
+creează înregistrarea \texttt{Employee}, membrul propriu-zis al echipei, iar
+\texttt{EmailNotificationService} anunță angajatul prin e-mail despre decizie; aprobarea
+și respingerea există și în variantă în bloc, pentru proprietarii cu mai multe cereri
+acumulate. Structura completă a subsistemului este redată în \cref{diagram:clase-afaceri}.
+
+\begin{diagram}[H]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/clase-afaceri.png}
+	\caption{Diagrama de clase a subsistemului de afaceri și angajați}
+	\label{diagram:clase-afaceri}
+\end{diagram}
+
+Scenariul reprezentativ, urmărit în \cref{diagram:secv-inscriere}, este înscrierea unei
+afaceri cu siglă și galerie. Frontendul încarcă mai întâi sigla și apoi imaginile
+galeriei prin \texttt{CloudinaryController}, primind pentru fiecare adresa publică din
+Cloudinary. Cu aceste adrese completate, trimite cererea de înscriere către
+\texttt{BusinessController}, iar \texttt{BusinessService} geocodează adresa prin
+Nominatim, salvează afacerea și întoarce răspunsul; la următoarea rezolvare a contului,
+proprietarul primește rolul corespunzător.
+
+\begin{diagram}[H]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/secventa-inscriere.png}
+	\caption{Diagrama de secvență pentru înscrierea unei afaceri cu siglă și galerie}
+	\label{diagram:secv-inscriere}
+\end{diagram}
+
+\subsection{Subsistemul de căutare și descoperire a serviciilor}\label{sec:subsistem_cautare}
+
+Al treilea subsistem face legătura dintre oferta afacerilor și clienții care caută un
+serviciu. El are două fețe care împart aceeași interfață \texttt{OfferingService}:
+partea de administrare, prin \texttt{ServiceController}, unde proprietarul își definește
+serviciile și asignează angajații care le pot presta, și partea publică, prin
+\texttt{CatalogController}, unde vizitatorii caută și răsfoiesc oferta fără să fie
+autentificați. Entitatea centrală este \texttt{Service}, cu denumirea, categoria, durata
+în minute, prețul și starea de activare, iar legătura dintre un serviciu și angajații
+care îl pot presta este entitatea de asociere \texttt{EmployeeService}; această asignare
+determină ce profesioniști îi sunt propuși clientului la rezervare. Categoriile din
+enumerarea \texttt{ServiceCategory} acoperă intenționat un spectru larg -- de la
+frumusețe și sănătate până la servicii pentru animale sau auto -- pentru că aplicația
+este gândită ca o platformă generală de programări, nu una limitată la un singur domeniu.
+
+Partea de localități nu folosește baza de date: la pornirea serverului,
+\texttt{LocationService} încarcă în memorie nomenclatorul localităților din România
+dintr-un fișier derivat din setul de date GeoNames, cu numele, județul și populația
+fiecărei localități. Căutarea în nomenclator este insensibilă la diacritice, astfel încât
+\enquote{Timișoara} și \enquote{Timisoara} dau același rezultat, iar operația
+\texttt{countyOf} întoarce județul unei localități -- cheia mecanismului de lărgire a
+căutării. Când căutarea într-o localitate nu întoarce niciun rezultat, serviciul de
+ofertă extinde automat interogarea la toate localitățile din același județ și îi
+semnalează frontendului că lista a fost lărgită, ca acesta să îi poată explica clientului
+de ce vede afaceri din localitățile învecinate.
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/ch3-cautare-servicii.png}
+	\caption{Căutarea serviciilor cu extinderea la nivel de județ, în \texttt{OfferingServiceImpl}}
+	\label{code:cautare-servicii}
+\end{code}
+
+Structura subsistemului este redată în \cref{diagram:clase-cautare}, iar
+\cref{diagram:secv-cautare} urmărește scenariul reprezentativ: clientul completează
+criteriile pe prima pagină, frontendul interoghează punctul public de căutare, iar
+\texttt{OfferingService} caută mai întâi serviciile din localitatea cerută. Dacă orașul
+nu întoarce niciun rezultat, cere județul localității de la \texttt{LocationService} și
+reia căutarea la nivelul întregului județ, apoi întoarce lista de afaceri și servicii,
+pe care frontendul o afișează sub formă de carduri cu galerie.
+
+\begin{diagram}[H]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/clase-cautare.png}
+	\caption{Diagrama de clase a subsistemului de căutare și descoperire a serviciilor}
+	\label{diagram:clase-cautare}
+\end{diagram}
+
+\begin{diagram}[H]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/secventa-cautare.png}
+	\caption{Diagrama de secvență pentru căutarea serviciilor după localitate și dată}
+	\label{diagram:secv-cautare}
+\end{diagram}
+
+\subsection{Subsistemul de programări și notificări}\label{sec:subsistem_programari}
+
+Ultimul subsistem este și cel mai complex, pentru că adună regulile de timp ale întregii
+aplicații: cine este disponibil, când, și ce se întâmplă cu o programare de-a lungul
+vieții ei. Disponibilitatea unui angajat este definită de două entități complementare:
+\texttt{WorkingHours}, programul săptamânal stabilit de proprietar, cu un interval orar
+pentru fiecare zi a săptămânii, și \texttt{BreakBlock}, pauzele punctuale pe care
+angajatul și le administrează singur. Peste ele stă entitatea \texttt{Appointment}, care
+leagă afacerea, serviciul, angajatul și clientul de un interval concret și poartă starea
+din \texttt{AppointmentStatus}: o programare se naște confirmată, poate fi anulată de
+client, iar cele al căror interval a trecut sunt marcate finalizate de o sarcină
+programată care rulează periodic pe server, fără nicio intervenție manuală.
+
+Piesa centrală a rezervării este interfața \texttt{SlotService}, care calculează
+intervalele libere ale unui angajat pentru un serviciu și o zi date: pornește de la
+programul de lucru, scade pauzele și programările confirmate, apoi împarte ce a rămas în
+intervale de început posibile, la pasul cerut de interfață. Același calcul este refolosit
+în două locuri: o dată când clientului i se afișează sloturile și încă o dată, pe server,
+în momentul salvării -- \texttt{AppointmentService} reverifică intervalul înainte de a
+crea programarea, ca doi clienți care au privit aceeași listă să nu poată ocupa același
+loc. Anularea eliberează automat intervalul, pentru că motorul de sloturi scade doar
+programările confirmate, iar reprogramarea validează noul interval cu aceeași logică,
+excluzând programarea mutată din propriul calcul de conflicte.
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/ch3-calcul-sloturi.png}
+	\caption{Calculul intervalelor libere ale unui angajat, în \texttt{SlotServiceImpl}}
+	\label{code:calcul-sloturi}
+\end{code}
+
+Partea de notificări este construită în jurul interfeței
+\texttt{AppointmentReminderService} , apelată din panoul angajatului, deoarece o automatizare a acestei sarcini ar fi dificil de implementat și nu este facilă pentru o aplicație ce rulează local. Serviciul verifică
+mai întâi că programarea aparține angajatului, că este confirmată și încă viitoare, apoi
+compune un obiect \texttt{EmailMessage} în care numele angajatului apare ca expeditor
+afișat, iar adresa lui personală este setată ca adresă de răspuns; astfel clientul care
+răspunde la reamintire ajunge direct la omul cu care are programarea, deși mesajul pleacă
+de pe contul aplicației. Trimiterea propriu-zisă trece prin interfața
+\texttt{EmailSender}, cu aceeași pereche de implementări ca la SMS: una reală, peste
+SMTP, și una de dezvoltare, care doar scrie mesajul în jurnal. După trimitere, momentul
+este reținut în câmpul \texttt{reminderSentAt} al programării și afișat în panou.
+Structura subsistemului este redată în \cref{diagram:clase-programari}.
+
+\begin{diagram}[H]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/clase-programari.png}
+	\caption{Diagrama de clase a subsistemului de programări și notificări}
+	\label{diagram:clase-programari}
+\end{diagram}
+
+Fiind subsistemul cu cele mai multe interacțiuni, el este ilustrat prin două diagrame de
+secvență. \Cref{diagram:secv-programare} urmărește rezervarea cap-coadă: frontendul cere
+intervalele libere, \texttt{SlotService} le calculează din program, pauze și programările
+existente, clientul alege ora, iar la salvare \texttt{AppointmentService} reverifică
+intervalul și creează programarea confirmată. \Cref{diagram:secv-reamintire} urmărește
+reamintirea trimisă de angajat: cererea ajunge la \texttt{AppointmentReminderService},
+care validează programarea, trimite e-mailul prin \texttt{EmailSender} către serverul
+SMTP și reține momentul trimiterii înainte de a răspunde panoului.
+
+\begin{diagram}[H]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/secventa-programare.png}
+	\caption{Diagrama de secvență pentru calculul intervalelor libere și crearea programării}
+	\label{diagram:secv-programare}
+\end{diagram}
+
+\begin{code}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{code-snipets/ch3-reminder-email.png}
+	\caption{Trimiterea reamintirii cu adresa angajatului ca Reply-To, în \texttt{AppointmentReminderServiceImpl}}
+	\label{code:reminder-email}
+\end{code}
+
+\begin{diagram}[H]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/secventa-reamintire.png}
+	\caption{Diagrama de secvență pentru trimiterea reamintirii prin e-mail}
+	\label{diagram:secv-reamintire}
+\end{diagram}
+
+\section{Interfața cu utilizatorul}\label{sec:interfata}
+
+Interfața aplicației urmează un limbaj vizual unitar pe toate paginile: o bară de
+navigare deschisă la culoare, o zonă principală aerisită, cu carduri rotunjite, și
+butoane de accent în nuanțe de indigo pentru acțiunile importante. Din bara de navigare,
+utilizatorul poate schimba oricând limba interfeței între română și engleză, iar
+conținutul barei se adaptează rolului: un vizitator vede doar căutarea și butonul de
+conectare, un client își vede programările, iar un proprietar sau un angajat primește în
+plus legătura către panoul propriu. Această secțiune parcurge fluxurile principale ale
+aplicației în ordinea în care le întâlnește un utilizator nou.
+
+Primul contact este pagina principală, prezentată în \cref{fig:ui-acasa}: o zonă centrală
+cu bara de căutare, în care vizitatorul alege serviciul dorit, categoria, localitatea --
+cu sugestii din nomenclatorul de localități pe măsură ce tastează -- și, opțional, data.
+Căutările recente sunt păstrate la îndemână, sub formă de scurtături, pentru revenirile
+ulterioare.
+
+Rezultatele căutării apar sub formă de carduri, ca în \cref{fig:ui-rezultate}: fiecare
+card arată sigla și numele afacerii, localitatea, nota medie din recenzii și un carusel
+cu imaginile din galerie, care poate fi răsfoit direct din listă, fără a deschide
+profilul. Apăsând pe un card, clientul ajunge pe pagina afacerii din
+\cref{fig:ui-profil-afacere}, unde regăsește galeria completă, descrierea, lista
+serviciilor cu durate și prețuri, echipa și recenziile, împreună cu răspunsurile
+proprietarului.
+
+Fluxul de rezervare, ilustrat în \cref{fig:ui-rezervare}, pornește de la un serviciu de
+pe profil: clientul alege profesionistul, ziua și unul dintre intervalele libere afișate,
+apoi confirmă. Dacă nu este autentificat, este invitat să se conecteze cu contul Google,
+iar la prima programare completează și verificarea numărului de telefon, direct în
+aceeași fereastră. Programările făcute se regăsesc în pagina din
+\cref{fig:ui-programarile-mele}, de unde pot fi anulate sau reprogramate, iar pentru
+cele finalizate clientul poate lăsa recenzia cu notă și comentariu.
+
+Panoul proprietarului, prezentat în \cref{fig:ui-panou-proprietar}, adună într-un singur
+loc administrarea afacerii: formularul de înscriere și de editare, cu încărcarea siglei
+și a galeriei, catalogul de servicii cu asignarea angajaților, token-urile de invitație
+și lista cererilor de înrolare în așteptare, programul de lucru al fiecărui angajat și
+calendarul cu programările lor. Panoul angajatului, din \cref{fig:ui-panou-angajat},
+este mai restrâns și orientat pe lucrul zilnic: programările proprii cu butonul de
+reamintire prin e-mail și momentul ultimei trimiteri, programul de lucru și gestionarea
+pauzelor.
+
+Ultima pagină, rezervată administratorului și prezentată în \cref{fig:ui-administrare},
+afișează statisticile platformei -- conturile pe roluri, afacerile active, distribuția
+programărilor pe stări, serviciile și recenziile -- și găzduiește operația de ștergere a
+datelor sistemului, protejată de o confirmare explicită, dat fiind caracterul ei
+ireversibil. Capturile de ecran ale tuturor paginilor descrise sunt prezentate în
+continuare, în ordinea în care au fost discutate.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/ui-acasa.png}
+	\caption{Pagina principală, cu bara de căutare a serviciilor}
+	\label{fig:ui-acasa}
+\end{figure}
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/ui-rezultate.png}
+	\caption{Rezultatele căutării, cu carduri de afaceri și caruselul galeriei}
+	\label{fig:ui-rezultate}
+\end{figure}
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/ui-profil-afacere.png}
+	\caption{Profilul unei afaceri: galeria, serviciile oferite și recenziile}
+	\label{fig:ui-profil-afacere}
+\end{figure}
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/ui-rezervare.png}
+	\caption{Alegerea intervalului liber și confirmarea programării}
+	\label{fig:ui-rezervare}
+\end{figure}
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/ui-programarile-mele.png}
+	\caption{Pagina programărilor clientului, cu anulare, reprogramare și recenzii}
+	\label{fig:ui-programarile-mele}
+\end{figure}
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/ui-panou-proprietar.png}
+	\caption{Panoul proprietarului: afacerea, serviciile, angajații și calendarul}
+	\label{fig:ui-panou-proprietar}
+\end{figure}
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/ui-panou-angajat.png}
+	\caption{Panoul angajatului, cu programările zilei și reamintirile prin e-mail}
+	\label{fig:ui-panou-angajat}
+\end{figure}
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=\textwidth]{imagini/ui-administrare.png}
+	\caption{Pagina de administrare, cu statisticile sistemului}
+	\label{fig:ui-administrare}
+\end{figure}

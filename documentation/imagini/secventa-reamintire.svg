@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1000" viewBox="0 0 1720 1000">
+  <defs>
+    <marker id="af" markerWidth="15" markerHeight="13" refX="12" refY="6.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1,1 L13,6.5 L1,12 Z" fill="black"/>
+    </marker>
+    <marker id="ao" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M2,1 L13,7 L2,13" fill="none" stroke="black" stroke-width="2"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1720" height="1000" fill="white"/>
+
+  <circle cx="90" cy="46" r="13" fill="none" stroke="black" stroke-width="2.5"/>
+  <line x1="90" y1="59" x2="90" y2="92" stroke="black" stroke-width="2.5"/>
+  <line x1="70" y1="70" x2="110" y2="70" stroke="black" stroke-width="2.5"/>
+  <line x1="90" y1="92" x2="74" y2="116" stroke="black" stroke-width="2.5"/>
+  <line x1="90" y1="92" x2="106" y2="116" stroke="black" stroke-width="2.5"/>
+  <text x="90" y="140" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">Angajat</text>
+
+  <rect x="225" y="60" width="150" height="44" fill="white" stroke="black" stroke-width="2"/>
+  <text x="300" y="88" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">:Frontend</text>
+
+  <rect x="415" y="60" width="300" height="44" fill="white" stroke="black" stroke-width="2"/>
+  <text x="565" y="88" font-family="Courier New" font-size="17" font-weight="bold" text-anchor="middle" fill="black">:EmployeeDashboardController</text>
+
+  <rect x="760" y="60" width="300" height="44" fill="white" stroke="black" stroke-width="2"/>
+  <text x="910" y="88" font-family="Courier New" font-size="17" font-weight="bold" text-anchor="middle" fill="black">:AppointmentReminderService</text>
+
+  <rect x="1105" y="60" width="240" height="44" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1225" y="88" font-family="Courier New" font-size="16" font-weight="bold" text-anchor="middle" fill="black">:AppointmentRepository</text>
+
+  <rect x="1380" y="60" width="170" height="44" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1465" y="88" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">:EmailSender</text>
+
+  <rect x="1575" y="60" width="140" height="44" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1645" y="88" font-family="Courier New" font-size="17" font-weight="bold" text-anchor="middle" fill="black">SMTP (Gmail)</text>
+
+  <line x1="90" y1="148" x2="90" y2="960" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <line x1="300" y1="104" x2="300" y2="960" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <line x1="565" y1="104" x2="565" y2="960" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <line x1="910" y1="104" x2="910" y2="960" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <line x1="1225" y1="104" x2="1225" y2="960" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <line x1="1465" y1="104" x2="1465" y2="960" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <line x1="1645" y1="104" x2="1645" y2="960" stroke="black" stroke-width="1.5" stroke-dasharray="6,6"/>
+
+  <rect x="294" y="165" width="12" height="700" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="559" y="215" width="12" height="595" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="904" y="265" width="12" height="495" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="1219" y="315" width="12" height="55" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="916" y="405" width="12" height="45" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="1459" y="495" width="12" height="150" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="1639" y="540" width="12" height="55" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="1219" y="690" width="12" height="50" fill="white" stroke="black" stroke-width="1.5"/>
+
+  <line x1="90" y1="170" x2="290" y2="170" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="192" y="158" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">apasă pe reamintire</text>
+
+  <line x1="306" y1="220" x2="555" y2="220" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="430" y="208" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">POST /reminder</text>
+
+  <line x1="571" y1="270" x2="900" y2="270" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="735" y="258" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">sendReminder(angajat, programare)</text>
+
+  <line x1="916" y1="320" x2="1215" y2="320" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="1065" y="308" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">programarea</text>
+
+  <line x1="1219" y1="370" x2="920" y2="370" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="1065" y="358" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">programarea</text>
+
+  <path d="M 928 405 L 988 405 L 988 440 L 932 440" fill="none" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="1000" y="417" font-family="Courier New" font-size="16" text-anchor="start" fill="black">verifică: a angajatului,</text>
+  <text x="1000" y="439" font-family="Courier New" font-size="16" text-anchor="start" fill="black">CONFIRMED și viitoare</text>
+
+  <line x1="916" y1="500" x2="1455" y2="500" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="1180" y="470" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">[programare validă]</text>
+  <text x="1180" y="490" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">send(mesaj cu Reply-To angajat)</text>
+
+  <line x1="1471" y1="545" x2="1635" y2="545" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="1553" y="533" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">expediază</text>
+
+  <line x1="1639" y1="595" x2="1475" y2="595" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="1553" y="583" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">acceptat</text>
+
+  <line x1="1459" y1="640" x2="920" y2="640" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="1180" y="628" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">trimis</text>
+
+  <line x1="916" y1="695" x2="1215" y2="695" stroke="black" stroke-width="2" marker-end="url(#af)"/>
+  <text x="1065" y="683" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">reține reminderSentAt</text>
+
+  <line x1="904" y1="755" x2="575" y2="755" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="735" y="743" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">ReminderResponse</text>
+
+  <line x1="559" y1="805" x2="310" y2="805" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="430" y="793" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">200 OK</text>
+
+  <line x1="294" y1="860" x2="96" y2="860" stroke="black" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#ao)"/>
+  <text x="192" y="848" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">confirmare + moment</text>
+</svg>
