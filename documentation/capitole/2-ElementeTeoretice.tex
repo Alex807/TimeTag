@@ -40,11 +40,11 @@ câteva criterii relevante.
 		Programări online & Da & Da & Da & Da \\
 		Înscrierea afacerii și a angajaților & Da & Da & Da & Da \\
 		Autentificare prin contul de Google & Nu & Nu & Nu & Da \\
-		Reamintiri prin SMS sau e-mail & Da & Da & Da & Nu \\
+		Reamintiri programări & Da & Da & Da & Da \\
 		Plată în avans / online & Da & Da & Da & Nu \\
-		Recenzii și evaluări & Da & Da & Nu & Nu \\
+		Recenzii și evaluări & Da & Da & Nu & Da \\
 		Rapoarte și statistici & Da & Da & Da & Nu \\
-		Descoperirea clienților & Da & Nu & Nu & Nu \\
+		Descoperirea clienților & Da & Nu & Nu & Da \\
 		Cost pentru afacere & Comision & Comision & Abonament & Gratuit \\
 		\hline
 	\end{tabular}
@@ -52,18 +52,34 @@ câteva criterii relevante.
 	\label{tab:comparatie}
 \end{table}
 
-Comparația arată că TimeTag acoperă deja nucleul comun tuturor acestor soluții – înscrierea
-afacerii, gestiunea angajaților și programarea online – și aduce, în plus, autentificarea
-prin contul de Google, care scutește utilizatorul de gestionarea unei parole separate.
-Diferențele apar la funcțiile dezvoltate de-a lungul anilor de către produsele comerciale:
-reamintirile automate, plata în avans, recenziile și rapoartele de activitate. Acestea nu
-țin de esența unui proiect de licență și pot fi privite ca direcții de dezvoltare
-ulterioară. În același timp, TimeTag are avantajul de a fi o soluție proprie, fără
-comisioane pe tranzacții și complet adaptabilă nevoilor unei singure afaceri, spre deosebire
-de platformele care impun propriul model de funcționare și propriile costuri. Pornind de la
-aceste observații, lista de funcționalități vizate pentru o dezvoltare ulterioară include,
-în ordinea utilității: reamintirile prin e-mail sau SMS, gestionarea anulărilor și a
-reprogramărilor, recenziile clienților și plata unui avans la momentul programării.
+Comparația arată că TimeTag acoperă astăzi nu doar nucleul comun tuturor acestor soluții –
+înscrierea afacerii, gestiunea angajaților și programarea online –, ci și o parte dintre
+funcțiile care, la începutul proiectului, păreau specifice produselor comerciale. Un element
+pe care niciuna dintre cele trei platforme comparate nu îl oferă este autentificarea prin
+contul de Google: în locul unei parole proprii, utilizatorul se conectează cu un cont pe care
+îl are deja, iar aplicația nu ajunge să păstreze credențiale. Pe parcursul dezvoltării s-au
+adăugat recenziile și evaluările – clientul notează vizita încheiată și lasă un comentariu,
+iar proprietarul poate răspunde public –, reamintirea prin e-mail a programărilor, trimisă de
+angajat către client, și gestionarea de către client a propriilor programări, cu anulare,
+reprogramare și reluarea unui serviciu folosit anterior. Tot acum a apărut și descoperirea
+afacerilor de către clienți: prima pagină funcționează ca un punct public de căutare, unde
+oricine poate găsi servicii după localitate, categorie și dată, le poate ordona după preț,
+notă sau distanță și le poate vedea pe hartă. Prin această componentă publică, TimeTag se
+apropie de rolul de canal de atragere a clienților pe care îl are MERO, spre deosebire de
+Fresha și Planfy, orientate mai mult către gestiunea internă.
+
+Diferențele rămase țin de funcții pe care produsele comerciale le-au dezvoltat de-a lungul
+anilor și care depășesc miza unui proiect de licență. TimeTag nu integrează plăți online sau
+avansuri la momentul programării, reamintirile sunt deocamdată doar prin e-mail și trimise
+manual, nu automat sau prin SMS, iar rapoartele de activitate pentru afacere lipsesc –
+singurele statistici sunt cele de administrare a platformei, adresate administratorului, nu
+proprietarului. Aceste limite conturează direcțiile firești de dezvoltare ulterioară, în
+ordinea utilității: plata unui avans la momentul programării, automatizarea reamintirilor și
+extinderea lor prin SMS și un panou de rapoarte pentru proprietar. În schimb, spre deosebire
+de toate cele trei platforme – două monetizate prin comisioane, iar a treia prin abonament
+lunar –, TimeTag rămâne o soluție proprie, gratuită și fără comisioane pe tranzacții, complet
+adaptabilă nevoilor unei singure afaceri, în locul unui model de funcționare și al unor
+costuri impuse din afară.
 
 \section{Tehnologii folosite}\label{sec:tehnologii_folosite}
 
@@ -98,7 +114,7 @@ exact același interval la aceeași angajată). Această separare se numește ar
 
 Comunicarea dintre client și server se face peste protocolul HTTP \cite[cap.~2]{kurose}, în stilul arhitectural
 \textbf{REST} (\textit{Representational State Transfer}), un set de convenții propus de
-Roy Fielding pentru proiectarea interfețelor web \cite{fielding}. Ideea principală este
+Roy Fielding pentru proiectarea interfețelor clienților web \cite{fielding}. Ideea principală este
 că fiecare informație importantă din sistem (o afacere, un angajat, o programare) este
 tratată ca o \emph{resursă} identificată printr-o adresă (URL), iar asupra ei se acționează
 folosind verbele standard ale protocolului HTTP: \texttt{GET} pentru citire, \texttt{POST}
@@ -133,7 +149,7 @@ Java este un limbaj de programare orientat pe obiecte, puternic tipizat, lansat 
 folosit astăzi pe scară largă pentru aplicații de tip server \cite{java}. Un program Java
 este mai întâi compilat într-un cod intermediar (\textit{bytecode}), care apoi poate rula
 pe orice sistem ce dispune de o mașină virtuală Java (JVM), indiferent de sistemul de
-operare. Acest lucru îl face foarte potrivit pentru aplicații care trebuie să ruleze pe
+operare. Această proprietate se numește \textit{portabilitate} și îl face foarte potrivit pentru aplicații care trebuie să ruleze pe
 diferite servere.
 
 În cadrul aplicației se folosește \textbf{Java 21}, fiind o versiune LTS (Long-Term Support). 
@@ -221,7 +237,7 @@ exact asupra cărei înregistrări să acționeze.
 \end{code}
 
 Se observă cum metoda primește datele trimise de client (transformate automat din JSON
-într-un obiect Java prin adnotarea \texttt{@RequestBody}), le validează (\texttt{@Valid}),
+într-un obiect Java al clasei prezentate anterior, prin adnotarea \texttt{@RequestBody}), le validează (\texttt{@Valid}),
 delegă prelucrarea către componenta de logică și răspunde cu un cod HTTP corespunzător –
 în acest caz \texttt{201 Created}, care semnalează că o resursă nouă a fost creată. O astfel
 de componentă rămâne deliberat subțire: ea se ocupă doar de partea de comunicare HTTP, nu
@@ -240,7 +256,7 @@ Puntea dintre cele două lumi este realizată printr-un mecanism numit \textbf{O
 (\textit{Object-Relational Mapping}), oferit de biblioteca \textbf{Hibernate}
 \cite{bauer2015java}. Hibernate traduce automat un obiect Java într-un rând de tabel și invers,
 scutind programatorul de scrierea manuală a comenzilor SQL. Peste Hibernate, modulul
-\textbf{Spring Data JPA} adaugă un nivel suplimentar de comoditate: prin simpla declarare a
+\textbf{Spring Data JPA} adaugă un nivel suplimentar de simplitate: prin declararea
 unei interfețe de tip \emph{repository}, se obțin gratuit operațiile uzuale de salvare,
 căutare și ștergere. Mai mult, metode precum \texttt{findByOwnerEmail} sunt implementate
 automat de platformă doar pe baza numelui lor. În scenariul nostru, atunci când Maria caută
@@ -250,14 +266,12 @@ asociate adresei ei de e-mail.
 Pentru ca Hibernate să știe cum să lege o clasă Java de un tabel, clasa respectivă este
 marcată cu adnotări specifice, la fel cum un controller era marcat cu adnotările cererilor
 HTTP. Clasa care descrie o afacere, \texttt{Business}, primește deasupra ei adnotarea
-\texttt{@Entity}, prin care este declarată drept entitate persistentă: fiecare obiect de
-acest tip corespunde unui rând din tabel. Adnotarea \texttt{@Table} stabilește numele
-tabelului în care vor fi salvate aceste rânduri, în cazul de față \texttt{business}.
+\texttt{@Entity}, prin care este declarată drept entitate persistentă.
 
 În interiorul clasei, fiecare câmp devine o coloană a tabelului. Câmpul care identifică în
 mod unic o înregistrare este marcat cu \texttt{@Id} și joacă rolul de cheie primară, iar
 adnotarea \texttt{@GeneratedValue} cere ca valoarea lui să fie produsă automat la salvare –
-aici, sub forma unui identificator de tip UUID –, astfel încât programatorul nu trebuie să
+aici, sub forma unui identificator de tip UUID – astfel încât programatorul nu trebuie să
 se ocupe de atribuirea unor valori unice. Celelalte câmpuri sunt configurate prin adnotarea
 \texttt{@Column}, care permite stabilirea unor constrângeri la nivelul coloanei: dacă
 valoarea poate lipsi (\texttt{nullable}), lungimea maximă a textului (\texttt{length}) sau
@@ -277,7 +291,14 @@ sunt citite de Hibernate la pornirea aplicației, care construiește pe baza lor
 dintre câmpurile clasei și coloanele tabelului și știe astfel cum să transforme fiecare
 salvare sau căutare în comenzile SQL potrivite. În felul acesta, clasa devine singurul loc
 în care este definită forma datelor: o modificare adusă unui câmp – adăugarea unei coloane
-sau schimbarea unei constrângeri – se reflectă direct în structura tabelului.
+sau schimbarea unei constrângeri – se reflectă direct în structura tabelului. Aceeași
+abordare declarativă acoperă și legăturile dintre entități: relația dintre o afacere și
+angajații ei sau dintre un serviciu și angajații care îl pot presta este descrisă tot prin
+adnotări, iar Hibernate o traduce în chei străine și tabele de legătură, fără ca
+programatorul să scrie comenzile SQL corespunzătoare. În plus, deoarece maparea rămâne
+singura sursă a formei datelor, la pornirea aplicației Hibernate poate compara clasele
+adnotate cu tabelele existente și poate genera sau completa schema bazei de date, scurtând
+distanța dintre o modificare în cod și reflectarea ei în stocare.
 
 \subsection{Reducerea codului repetitiv cu Lombok}
 
@@ -294,7 +315,12 @@ Astfel, clasa care descrie o afacere rămâne scurtă și ușor de citit, întru
 auxiliare sunt produse de Lombok la compilare, fără a încărca fișierul sursă. În timpul
 compilării, un procesor de adnotări citește aceste marcaje și inserează metodele generate
 direct în bytecode (aflat în fișierul \texttt{.class}), nu în fișierul sursă scris de
-programator.
+programator. În TimeTag, pe lângă \texttt{@Getter} și \texttt{@Setter}, este folosită și
+adnotarea \texttt{@Builder}, care oferă un mod fluent de a construi obiectele câmp cu câmp,
+util mai ales pentru entitățile cu multe câmpuri. Fiindcă metodele produse nu apar în
+fișierul sursă, ci sunt inserate abia la compilare, buna funcționare a acestei abordări
+depinde de suportul din mediul de dezvoltare, care trebuie să recunoască adnotările Lombok
+pentru a le pune la dispoziția programatorului în timp ce scrie codul.
 
 \begin{code}[H]
 	\centering
@@ -389,7 +415,7 @@ configurare, \texttt{pom.xml}, descarcă automat bibliotecile necesare, compilea
 rulează testele și împachetează rezultatul, ceea ce permite reconstruirea identică a
 proiectului pe orice calculator. Pentru fiecare dependență se trece numele și, eventual,
 versiunea, iar Maven aduce și bibliotecile de care aceasta depinde la rândul ei, alegând o
-singură versiune compatibilă atunci când două dependențe o cer pe aceeași. În proiectele
+singură versiune compatibilă atunci când mai multe dependențe o cer pe aceeași. În proiectele
 Spring Boot se folosesc dependențele de tip \enquote{starter}, care adună sub un singur nume
 toate bibliotecile necesare unei funcționalități – de exemplu, \texttt{spring-boot-starter-web}
 aduce serverul web încorporat, Spring MVC și prelucrarea JSON.
@@ -415,7 +441,7 @@ executabil de tip JAR.
 
 \section{Tehnologii folosite pentru partea web}
 
-Partea de client este aplicația web cu care utilizatorii interacționează direct în browser.
+Partea de client este interfața web cu care utilizatorii interacționează direct în browser.
 Ea nu păstrează ea însăși datele afacerii, ci se ocupă de tot ce ține de afișare și de
 preluarea acțiunilor utilizatorului: când Maria deschide pagina de administrare a salonului,
 aplicația web cere serverului informațiile de care are nevoie printr-o cerere de tip GET către API, primește răspunsul în format JSON și îl transformă în elementele vizuale de pe ecran.
@@ -584,7 +610,13 @@ token și o folosește drept identitate a utilizatorului. Verificarea nu se petr
 ci este realizată explicit de aplicație; partea criptografică propriu-zisă – potrivirea
 semnăturii – este însă lăsată în seama bibliotecii Google, pentru a nu reimplementa un
 mecanism atât de sensibil. Esențial este că identitatea cu care lucrează serverul provine din
-token-ul verificat, nu dintr-o valoare trimisă liber de client.
+token-ul verificat, nu dintr-o valoare trimisă liber de client. Pornind de la adresa de
+e-mail extrasă din token, serverul regăsește contul utilizatorului sau îl creează la prima
+conectare și îi recalculează rolul – client, angajat, proprietar sau administrator – după
+datele din sistem, astfel încât interfața îi arată de fiecare dată doar paginile potrivite
+rolului curent. Cum întreaga identitate este purtată de token, iar serverul nu păstrează
+nicio sesiune, deconectarea se reduce la ștergerea token-ului din browser, fără vreo stare
+de curățat pe server.
 
 În scenariul salonului \enquote{Eleganza}, mecanismul se leagă astfel: Maria deschide
 aplicația și apasă butonul de conectare cu Google; acesta îi confirmă identitatea și predă
@@ -624,6 +656,16 @@ stratul \emph{repository} se ocupă de accesul la baza de date. Fiecare strat as
 detaliile celui de sub el și expune o interfață simplă către cel de deasupra, astfel încât
 responsabilitățile rămân clar separate.
 
+În TimeTag, această împărțire pe straturi este combinată cu o organizare pe funcționalități:
+codul de server este grupat în pachete separate pentru conturi, afaceri, servicii, programări
+sau recenzii, fiecare pachet conținându-și propriile componente de controller, service și
+repository. Straturile dau astfel structura pe verticală – traseul parcurs de o cerere –, iar
+pachetele pe cea orizontală – domeniul de care ține cererea –, în așa fel încât tot ce
+privește o anumită funcționalitate stă laolaltă și poate fi urmărit ușor. Legătura dintre
+controller și stratul de serviciu se face de multe ori printr-o interfață Java propriu-zisă,
+a cărei implementare concretă rămâne ascunsă în spatele ei, ceea ce permite înlocuirea sau
+simularea unui strat la testare fără a modifica codul care îl folosește.
+
 Această organizare a fost aleasă pentru separarea clară a responsabilităților pe care o
 aduce: fiecare strat poate fi înțeles, modificat și testat independent de celelalte, iar o
 schimbare rămâne de regulă localizată. Trecerea la un alt mod de stocare a datelor, de
@@ -653,50 +695,47 @@ date.
 
 \subsection{Obiecte de transfer al datelor (DTO)}
 
-Un \textbf{DTO} (\textit{Data Transfer Object}) este un obiect simplu, al cărui singur rol
-este să transporte date dintr-o parte a sistemului în alta – aici, între client și server.
-Ideea de bază, descrisă de Martin Fowler \cite{fowler}, este separarea \emph{formei în care
-datele circulă prin API} de \emph{forma în care ele sunt stocate} în baza de date: fiecare cerere și fiecare răspuns au asociat un
-obiect dedicat, distinct de entitatea internă care reprezintă același lucru în baza de date.
-Conversia dintre cele două – de la entitate la DTO și invers – este realizată de componente
-dedicate, numite \emph{mappere}, astfel încât entitățile interne nu părăsesc niciodată
-stratul de server.
+Un \textbf{DTO} (\textit{Data Transfer Object}) este un obiect simplu, al cărui rol este să
+transporte date între client și server. Ideea, descrisă de Martin Fowler \cite{fowler}, este
+separarea formei în care datele circulă prin API de forma în care ele sunt stocate: fiecare
+cerere și fiecare răspuns au un obiect propriu, distinct de entitatea internă, iar conversia
+dintre cele două este făcută de componente numite \emph{mappere}, astfel încât entitățile nu
+părăsesc niciodată stratul de server.
 
-Această separare a fost aleasă din mai multe motive. În primul rând, oferă control asupra a
-ceea ce este expus: prin DTO se trimit către client doar câmpurile necesare, fără cele
-interne sau sensibile, precum identificatorii interni, marcajele de timp sau informațiile
-despre proprietar. În al doilea rând, decuplează contractul API de structura bazei de date,
-astfel încât schema internă poate fi modificată fără a schimba forma datelor văzute de
-client, și invers. În plus, obiectele DTO de intrare sunt locul firesc în care se aplică
-regulile de validare, datele fiind verificate înainte de a ajunge la entități. Costul
-abordării este un plus de cod – clasele DTO și mapperele care le însoțesc –, însă claritatea
-și siguranța pe care le aduc justifică acest efort.
-
+Separarea aduce control asupra a ceea ce este expus – către client se trimit doar câmpurile
+necesare, fără cele interne sau sensibile –, decuplează contractul API de structura bazei de
+date și oferă locul firesc pentru validarea datelor de intrare, în schimbul unui plus de cod.
 Pe scenariul salonului \enquote{Eleganza}, când Maria își înscrie salonul, browserul trimite
-un obiect de intrare cu doar datele completate de ea – numele, categoria, adresa, moneda –,
-fără identificatorul intern sau e-mailul proprietarului, preluat din token-ul verificat. Pe
-server, un mapper transformă DTO-ul în entitatea \texttt{Business}, salvată împreună cu câmpurile
-gestionate intern (identificatorul unic, data creării). Invers, la vizualizarea afacerilor,
-serverul nu trimite entitatea, ci un obiect de răspuns cu doar informațiile utile interfeței.
+doar datele completate de ea, fără identificatorul intern sau e-mailul proprietarului preluat
+din token; pe server, un mapper le transformă în entitatea \texttt{Business}, iar la
+vizualizare serverul întoarce un obiect de răspuns cu doar informațiile utile interfeței.
 
 \subsection{Injecția de dependențe}
 
-\textbf{Injecția de dependențe} (\textit{DI}) este tiparul prin care o
-componentă nu își creează singură obiectele de care are nevoie, ci le primește din exterior,
-gata construite. În TimeTag, această sarcină revine platformei Spring: ea construiește
-obiectele și le \enquote{furnizează} fiecărei componente care le declară, în loc ca acestea
-să și le instanțieze reciproc.
+\textbf{Injecția de dependențe} (\textit{DI}) este tiparul prin care o componentă nu își
+creează singură obiectele de care are nevoie, ci le primește din exterior, gata construite. În
+TimeTag, sarcina revine platformei Spring, care construiește obiectele și le furnizează
+fiecărei componente ce le declară, în loc ca acestea să se instanțieze reciproc.
 
-Fără acest mecanism, fiecare componentă ar trebui să își creeze direct dependențele, legându-se
-strâns de implementările lor concrete; orice schimbare s-ar propaga în lanț. Prin injecție,
-o componentă declară doar \emph{de ce} are nevoie, nu și \emph{cum} se obține, ceea ce
-păstrează legăturile dintre părți slabe și ușor de modificat. Beneficiul se vede limpede la
-testare, unde o dependență reală poate fi înlocuită cu una simulată(mocked), fără a schimba codul
-componentei testate.
+Astfel, o componentă declară doar \emph{de ce} are nevoie, nu și \emph{cum} se obține, ceea ce
+păstrează legăturile slabe și se vede limpede la testare, unde o dependență reală poate fi
+înlocuită cu una simulată. Când Maria cere ștergerea afacerii, controllerul are nevoie de
+serviciu, iar serviciul de componenta de acces la baza de date; Spring le construiește și le
+leagă singur, iar la testarea regulii \enquote{doar proprietarul își poate șterge salonul}
+accesul la baza de date poate fi înlocuit cu unul simulat, verificând logica fără o bază de
+date adevărată.
 
-În scenariul salonului \enquote{Eleganza}, când Maria cere ștergerea afacerii, controllerul
-are nevoie de serviciul care conține logica, iar serviciul are nevoie de componenta de acces
-la baza de date. Niciuna nu o creează pe cealaltă: Spring le construiește și le leagă singur,
-astfel încât controllerul primește un serviciu gata de folosit. La testarea regulii
-\enquote{doar proprietarul își poate șterge salonul}, accesul real la baza de date poate fi
-înlocuit cu unul simulat, verificând logica fără o bază de date adevărată.
+
+\section{Utilizarea instrumentelor de inteligență artificială}
+
+La dezvoltarea aplicației și la redactarea acestei lucrări am folosit punctual asistentul de
+programare \textbf{Claude Code}, bazat pe modelele Claude ale companiei Anthropic \cite{claude}
+și integrat în editorul de cod. Rolul lui a fost unul limitat, de sprijin: propunerile generate
+au fost în toate cazurile revizuite, testate și, unde a fost nevoie, refăcute de mine.
+
+În cod, l-am folosit pentru câteva dintre testele unitare și pentru a alege tehnologiile
+potrivite scrierii testelor de integrare -- testele propriu-zise fiind scrise de mine --,
+precum și în câteva funcționalități izolate unde o astfel de asistență era potrivită. M-a
+ajutat, de asemenea, la gândirea mecanismelor mai complexe din spatele căutării de servicii,
+pe care le-am implementat însă eu. La redactare, contribuția s-a rezumat la câteva reformulări
+și la verificarea coerenței textului, fără a adăuga conținut nou. 

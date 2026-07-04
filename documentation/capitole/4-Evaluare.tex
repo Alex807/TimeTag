@@ -35,7 +35,7 @@ limbajul natural.
 
 În clasa de test, serviciul de înregistrare a angajaților primește, în locul dependențelor
 reale – cele trei \emph{repository}-uri, componenta de tip \emph{mapper} și serviciul de
-notificare – versiuni simulate, marcate cu adnotarea \texttt{@Mock} și injectate automat
+notificare – versiuni simulate, marcate cu adnotarea \texttt{@Mock} și injectate automat în serviciul testat
 prin \texttt{@InjectMocks}. În acest fel, fiecare test stabilește dinainte cum se comportă
 aceste dependențe și verifică apoi reacția serviciului, fără ca baza de date sau celelalte
 componente să fie implicate cu adevărat.
@@ -240,3 +240,50 @@ autentificare până la ștergerea datelor de către administrator, fiecare drum
 puțin un parcurs complet prin API și o verificare a regulilor de acces.
 
 \section{Validarea externă a soluției propuse}
+
+Pentru a răspunde la această întrebare, aplicația a fost dată spre folosire, în afara
+mediului de dezvoltare, la doi cunoscuți care conduc afaceri reale și care au introdus în
+ea propriile date și situații de zi cu zi: Andrei, care deține un salon, și Claudiu, care
+lucrează ca mecanic auto. Alegerea celor două domenii nu a fost întâmplătoare: saloanele
+sunt cazul de utilizare pentru care aplicația a fost proiectată în primul rând, iar
+service-ul auto este un domeniu suficient de diferit încât să arate dacă modelul de
+programare pe care se sprijină TimeTag rămâne folositor și în afara sectorului de
+înfrumusețare.
+
+Andrei și-a înregistrat salonul parcurgând exact fluxul destinat proprietarilor: a creat
+contul de afacere, a încărcat sigla și câteva fotografii reale din salon în galerie, a
+adăugat localitatea și adresa reală și și-a construit catalogul de servicii cu prețurile și
+duratele pe care le practică -- tuns, vopsit, coafat -- fiecare cu durata lui proprie. A
+introdus apoi programul de lucru pe zile și pauzele obișnuite și a invitat un al doilea
+coafor din salon ca angajat, verificând astfel și fluxul de înrolare. Folosind aplicația pe
+programările unei săptămâni reale, a confirmat că motorul de intervale libere ține cont
+corect de durata diferită a serviciilor și de pauze, și că un client nu poate rezerva un
+interval deja ocupat. Observația lui cea mai importantă a fost că serviciile cu durată mare,
+precum vopsitul, se potrivesc firesc peste modelul de programare, dar că uneori ar avea
+nevoie ca durata unei programări să fie ajustată punctual, pentru că timpul real depinde de
+lungimea părului clientei -- o limitare pe care aplicația, care lucrează cu durate fixe pe
+serviciu, nu o acoperă deocamdată.
+
+Claudiu a testat aplicația din poziția unui service auto cu un singur operator, un caz în
+care se vede mai bine dacă modelul se transferă dincolo de saloane. A înregistrat atelierul,
+a definit servicii precum schimbul de ulei, verificarea frânelor sau diagnoza, cu duratele
+lor, și a folosit programările pentru clienți reali care își aduceau mașina într-o anumită
+zi. Fluxul de căutare publică, gândit inițial pentru clienții care caută un salon după oraș
+și categorie, a funcționat și pentru găsirea atelierului, ceea ce confirmă că partea de
+descoperire nu este legată de un anumit domeniu. Feedbackul lui a scos la iveală o diferență
+reală față de saloane: reparațiile auto au uneori o durată greu de estimat dinainte, iar un
+client poate lăsa mașina pentru mai multe ore fără un interval fix la finalul zilei, situație
+pe care programarea pe sloturi de durată fixă o modelează mai stângaci. În schimb, pentru
+serviciile scurte și previzibile -- schimbul de ulei, o verificare -- programarea în avans a
+funcționat fără probleme, iar reamintirea trimisă clientului prin e-mail a fost apreciată ca
+un ajutor concret în reducerea neprezentărilor.
+
+Înregistrarea afacerii, construirea catalogului de servicii, definirea programului și
+gestionarea programărilor s-au putut face fără explicații suplimentare, ceea ce arată că
+interfața este suficient de clară pentru un utilizator care nu are legătură cu dezvoltarea
+aplicației. Amândoi au regăsit în aplicație pașii pe care îi fac oricum în afacerea lor, iar
+verificarea numărului de telefon și rolurile diferite pentru proprietar și angajat au fost
+înțelese fără dificultate. Limitările semnalate nu țin de corectitudinea aplicației, ci de
+flexibilitatea modelului de programare -- în special de folosirea unor durate fixe pe
+serviciu -- și indică direcția firească de dezvoltare pentru ca TimeTag să acopere la fel de
+bine și afacerile în care timpul unei programări nu poate fi cunoscut dinainte.

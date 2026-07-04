@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1160" viewBox="0 0 1600 1160">
+<svg xmlns="http://www.w3.org/2000/svg" width="1503" height="2016" viewBox="33 15 1503 2016">
   <defs>
     <marker id="arrO" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M2,1 L13,7 L2,13" fill="none" stroke="black" stroke-width="2"/>
@@ -7,135 +7,138 @@
       <path d="M2,1 L19,9 L2,17 Z" fill="white" stroke="black" stroke-width="2"/>
     </marker>
   </defs>
-
-  <rect x="0" y="0" width="1600" height="1160" fill="white"/>
-
-  <rect x="60" y="60" width="380" height="164" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="60" y1="100" x2="440" y2="100" stroke="black" stroke-width="2"/>
-  <line x1="60" y1="116" x2="440" y2="116" stroke="black" stroke-width="2"/>
-  <text x="250" y="88" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">AppointmentController</text>
-  <text x="72" y="142" font-family="Courier New" font-size="17" text-anchor="start" fill="black">createAppointment(cerere)</text>
-  <text x="72" y="166" font-family="Courier New" font-size="17" text-anchor="start" fill="black">getMyAppointments()</text>
-  <text x="72" y="190" font-family="Courier New" font-size="17" text-anchor="start" fill="black">cancelAppointment(id)</text>
-  <text x="72" y="214" font-family="Courier New" font-size="17" text-anchor="start" fill="black">rescheduleAppointment(id, oră)</text>
-
-  <rect x="60" y="290" width="380" height="92" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="60" y1="330" x2="440" y2="330" stroke="black" stroke-width="2"/>
-  <line x1="60" y1="346" x2="440" y2="346" stroke="black" stroke-width="2"/>
-  <text x="250" y="318" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">SlotController</text>
-  <text x="72" y="372" font-family="Courier New" font-size="17" text-anchor="start" fill="black">getAvailableSlots(serviciu, dată)</text>
-
-  <rect x="60" y="450" width="380" height="140" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="60" y1="490" x2="440" y2="490" stroke="black" stroke-width="2"/>
-  <line x1="60" y1="506" x2="440" y2="506" stroke="black" stroke-width="2"/>
-  <text x="250" y="478" font-family="Courier New" font-size="17" font-weight="bold" text-anchor="middle" fill="black">EmployeeDashboardController</text>
-  <text x="72" y="532" font-family="Courier New" font-size="17" text-anchor="start" fill="black">getMyAppointments()</text>
-  <text x="72" y="556" font-family="Courier New" font-size="17" text-anchor="start" fill="black">sendAppointmentReminder(id)</text>
-  <text x="72" y="580" font-family="Courier New" font-size="17" text-anchor="start" fill="black">createMyBreak(cerere)</text>
-
-  <rect x="510" y="60" width="440" height="208" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="510" y1="124" x2="950" y2="124" stroke="black" stroke-width="2"/>
-  <line x1="510" y1="140" x2="950" y2="140" stroke="black" stroke-width="2"/>
-  <text x="730" y="85" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">«interface»</text>
-  <text x="730" y="112" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">AppointmentService</text>
-  <text x="522" y="166" font-family="Courier New" font-size="17" text-anchor="start" fill="black">createAppointment(cerere, client)</text>
-  <text x="522" y="190" font-family="Courier New" font-size="17" text-anchor="start" fill="black">cancelAppointment(id, client)</text>
-  <text x="522" y="214" font-family="Courier New" font-size="17" text-anchor="start" fill="black">rescheduleAppointment(id, oră)</text>
-  <text x="522" y="238" font-family="Courier New" font-size="17" text-anchor="start" fill="black">getEmployeeCalendar(angajat, săpt.)</text>
-
-  <rect x="510" y="330" width="440" height="116" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="510" y1="394" x2="950" y2="394" stroke="black" stroke-width="2"/>
-  <line x1="510" y1="410" x2="950" y2="410" stroke="black" stroke-width="2"/>
-  <text x="730" y="355" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">«interface»</text>
-  <text x="730" y="382" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">SlotService</text>
-  <text x="522" y="436" font-family="Courier New" font-size="16" text-anchor="start" fill="black">getAvailableSlots(serviciu, angajat, dată)</text>
-
-  <rect x="510" y="510" width="440" height="116" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="510" y1="574" x2="950" y2="574" stroke="black" stroke-width="2"/>
-  <line x1="510" y1="590" x2="950" y2="590" stroke="black" stroke-width="2"/>
-  <text x="730" y="535" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">«interface»</text>
-  <text x="730" y="562" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">AppointmentReminderService</text>
-  <text x="522" y="616" font-family="Courier New" font-size="17" text-anchor="start" fill="black">sendReminder(angajat, programare)</text>
-
-  <rect x="510" y="690" width="300" height="116" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="510" y1="754" x2="810" y2="754" stroke="black" stroke-width="2"/>
-  <line x1="510" y1="770" x2="810" y2="770" stroke="black" stroke-width="2"/>
-  <text x="660" y="715" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">«interface»</text>
-  <text x="660" y="742" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">EmailSender</text>
-  <text x="522" y="796" font-family="Courier New" font-size="17" text-anchor="start" fill="black">send(mesaj)</text>
-
-  <rect x="60" y="700" width="340" height="52" fill="white" stroke="black" stroke-width="2"/>
-  <text x="230" y="732" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">JavaMailEmailSender</text>
-
-  <rect x="60" y="790" width="340" height="52" fill="white" stroke="black" stroke-width="2"/>
-  <text x="230" y="822" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">LogEmailSender</text>
-
-  <rect x="510" y="880" width="440" height="180" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="510" y1="920" x2="950" y2="920" stroke="black" stroke-width="2"/>
-  <line x1="510" y1="1048" x2="950" y2="1048" stroke="black" stroke-width="2"/>
-  <text x="730" y="908" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">EmailMessage</text>
-  <text x="522" y="946" font-family="Courier New" font-size="17" text-anchor="start" fill="black">to : String</text>
-  <text x="522" y="970" font-family="Courier New" font-size="17" text-anchor="start" fill="black">subject : String</text>
-  <text x="522" y="994" font-family="Courier New" font-size="17" text-anchor="start" fill="black">body : String</text>
-  <text x="522" y="1018" font-family="Courier New" font-size="17" text-anchor="start" fill="black">replyTo : String</text>
-  <text x="522" y="1042" font-family="Courier New" font-size="17" text-anchor="start" fill="black">fromName : String</text>
-
-  <rect x="1030" y="60" width="380" height="276" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="1030" y1="100" x2="1410" y2="100" stroke="black" stroke-width="2"/>
-  <line x1="1030" y1="324" x2="1410" y2="324" stroke="black" stroke-width="2"/>
-  <text x="1220" y="88" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">Appointment</text>
-  <text x="1042" y="126" font-family="Courier New" font-size="17" text-anchor="start" fill="black">id : UUID</text>
-  <text x="1042" y="150" font-family="Courier New" font-size="17" text-anchor="start" fill="black">business : Business</text>
-  <text x="1042" y="174" font-family="Courier New" font-size="17" text-anchor="start" fill="black">service : Service</text>
-  <text x="1042" y="198" font-family="Courier New" font-size="17" text-anchor="start" fill="black">employee : Employee</text>
-  <text x="1042" y="222" font-family="Courier New" font-size="17" text-anchor="start" fill="black">clientEmail : String</text>
-  <text x="1042" y="246" font-family="Courier New" font-size="17" text-anchor="start" fill="black">startTime : Instant</text>
-  <text x="1042" y="270" font-family="Courier New" font-size="17" text-anchor="start" fill="black">endTime : Instant</text>
-  <text x="1042" y="294" font-family="Courier New" font-size="17" text-anchor="start" fill="black">status : AppointmentStatus</text>
-  <text x="1042" y="318" font-family="Courier New" font-size="17" text-anchor="start" fill="black">reminderSentAt : Instant</text>
-
-  <rect x="1030" y="400" width="280" height="148" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="1030" y1="464" x2="1310" y2="464" stroke="black" stroke-width="2"/>
-  <text x="1170" y="425" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">«enumeration»</text>
-  <text x="1170" y="452" font-family="Courier New" font-size="19" font-weight="bold" text-anchor="middle" fill="black">AppointmentStatus</text>
-  <text x="1042" y="490" font-family="Courier New" font-size="17" text-anchor="start" fill="black">CONFIRMED</text>
-  <text x="1042" y="514" font-family="Courier New" font-size="17" text-anchor="start" fill="black">CANCELLED</text>
-  <text x="1042" y="538" font-family="Courier New" font-size="17" text-anchor="start" fill="black">COMPLETED</text>
-
-  <rect x="1030" y="620" width="380" height="190" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="1030" y1="660" x2="1410" y2="660" stroke="black" stroke-width="2"/>
-  <line x1="1030" y1="788" x2="1410" y2="788" stroke="black" stroke-width="2"/>
-  <text x="1220" y="648" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">WorkingHours</text>
-  <text x="1042" y="686" font-family="Courier New" font-size="17" text-anchor="start" fill="black">id : UUID</text>
-  <text x="1042" y="710" font-family="Courier New" font-size="17" text-anchor="start" fill="black">employee : Employee</text>
-  <text x="1042" y="734" font-family="Courier New" font-size="17" text-anchor="start" fill="black">dayOfWeek : DayOfWeek</text>
-  <text x="1042" y="758" font-family="Courier New" font-size="17" text-anchor="start" fill="black">startTime : LocalTime</text>
-  <text x="1042" y="782" font-family="Courier New" font-size="17" text-anchor="start" fill="black">endTime : LocalTime</text>
-
-  <rect x="1030" y="880" width="380" height="190" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="1030" y1="920" x2="1410" y2="920" stroke="black" stroke-width="2"/>
-  <line x1="1030" y1="1048" x2="1410" y2="1048" stroke="black" stroke-width="2"/>
-  <text x="1220" y="908" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">BreakBlock</text>
-  <text x="1042" y="946" font-family="Courier New" font-size="17" text-anchor="start" fill="black">id : UUID</text>
-  <text x="1042" y="970" font-family="Courier New" font-size="17" text-anchor="start" fill="black">employee : Employee</text>
-  <text x="1042" y="994" font-family="Courier New" font-size="17" text-anchor="start" fill="black">startTime : Instant</text>
-  <text x="1042" y="1018" font-family="Courier New" font-size="17" text-anchor="start" fill="black">endTime : Instant</text>
-  <text x="1042" y="1042" font-family="Courier New" font-size="17" text-anchor="start" fill="black">reason : String</text>
-
-  <line x1="440" y1="110" x2="506" y2="110" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
-  <line x1="440" y1="336" x2="506" y2="380" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
-  <line x1="440" y1="520" x2="506" y2="560" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
-  <line x1="950" y1="140" x2="1026" y2="140" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
-  <text x="964" y="128" font-family="Courier New" font-size="16" text-anchor="start" fill="black">1</text>
-  <text x="1006" y="128" font-family="Courier New" font-size="16" text-anchor="start" fill="black">*</text>
-  <line x1="730" y1="268" x2="730" y2="326" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
-  <line x1="950" y1="390" x2="1026" y2="650" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
-  <line x1="950" y1="415" x2="1026" y2="905" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
-  <line x1="730" y1="626" x2="730" y2="686" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
-  <line x1="660" y1="806" x2="660" y2="876" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arrO)"/>
-  <text x="676" y="846" font-family="Courier New" font-size="15" text-anchor="start" fill="black">«use»</text>
-  <line x1="400" y1="726" x2="506" y2="742" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#tri)"/>
-  <line x1="400" y1="812" x2="506" y2="768" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#tri)"/>
-  <line x1="1170" y1="336" x2="1170" y2="396" stroke="black" stroke-width="2"/>
-  <text x="1184" y="356" font-family="Courier New" font-size="16" text-anchor="start" fill="black">1</text>
+  <rect x="33" y="15" width="1503" height="2016" fill="white"/>
+  <path d="M390,394 L390,428" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
+  <path d="M390,1230 L390,1264" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
+  <path d="M390,1004 L390,970" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#tri)"/>
+  <path d="M390,1466 L390,1432" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#tri)"/>
+  <path d="M390,1720 L390,1686" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#tri)"/>
+  <path d="M178,1030 L52,1030 L52,1348 L140.5,1348" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
+  <path d="M178,1018 L34,1018 L34,1832 L160,1832" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
+  <path d="M390,1772 L390,1806" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
+  <path d="M602,1030 L760,1030 L760,166 L1014.5,166" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arrO)"/>
+  <text x="614" y="996" font-family="Courier New" font-size="22" text-anchor="start" fill="black">«use»</text>
+  <path d="M539,1474 L800,1474 L800,276 L1014.5,276" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arrO)"/>
+  <text x="551" y="1460" font-family="Courier New" font-size="22" text-anchor="start" fill="black">«use»</text>
+  <path d="M539,1490 L840,1490 L840,949 L1056.5,949" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arrO)"/>
+  <path d="M539,1506 L880,1506 L880,1276 L1073.5,1276" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arrO)"/>
+  <path d="M674,1740 L920,1740 L920,386 L1014.5,386" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arrO)"/>
+  <text x="686" y="1712" font-family="Courier New" font-size="22" text-anchor="start" fill="black">«use»</text>
+  <path d="M620,1832 L1000,1832 L1000,1791 L1124,1791" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
+  <path d="M1264,1892 L1264,1858" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#tri)"/>
+  <path d="M1404,2004 L1535,2004 L1535,1791 L1404,1791" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#tri)"/>
+  <path d="M1404,1744 L1522,1744 L1522,1569 L1438,1569" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arrO)"/>
+  <text x="1412" y="1728" font-family="Courier New" font-size="22" text-anchor="start" fill="black">«use»</text>
+  <rect x="115.5" y="16" width="549" height="378" fill="white" stroke="black" stroke-width="2"/>
+  <text x="390" y="49" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">AppointmentController</text>
+  <line x1="115.5" y1="64" x2="664.5" y2="64" stroke="black" stroke-width="2"/>
+  <text x="129.5" y="100" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ createAppointment()</text>
+  <text x="196.7" y="134" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AppointmentResponse</text>
+  <text x="129.5" y="168" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ getMyAppointments()</text>
+  <text x="196.7" y="202" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: List&lt;AppointmentResponse&gt;</text>
+  <text x="129.5" y="236" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ getAppointment()</text>
+  <text x="196.7" y="270" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AppointmentResponse</text>
+  <text x="129.5" y="304" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ cancelAppointment() : void</text>
+  <text x="129.5" y="338" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ rescheduleAppointment()</text>
+  <text x="196.7" y="372" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AppointmentResponse</text>
+  <rect x="73.5" y="428" width="633" height="542" fill="white" stroke="black" stroke-width="2"/>
+  <text x="390" y="456" font-family="Courier New" font-size="22" text-anchor="middle" fill="black">«interface»</text>
+  <text x="390" y="486" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">AppointmentService</text>
+  <line x1="73.5" y1="504" x2="706.5" y2="504" stroke="black" stroke-width="2"/>
+  <text x="87.5" y="540" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ createAppointment()</text>
+  <text x="154.7" y="574" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AppointmentResponse</text>
+  <text x="87.5" y="608" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ getMyAppointments()</text>
+  <text x="154.7" y="642" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: List&lt;AppointmentResponse&gt;</text>
+  <text x="87.5" y="676" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ getMyAppointment()</text>
+  <text x="154.7" y="710" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AppointmentResponse</text>
+  <text x="87.5" y="744" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ cancelAppointment() : void</text>
+  <text x="87.5" y="778" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ getEmployeeCalendar()</text>
+  <text x="154.7" y="812" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: List&lt;OwnerAppointmentResponse&gt;</text>
+  <text x="87.5" y="846" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ rescheduleAppointment()</text>
+  <text x="154.7" y="880" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AppointmentResponse</text>
+  <text x="87.5" y="914" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ rescheduleAppointmentAsOwner()</text>
+  <text x="154.7" y="948" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AppointmentResponse</text>
+  <rect x="178" y="1004" width="424" height="52" fill="white" stroke="black" stroke-width="2"/>
+  <text x="390" y="1038" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">AppointmentServiceImpl</text>
+  <rect x="140.5" y="1090" width="499" height="140" fill="white" stroke="black" stroke-width="2"/>
+  <text x="390" y="1123" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">SlotController</text>
+  <line x1="140.5" y1="1138" x2="639.5" y2="1138" stroke="black" stroke-width="2"/>
+  <text x="154.5" y="1174" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ getAvailableSlots()</text>
+  <text x="221.7" y="1208" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AvailableSlotsResponse</text>
+  <rect x="140.5" y="1264" width="499" height="168" fill="white" stroke="black" stroke-width="2"/>
+  <text x="390" y="1292" font-family="Courier New" font-size="22" text-anchor="middle" fill="black">«interface»</text>
+  <text x="390" y="1322" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">SlotService</text>
+  <line x1="140.5" y1="1340" x2="639.5" y2="1340" stroke="black" stroke-width="2"/>
+  <text x="154.5" y="1376" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ getAvailableSlots()</text>
+  <text x="221.7" y="1410" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AvailableSlotsResponse</text>
+  <rect x="241" y="1466" width="298" height="52" fill="white" stroke="black" stroke-width="2"/>
+  <text x="390" y="1500" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">SlotServiceImpl</text>
+  <rect x="82" y="1552" width="616" height="134" fill="white" stroke="black" stroke-width="2"/>
+  <text x="390" y="1580" font-family="Courier New" font-size="22" text-anchor="middle" fill="black">«interface»</text>
+  <text x="390" y="1610" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">AppointmentReminderService</text>
+  <line x1="82" y1="1628" x2="698" y2="1628" stroke="black" stroke-width="2"/>
+  <text x="96" y="1664" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ sendReminder() : ReminderResponse</text>
+  <rect x="106" y="1720" width="568" height="52" fill="white" stroke="black" stroke-width="2"/>
+  <text x="390" y="1754" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">AppointmentReminderServiceImpl</text>
+  <rect x="1014.5" y="16" width="499" height="514" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1264" y="49" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">Appointment</text>
+  <line x1="1014.5" y1="64" x2="1513.5" y2="64" stroke="black" stroke-width="2"/>
+  <text x="1028.5" y="100" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- id : UUID</text>
+  <text x="1028.5" y="134" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- business : Business</text>
+  <text x="1028.5" y="168" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- service : Service</text>
+  <text x="1028.5" y="202" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- employee : Employee</text>
+  <text x="1028.5" y="236" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- clientEmail : String</text>
+  <text x="1028.5" y="270" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- clientName : String</text>
+  <text x="1028.5" y="304" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- startTime : Instant</text>
+  <text x="1028.5" y="338" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- endTime : Instant</text>
+  <text x="1028.5" y="372" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- status : AppointmentStatus</text>
+  <text x="1028.5" y="406" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- notes : String</text>
+  <text x="1028.5" y="440" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- reminderSentAt : Instant</text>
+  <text x="1028.5" y="474" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- createdAt : Instant</text>
+  <text x="1028.5" y="508" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- updatedAt : Instant</text>
+  <rect x="1097" y="564" width="334" height="196" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1264" y="592" font-family="Courier New" font-size="22" text-anchor="middle" fill="black">«enumeration»</text>
+  <text x="1264" y="622" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">AppointmentStatus</text>
+  <line x1="1097" y1="640" x2="1431" y2="640" stroke="black" stroke-width="2"/>
+  <text x="1111" y="674" font-family="Courier New" font-size="28" text-anchor="start" fill="black">CONFIRMED</text>
+  <text x="1111" y="706" font-family="Courier New" font-size="28" text-anchor="start" fill="black">CANCELLED</text>
+  <text x="1111" y="738" font-family="Courier New" font-size="28" text-anchor="start" fill="black">COMPLETED</text>
+  <rect x="1056.5" y="794" width="415" height="310" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1264" y="827" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">WorkingHours</text>
+  <line x1="1056.5" y1="842" x2="1471.5" y2="842" stroke="black" stroke-width="2"/>
+  <text x="1070.5" y="878" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- id : UUID</text>
+  <text x="1070.5" y="912" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- employee : Employee</text>
+  <text x="1070.5" y="946" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- dayOfWeek : DayOfWeek</text>
+  <text x="1070.5" y="980" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- startTime : LocalTime</text>
+  <text x="1070.5" y="1014" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- endTime : LocalTime</text>
+  <text x="1070.5" y="1048" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- createdAt : Instant</text>
+  <text x="1070.5" y="1082" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- updatedAt : Instant</text>
+  <rect x="1073.5" y="1138" width="381" height="276" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1264" y="1171" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">BreakBlock</text>
+  <line x1="1073.5" y1="1186" x2="1454.5" y2="1186" stroke="black" stroke-width="2"/>
+  <text x="1087.5" y="1222" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- id : UUID</text>
+  <text x="1087.5" y="1256" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- employee : Employee</text>
+  <text x="1087.5" y="1290" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- startTime : Instant</text>
+  <text x="1087.5" y="1324" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- endTime : Instant</text>
+  <text x="1087.5" y="1358" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- reason : String</text>
+  <text x="1087.5" y="1392" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- createdAt : Instant</text>
+  <rect x="1090" y="1448" width="348" height="242" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1264" y="1481" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">EmailMessage</text>
+  <line x1="1090" y1="1496" x2="1438" y2="1496" stroke="black" stroke-width="2"/>
+  <text x="1104" y="1532" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- to : String</text>
+  <text x="1104" y="1566" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- subject : String</text>
+  <text x="1104" y="1600" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- body : String</text>
+  <text x="1104" y="1634" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- replyTo : String</text>
+  <text x="1104" y="1668" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- fromName : String</text>
+  <rect x="160" y="1806" width="460" height="52" fill="white" stroke="black" stroke-width="2"/>
+  <text x="390" y="1840" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">EmailNotificationService</text>
+  <rect x="1124" y="1724" width="280" height="134" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1264" y="1752" font-family="Courier New" font-size="22" text-anchor="middle" fill="black">«interface»</text>
+  <text x="1264" y="1782" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">EmailSender</text>
+  <line x1="1124" y1="1800" x2="1404" y2="1800" stroke="black" stroke-width="2"/>
+  <text x="1138" y="1836" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ send() : void</text>
+  <rect x="1079" y="1892" width="370" height="52" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1264" y="1926" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">JavaMailEmailSender</text>
+  <rect x="1124" y="1978" width="280" height="52" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1264" y="2012" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">LogEmailSender</text>
 </svg>

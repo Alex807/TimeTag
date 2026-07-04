@@ -5,7 +5,12 @@
 
 TimeTag este o aplicație web de programări prin care afacerile din domeniul serviciilor
 își pot publica oferta, iar clienții pot căuta un serviciu și își pot rezerva singuri un
-interval liber, direct din browser. Sistemul distinge patru roluri/actori: clientul, proprietarul
+interval liber, direct din browser. Aplicația acoperă întregul parcurs online, de la
+descoperirea unei afaceri până la gestionarea programării: clientul caută servicii după
+localitate și dată, deschide profilul unei afaceri și își rezervă un interval, pe care apoi îl
+poate urmări, anula sau muta. De partea cealaltă, o afacere își administrează serviciile,
+echipa de angajați și programul de lucru, pe baza cărora sistemul calculează automat
+intervalele disponibile pentru rezervare. Sistemul distinge patru roluri/actori: clientul, proprietarul
 unei afaceri, angajatul și administratorul platformei. Rolul nu este ales manual la
 înregistrare, ci este derivat din date la fiecare autentificare: proprietarul unei afaceri
 active primește rolul de proprietar, un angajat activ pe cel de angajat, conturile aflate
@@ -17,7 +22,11 @@ urmărește din perspectiva fiecărui actor, apoi sintetizează cazurile de util
 
 \subsection{Diagrama cazurilor de utilizare}\label{sec:diagrama_usecase}
 
-\Cref{diagram:usecase} sintetizează scenariile de mai sus sub forma diagramei UML a
+Cazurile de utilizare sunt o modalitate consacrată, din limbajul de modelare UML, de a
+descrie la nivel înalt funcțiile pe care un sistem le oferă utilizatorilor săi, grupate pe
+actori. O diagramă a cazurilor de utilizare nu arată cum sunt realizate aceste funcții, ci
+doar cine le poate iniția și cum se leagă între ele, oferind o imagine de ansamblu înainte de
+detalierea fiecărui scenariu. \Cref{diagram:usecase} sintetizează scenariile de mai sus sub forma diagramei UML a
 cazurilor de utilizare. Cei patru actori reprezintă roluri, nu persoane: același cont
 Google poate fi într-o zi client și, după înscrierea unei afaceri, proprietar. Căutarea
 serviciilor și vizualizarea profilului unei afaceri sunt publice, accesibile și
@@ -33,6 +42,12 @@ trimite din lista programărilor angajatului.
 	\caption{Diagrama cazurilor de utilizare ale sistemului TimeTag}
 	\label{diagram:usecase}
 \end{diagram}
+
+Cei patru actori ai sistemului corespund celor patru roluri: clientul, angajatul,
+proprietarul și administratorul platformei. Clientul caută servicii și își gestionează
+propriile programări, angajatul își urmărește programul și vizitele din afacerile în care
+lucrează, proprietarul își administrează afacerea împreună cu serviciile și echipa ei, iar
+administratorul supraveghează și întreține întreaga platformă.
 
 \subsection{Scenarii de utilizare principale}\label{sec:cazuri_utilizare}
 
@@ -634,11 +649,4 @@ continuare, în ordinea în care au fost discutate.
 	\includegraphics[width=\textwidth]{imagini/ui-panou-angajat.png}
 	\caption{Panoul angajatului, cu programările zilei și reamintirile prin e-mail}
 	\label{fig:ui-panou-angajat}
-\end{figure}
-
-\begin{figure}[h]
-	\centering
-	\includegraphics[width=\textwidth]{imagini/ui-administrare.png}
-	\caption{Pagina de administrare, cu statisticile sistemului}
-	\label{fig:ui-administrare}
 \end{figure}

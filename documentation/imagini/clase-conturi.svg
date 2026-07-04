@@ -1,157 +1,127 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1300" viewBox="0 0 1600 1300">
+<svg xmlns="http://www.w3.org/2000/svg" width="1432" height="1924" viewBox="39 15 1432 1924">
   <defs>
-    <marker id="arrO" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M2,1 L13,7 L2,13" fill="none" stroke="black" stroke-width="2"/>
-    </marker>
-    <marker id="tri" markerWidth="22" markerHeight="20" refX="19" refY="9" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M2,1 L19,9 L2,17 Z" fill="white" stroke="black" stroke-width="2"/>
-    </marker>
+    <marker id="arrO" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M2,1 L13,7 L2,13" fill="none" stroke="black" stroke-width="2"/></marker>
+    <marker id="tri" markerWidth="22" markerHeight="20" refX="19" refY="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M2,1 L19,9 L2,17 Z" fill="white" stroke="black" stroke-width="2"/></marker>
   </defs>
-
-  <rect x="0" y="0" width="1600" height="1300" fill="white"/>
-
-  <rect x="60" y="90" width="340" height="92" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="60" y1="130" x2="400" y2="130" stroke="black" stroke-width="2"/>
-  <line x1="60" y1="146" x2="400" y2="146" stroke="black" stroke-width="2"/>
-  <text x="230" y="118" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">GoogleTokenAuthFilter</text>
-  <text x="72" y="172" font-family="Courier New" font-size="17" text-anchor="start" fill="black">doFilterInternal(cerere)</text>
-
-  <rect x="470" y="90" width="360" height="92" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="470" y1="130" x2="830" y2="130" stroke="black" stroke-width="2"/>
-  <line x1="470" y1="146" x2="830" y2="146" stroke="black" stroke-width="2"/>
-  <text x="650" y="118" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">GoogleTokenVerifier</text>
-  <text x="482" y="172" font-family="Courier New" font-size="17" text-anchor="start" fill="black">verify(jeton):AuthenticatedUser</text>
-
-  <rect x="900" y="90" width="300" height="132" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="900" y1="130" x2="1200" y2="130" stroke="black" stroke-width="2"/>
-  <line x1="900" y1="210" x2="1200" y2="210" stroke="black" stroke-width="2"/>
-  <text x="1050" y="118" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">AuthenticatedUser</text>
-  <text x="912" y="154" font-family="Courier New" font-size="17" text-anchor="start" fill="black">email : String</text>
-  <text x="912" y="178" font-family="Courier New" font-size="17" text-anchor="start" fill="black">name : String</text>
-  <text x="912" y="202" font-family="Courier New" font-size="17" text-anchor="start" fill="black">picture : String</text>
-
-  <line x1="400" y1="136" x2="466" y2="136" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
-  <line x1="830" y1="136" x2="896" y2="136" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arrO)"/>
-  <text x="863" y="122" font-family="Courier New" font-size="15" text-anchor="middle" fill="black">«create»</text>
-
-  <rect x="60" y="320" width="340" height="92" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="60" y1="360" x2="400" y2="360" stroke="black" stroke-width="2"/>
-  <line x1="60" y1="376" x2="400" y2="376" stroke="black" stroke-width="2"/>
-  <text x="230" y="348" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">AccountController</text>
-  <text x="72" y="402" font-family="Courier New" font-size="17" text-anchor="start" fill="black">resolve(cerere)</text>
-
-  <rect x="60" y="470" width="340" height="164" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="60" y1="510" x2="400" y2="510" stroke="black" stroke-width="2"/>
-  <line x1="60" y1="526" x2="400" y2="526" stroke="black" stroke-width="2"/>
-  <text x="230" y="498" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">ProfileController</text>
-  <text x="72" y="552" font-family="Courier New" font-size="17" text-anchor="start" fill="black">getProfile()</text>
-  <text x="72" y="576" font-family="Courier New" font-size="17" text-anchor="start" fill="black">updateProfile(cerere)</text>
-  <text x="72" y="600" font-family="Courier New" font-size="17" text-anchor="start" fill="black">uploadAvatar(fișier)</text>
-  <text x="72" y="624" font-family="Courier New" font-size="17" text-anchor="start" fill="black">removeAvatar()</text>
-
-  <rect x="470" y="320" width="400" height="208" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="470" y1="384" x2="870" y2="384" stroke="black" stroke-width="2"/>
-  <line x1="470" y1="400" x2="870" y2="400" stroke="black" stroke-width="2"/>
-  <text x="670" y="345" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">«interface»</text>
-  <text x="670" y="372" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">AccountService</text>
-  <text x="482" y="426" font-family="Courier New" font-size="17" text-anchor="start" fill="black">resolveAccount(email, nume)</text>
-  <text x="482" y="450" font-family="Courier New" font-size="17" text-anchor="start" fill="black">getProfile(email)</text>
-  <text x="482" y="474" font-family="Courier New" font-size="17" text-anchor="start" fill="black">updateProfile(email, cerere)</text>
-  <text x="482" y="498" font-family="Courier New" font-size="17" text-anchor="start" fill="black">setAvatar(email, url)</text>
-  <text x="482" y="522" font-family="Courier New" font-size="17" text-anchor="start" fill="black">removeAvatar(email)</text>
-
-  <rect x="470" y="610" width="400" height="92" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="470" y1="650" x2="870" y2="650" stroke="black" stroke-width="2"/>
-  <line x1="470" y1="666" x2="870" y2="666" stroke="black" stroke-width="2"/>
-  <text x="670" y="638" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">AccountServiceImpl</text>
-  <text x="482" y="692" font-family="Courier New" font-size="17" text-anchor="start" fill="black">determineRole(cont):UserRole</text>
-
-  <line x1="670" y1="610" x2="670" y2="532" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#tri)"/>
-
-  <rect x="940" y="320" width="360" height="116" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="940" y1="384" x2="1300" y2="384" stroke="black" stroke-width="2"/>
-  <line x1="940" y1="400" x2="1300" y2="400" stroke="black" stroke-width="2"/>
-  <text x="1120" y="345" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">«interface»</text>
-  <text x="1120" y="372" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">UserAccountRepository</text>
-  <text x="952" y="426" font-family="Courier New" font-size="17" text-anchor="start" fill="black">findByEmail(email)</text>
-
-  <rect x="940" y="500" width="360" height="252" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="940" y1="540" x2="1300" y2="540" stroke="black" stroke-width="2"/>
-  <line x1="940" y1="740" x2="1300" y2="740" stroke="black" stroke-width="2"/>
-  <text x="1120" y="528" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">UserAccount</text>
-  <text x="952" y="566" font-family="Courier New" font-size="17" text-anchor="start" fill="black">id : UUID</text>
-  <text x="952" y="590" font-family="Courier New" font-size="17" text-anchor="start" fill="black">email : String</text>
-  <text x="952" y="614" font-family="Courier New" font-size="17" text-anchor="start" fill="black">role : UserRole</text>
-  <text x="952" y="638" font-family="Courier New" font-size="17" text-anchor="start" fill="black">phoneNumber : String</text>
-  <text x="952" y="662" font-family="Courier New" font-size="17" text-anchor="start" fill="black">phoneVerified : boolean</text>
-  <text x="952" y="686" font-family="Courier New" font-size="17" text-anchor="start" fill="black">firstName : String</text>
-  <text x="952" y="710" font-family="Courier New" font-size="17" text-anchor="start" fill="black">lastName : String</text>
-  <text x="952" y="734" font-family="Courier New" font-size="17" text-anchor="start" fill="black">imageUrl : String</text>
-
-  <rect x="1380" y="540" width="190" height="168" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="1380" y1="604" x2="1570" y2="604" stroke="black" stroke-width="2"/>
-  <text x="1475" y="565" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">«enumeration»</text>
-  <text x="1475" y="592" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">UserRole</text>
-  <text x="1392" y="630" font-family="Courier New" font-size="17" text-anchor="start" fill="black">ADMIN</text>
-  <text x="1392" y="654" font-family="Courier New" font-size="17" text-anchor="start" fill="black">OWNER</text>
-  <text x="1392" y="678" font-family="Courier New" font-size="17" text-anchor="start" fill="black">EMPLOYEE</text>
-  <text x="1392" y="702" font-family="Courier New" font-size="17" text-anchor="start" fill="black">CLIENT</text>
-
-  <line x1="400" y1="366" x2="466" y2="366" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
-  <line x1="400" y1="540" x2="466" y2="475" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
-  <line x1="870" y1="645" x2="936" y2="404" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
-  <line x1="1120" y1="436" x2="1120" y2="496" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
-  <text x="1134" y="456" font-family="Courier New" font-size="16" text-anchor="start" fill="black">1</text>
-  <text x="1134" y="490" font-family="Courier New" font-size="16" text-anchor="start" fill="black">*</text>
-  <line x1="1300" y1="620" x2="1380" y2="620" stroke="black" stroke-width="2"/>
-  <text x="1362" y="610" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">1</text>
-
-  <rect x="60" y="820" width="340" height="128" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="60" y1="860" x2="400" y2="860" stroke="black" stroke-width="2"/>
-  <line x1="60" y1="876" x2="400" y2="876" stroke="black" stroke-width="2"/>
-  <text x="230" y="848" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">PhoneVerificationController</text>
-  <text x="72" y="902" font-family="Courier New" font-size="17" text-anchor="start" fill="black">requestCode(cerere)</text>
-  <text x="72" y="926" font-family="Courier New" font-size="17" text-anchor="start" fill="black">confirmCode(cod)</text>
-
-  <rect x="470" y="820" width="400" height="144" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="470" y1="884" x2="870" y2="884" stroke="black" stroke-width="2"/>
-  <line x1="470" y1="900" x2="870" y2="900" stroke="black" stroke-width="2"/>
-  <text x="670" y="845" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">«interface»</text>
-  <text x="670" y="872" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">PhoneVerificationService</text>
-  <text x="482" y="926" font-family="Courier New" font-size="17" text-anchor="start" fill="black">requestCode(email, telefon)</text>
-  <text x="482" y="950" font-family="Courier New" font-size="17" text-anchor="start" fill="black">confirmCode(email, cod)</text>
-
-  <rect x="940" y="820" width="360" height="238" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="940" y1="860" x2="1300" y2="860" stroke="black" stroke-width="2"/>
-  <line x1="940" y1="1046" x2="1300" y2="1046" stroke="black" stroke-width="2"/>
-  <text x="1120" y="848" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">PhoneVerificationCode</text>
-  <text x="952" y="886" font-family="Courier New" font-size="17" text-anchor="start" fill="black">id : UUID</text>
-  <text x="952" y="910" font-family="Courier New" font-size="17" text-anchor="start" fill="black">account : UserAccount</text>
-  <text x="952" y="934" font-family="Courier New" font-size="17" text-anchor="start" fill="black">phoneNumber : String</text>
-  <text x="952" y="958" font-family="Courier New" font-size="17" text-anchor="start" fill="black">codeHash : String</text>
-  <text x="952" y="982" font-family="Courier New" font-size="17" text-anchor="start" fill="black">expiresAt : Instant</text>
-  <text x="952" y="1006" font-family="Courier New" font-size="17" text-anchor="start" fill="black">attemptCount : int</text>
-  <text x="952" y="1030" font-family="Courier New" font-size="17" text-anchor="start" fill="black">consumed : boolean</text>
-
-  <rect x="470" y="1040" width="300" height="116" fill="white" stroke="black" stroke-width="2"/>
-  <line x1="470" y1="1104" x2="770" y2="1104" stroke="black" stroke-width="2"/>
-  <line x1="470" y1="1120" x2="770" y2="1120" stroke="black" stroke-width="2"/>
-  <text x="620" y="1065" font-family="Courier New" font-size="16" text-anchor="middle" fill="black">«interface»</text>
-  <text x="620" y="1092" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">SmsSender</text>
-  <text x="482" y="1146" font-family="Courier New" font-size="17" text-anchor="start" fill="black">send(telefon, mesaj)</text>
-
-  <rect x="290" y="1220" width="280" height="52" fill="white" stroke="black" stroke-width="2"/>
-  <text x="430" y="1252" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">TwilioSmsSender</text>
-
-  <rect x="660" y="1220" width="280" height="52" fill="white" stroke="black" stroke-width="2"/>
-  <text x="800" y="1252" font-family="Courier New" font-size="20" font-weight="bold" text-anchor="middle" fill="black">LogSmsSender</text>
-
-  <line x1="400" y1="880" x2="466" y2="880" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
-  <line x1="870" y1="880" x2="936" y2="880" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
-  <line x1="620" y1="964" x2="620" y2="1036" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
-  <line x1="470" y1="1230" x2="576" y2="1162" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#tri)"/>
-  <line x1="770" y1="1230" x2="668" y2="1162" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#tri)"/>
-  <line x1="1120" y1="816" x2="1120" y2="756" stroke="black" stroke-width="2"/>
-  <text x="1134" y="812" font-family="Courier New" font-size="16" text-anchor="start" fill="black">*</text>
-  <text x="1134" y="774" font-family="Courier New" font-size="16" text-anchor="start" fill="black">1</text>
+  <rect x="39" y="15" width="1432" height="1924" fill="white"/>
+  <path d="M370,122 L370,156" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
+  <path d="M370,296 L370,330" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arrO)"/>
+  <text x="384" y="320" font-family="Courier New" font-size="22" text-anchor="start" fill="black">«create»</text>
+  <path d="M370,1022 L370,1056" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
+  <path d="M112,591 L40,591 L40,1276 L120.5,1276" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
+  <path d="M370,1530 L370,1496" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#tri)"/>
+  <path d="M546,1556 L730,1556 L730,1358 L886,1358" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arrO)"/>
+  <text x="558" y="1542" font-family="Courier New" font-size="22" text-anchor="start" fill="black">«use»</text>
+  <path d="M1110,224 L1110,258" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
+  <path d="M1110,528 L1110,494" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#tri)"/>
+  <path d="M1110,580 L1110,614" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
+  <path d="M1110,782 L1110,748" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#tri)"/>
+  <path d="M1232,894 L1450,894 L1450,681 L1250,681" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#tri)"/>
+  <path d="M1376,554 L1470,554 L1470,994 L1313,994" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arrO)"/>
+  <text x="1386" y="540" font-family="Courier New" font-size="22" text-anchor="start" fill="black">«use»</text>
+  <path d="M1110,1264 L1110,1298" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrO)"/>
+  <text x="1082" y="1287" font-family="Courier New" font-size="22" text-anchor="start" fill="black">*</text>
+  <text x="1122" y="1287" font-family="Courier New" font-size="22" text-anchor="start" fill="black">1  -account</text>
+  <rect x="129" y="16" width="482" height="106" fill="white" stroke="black" stroke-width="2"/>
+  <text x="370" y="49" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">GoogleTokenAuthFilter</text>
+  <line x1="129" y1="64" x2="611" y2="64" stroke="black" stroke-width="2"/>
+  <text x="143" y="100" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ doFilterInternal() : void</text>
+  <rect x="78.5" y="156" width="583" height="140" fill="white" stroke="black" stroke-width="2"/>
+  <text x="370" y="189" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">GoogleTokenVerifier</text>
+  <line x1="78.5" y1="204" x2="661.5" y2="204" stroke="black" stroke-width="2"/>
+  <text x="92.5" y="240" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ verify()</text>
+  <text x="159.7" y="274" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: Optional&lt;AuthenticatedUser&gt;</text>
+  <rect x="203" y="330" width="334" height="174" fill="white" stroke="black" stroke-width="2"/>
+  <text x="370" y="363" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">AuthenticatedUser</text>
+  <line x1="203" y1="378" x2="537" y2="378" stroke="black" stroke-width="2"/>
+  <text x="217" y="414" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- email : String</text>
+  <text x="217" y="448" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- name : String</text>
+  <text x="217" y="482" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- picture : String</text>
+  <rect x="112" y="538" width="516" height="106" fill="white" stroke="black" stroke-width="2"/>
+  <text x="370" y="571" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">AccountController</text>
+  <line x1="112" y1="586" x2="628" y2="586" stroke="black" stroke-width="2"/>
+  <text x="126" y="622" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ resolve() : AccountResponse</text>
+  <rect x="120.5" y="678" width="499" height="344" fill="white" stroke="black" stroke-width="2"/>
+  <text x="370" y="711" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">ProfileController</text>
+  <line x1="120.5" y1="726" x2="619.5" y2="726" stroke="black" stroke-width="2"/>
+  <text x="134.5" y="762" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ getProfile()</text>
+  <text x="201.7" y="796" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AccountProfileResponse</text>
+  <text x="134.5" y="830" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ updateProfile()</text>
+  <text x="201.7" y="864" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AccountProfileResponse</text>
+  <text x="134.5" y="898" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ uploadAvatar()</text>
+  <text x="201.7" y="932" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AccountProfileResponse</text>
+  <text x="134.5" y="966" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ removeAvatar()</text>
+  <text x="201.7" y="1000" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AccountProfileResponse</text>
+  <rect x="120.5" y="1056" width="499" height="440" fill="white" stroke="black" stroke-width="2"/>
+  <text x="370" y="1084" font-family="Courier New" font-size="22" text-anchor="middle" fill="black">«interface»</text>
+  <text x="370" y="1114" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">AccountService</text>
+  <line x1="120.5" y1="1132" x2="619.5" y2="1132" stroke="black" stroke-width="2"/>
+  <text x="134.5" y="1168" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ resolveAccount()</text>
+  <text x="201.7" y="1202" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AccountResponse</text>
+  <text x="134.5" y="1236" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ getProfile()</text>
+  <text x="201.7" y="1270" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AccountProfileResponse</text>
+  <text x="134.5" y="1304" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ updateProfile()</text>
+  <text x="201.7" y="1338" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AccountProfileResponse</text>
+  <text x="134.5" y="1372" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ setAvatar()</text>
+  <text x="201.7" y="1406" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AccountProfileResponse</text>
+  <text x="134.5" y="1440" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ removeAvatar()</text>
+  <text x="201.7" y="1474" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: AccountProfileResponse</text>
+  <rect x="194" y="1530" width="352" height="52" fill="white" stroke="black" stroke-width="2"/>
+  <text x="370" y="1564" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">AccountServiceImpl</text>
+  <rect x="835.5" y="16" width="549" height="208" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1110" y="49" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">PhoneVerificationController</text>
+  <line x1="835.5" y1="64" x2="1384.5" y2="64" stroke="black" stroke-width="2"/>
+  <text x="849.5" y="100" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ requestCode()</text>
+  <text x="916.7" y="134" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: PhoneVerificationResponse</text>
+  <text x="849.5" y="168" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ confirmCode()</text>
+  <text x="916.7" y="202" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: PhoneVerificationResponse</text>
+  <rect x="835.5" y="258" width="549" height="236" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1110" y="286" font-family="Courier New" font-size="22" text-anchor="middle" fill="black">«interface»</text>
+  <text x="1110" y="316" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">PhoneVerificationService</text>
+  <line x1="835.5" y1="334" x2="1384.5" y2="334" stroke="black" stroke-width="2"/>
+  <text x="849.5" y="370" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ requestCode()</text>
+  <text x="916.7" y="404" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: PhoneVerificationResponse</text>
+  <text x="849.5" y="438" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ confirmCode()</text>
+  <text x="916.7" y="472" font-family="Courier New" font-size="28" text-anchor="start" fill="black">: PhoneVerificationResponse</text>
+  <rect x="844" y="528" width="532" height="52" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1110" y="562" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">PhoneVerificationServiceImpl</text>
+  <rect x="970" y="614" width="280" height="134" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1110" y="642" font-family="Courier New" font-size="22" text-anchor="middle" fill="black">«interface»</text>
+  <text x="1110" y="672" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">SmsSender</text>
+  <line x1="970" y1="690" x2="1250" y2="690" stroke="black" stroke-width="2"/>
+  <text x="984" y="726" font-family="Courier New" font-size="28" text-anchor="start" fill="black">+ send() : void</text>
+  <rect x="961" y="782" width="298" height="52" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1110" y="816" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">TwilioSmsSender</text>
+  <rect x="988" y="868" width="244" height="52" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1110" y="902" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">LogSmsSender</text>
+  <rect x="907" y="954" width="406" height="310" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1110" y="987" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">PhoneVerificationCode</text>
+  <line x1="907" y1="1002" x2="1313" y2="1002" stroke="black" stroke-width="2"/>
+  <text x="921" y="1038" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- id : UUID</text>
+  <text x="921" y="1072" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- phoneNumber : String</text>
+  <text x="921" y="1106" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- codeHash : String</text>
+  <text x="921" y="1140" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- expiresAt : Instant</text>
+  <text x="921" y="1174" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- attemptCount : int</text>
+  <text x="921" y="1208" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- maxAttempts : int</text>
+  <text x="921" y="1242" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- consumed : boolean</text>
+  <rect x="886" y="1298" width="448" height="378" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1110" y="1331" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">UserAccount</text>
+  <line x1="886" y1="1346" x2="1334" y2="1346" stroke="black" stroke-width="2"/>
+  <text x="900" y="1382" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- id : UUID</text>
+  <text x="900" y="1416" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- email : String</text>
+  <text x="900" y="1450" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- role : UserRole</text>
+  <text x="900" y="1484" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- phoneNumber : String</text>
+  <text x="900" y="1518" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- phoneVerified : boolean</text>
+  <text x="900" y="1552" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- firstName : String</text>
+  <text x="900" y="1586" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- lastName : String</text>
+  <text x="900" y="1620" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- imageUrl : String</text>
+  <text x="900" y="1654" font-family="Courier New" font-size="28" text-anchor="start" fill="black">- description : String</text>
+  <rect x="1024" y="1710" width="172" height="228" fill="white" stroke="black" stroke-width="2"/>
+  <text x="1110" y="1738" font-family="Courier New" font-size="22" text-anchor="middle" fill="black">«enumeration»</text>
+  <text x="1110" y="1768" font-family="Courier New" font-size="30" font-weight="bold" text-anchor="middle" fill="black">UserRole</text>
+  <line x1="1024" y1="1786" x2="1196" y2="1786" stroke="black" stroke-width="2"/>
+  <text x="1038" y="1820" font-family="Courier New" font-size="28" text-anchor="start" fill="black">ADMIN</text>
+  <text x="1038" y="1852" font-family="Courier New" font-size="28" text-anchor="start" fill="black">OWNER</text>
+  <text x="1038" y="1884" font-family="Courier New" font-size="28" text-anchor="start" fill="black">EMPLOYEE</text>
+  <text x="1038" y="1916" font-family="Courier New" font-size="28" text-anchor="start" fill="black">CLIENT</text>
 </svg>
