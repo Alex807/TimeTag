@@ -5,7 +5,7 @@
 
 TimeTag este o aplicație web de programări prin care afacerile din domeniul serviciilor
 își pot publica oferta, iar clienții pot căuta un serviciu și își pot rezerva singuri un
-interval liber, direct din browser. Sistemul distinge patru roluri: clientul, proprietarul
+interval liber, direct din browser. Sistemul distinge patru roluri/actori: clientul, proprietarul
 unei afaceri, angajatul și administratorul platformei. Rolul nu este ales manual la
 înregistrare, ci este derivat din date la fiecare autentificare: proprietarul unei afaceri
 active primește rolul de proprietar, un angajat activ pe cel de angajat, conturile aflate
@@ -15,52 +15,6 @@ pornește de la scenariul de referință introdus în \cref{sec:scenariu_referin
 urmărește din perspectiva fiecărui actor, apoi sintetizează cazurile de utilizare în
 \cref{diagram:usecase} și le discută pe rând.
 
-\subsection{Scenarii de utilizare}\label{sec:scenarii_utilizare}
-
-\paragraph{Perspectiva clientei.} Ioana vrea să se tundă sâmbătă și nu are timp să sune
-la salon în timpul programului. Deschide TimeTag și, fără să aibă nevoie de cont,
-completează căutarea de pe prima pagină: serviciul dorit, localitatea și data. Primește
-lista afacerilor care oferă serviciul căutat și sunt deschise în ziua respectivă, iar dacă
-în orașul ei nu se găsește niciun rezultat, căutarea se lărgește automat la localitățile
-din același județ. Din listă deschide profilul salonului \enquote{Eleganza}, unde vede
-galeria de imagini, serviciile cu prețuri și durate, echipa și recenziile lăsate de alte
-cliente. Alege serviciul de tuns și angajata preferată, iar aplicația îi arată intervalele
-încă libere din ziua aleasă. Pentru a confirma programarea se autentifică cu contul
-Google, iar pentru că este prima ei programare, i se cere să își verifice numărul de
-telefon printr-un cod primit prin SMS. După confirmare, programarea apare în pagina
-programărilor proprii, de unde o poate anula sau reprograma, iar după ce vizita a avut
-loc poate lăsa o recenzie.
-
-\paragraph{Perspectiva proprietarei.} Maria, proprietara salonului, se autentifică cu
-contul Google și completează formularul de înscriere a afacerii: numele și descrierea
-salonului, localitatea aleasă din nomenclatorul de localități, datele de contact, sigla și
-până la zece imagini de prezentare pentru galerie. Odată înscrisă afacerea, contul ei
-primește rolul de proprietar. Își definește apoi serviciile, fiecare cu denumire,
-categorie, durată și preț, și stabilește care angajate le pot presta. Pentru a-și aduce
-echipa în aplicație generează câte un token de invitație, iar când angajatele își depun
-cererile de înrolare, le aprobă din panoul de administrare al salonului și le setează
-fiecăreia programul de lucru. De aici încolo poate urmări calendarul fiecărei angajate,
-poate reprograma o vizită atunci când o clientă sună să mute ora și poate răspunde
-public la recenziile primite.
-
-\paragraph{Perspectiva angajatei.} Andreea, una dintre cele trei angajate ale salonului,
-primește de la Maria token-ul de invitație. Se autentifică cu contul Google, introduce
-token-ul și își trimite cererea de înrolare; după ce Maria o aprobă, contul ei primește
-rolul de angajat. Din panoul propriu își vede programările -- cine vine, la ce oră și
-pentru ce serviciu --, își consultă programul de lucru stabilit de Maria și își poate
-adăuga pauze, care blochează intervalele respective la rezervare. Înaintea unei programări
-confirmate poate trimite clientei o reamintire prin e-mail; mesajul este expediat de
-sistem, dar poartă numele Andreei și are adresa ei setată pentru răspuns, astfel încât
-clienta îi poate scrie direct.
-
-\paragraph{Perspectiva administratorului.} Rolul de administrator este rezervat
-conturilor aflate pe o listă definită în configurarea serverului, iar un astfel de cont
-primește drepturi depline la autentificare. Administratorul urmărește starea platformei
-printr-un set de statistici -- numărul de conturi pe fiecare rol, numărul de afaceri
-active, distribuția programărilor pe stări, numărul de servicii și de recenzii -- și
-gestionează datele întregului sistem, cu acces nelimitat asupra lor, inclusiv cu
-posibilitatea de a le șterge complet.
-
 \subsection{Diagrama cazurilor de utilizare}\label{sec:diagrama_usecase}
 
 \Cref{diagram:usecase} sintetizează scenariile de mai sus sub forma diagramei UML a
@@ -68,13 +22,10 @@ cazurilor de utilizare. Cei patru actori reprezintă roluri, nu persoane: acela�
 Google poate fi într-o zi client și, după înscrierea unei afaceri, proprietar. Căutarea
 serviciilor și vizualizarea profilului unei afaceri sunt publice, accesibile și
 vizitatorilor neautentificați; toate celelalte operații presupun autentificarea cu contul
-Google. Pentru lizibilitate, relația 'include' către autentificare este figurată doar
-pentru cazul de utilizare principal al fiecărui rol, nu pentru fiecare caz în parte.
-Relațiile 'extend' marchează comportamente condiționate: verificarea numărului de telefon
+Google. Relațiile 'extend' marchează comportamente condiționate: verificarea numărului de telefon
 apare doar atunci când clientul nu are încă un număr confirmat, anularea sau
 reprogramarea pornesc din lista programărilor proprii, iar reamintirea prin e-mail se
-trimite din lista programărilor angajatului. Conform convenției UML, cazurile de
-utilizare care extind un caz de bază nu sunt legate direct de actor.
+trimite din lista programărilor angajatului.
 
 \begin{diagram}[H]
 	\centering
@@ -83,9 +34,9 @@ utilizare care extind un caz de bază nu sunt legate direct de actor.
 	\label{diagram:usecase}
 \end{diagram}
 
-\subsection{Cazurile de utilizare principale}\label{sec:cazuri_utilizare}
+\subsection{Scenarii de utilizare principale}\label{sec:cazuri_utilizare}
 
-Cazurile de utilizare din \cref{diagram:usecase} sunt discutate pe scurt în continuare,
+Scenariile de utilizare din \cref{diagram:usecase} sunt discutate pe scurt în continuare,
 în ordinea în care apar în fluxul obișnuit al aplicației.
 
 \paragraph{Autentificarea cu contul Google.} Aplicația nu gestionează parole proprii:
@@ -97,6 +48,13 @@ de intrare este existența unui cont Google valid, iar la ieșire utilizatorul a
 sesiune autentificată și un rol atribuit, în funcție de care interfața îi arată doar
 paginile relevante.
 
+\paragraph{Gestionarea contului propriu.} Indiferent de rol, orice utilizator autentificat
+are o pagină de cont în care își administrează datele personale: își schimbă numele și o
+scurtă descriere proprie și își încarcă sau șterge poza de profil. Tot de aici își poate
+actualiza ori reverifica numărul de telefon, folosind același mecanism de confirmare prin
+SMS. Datele contului sunt comune tuturor rolurilor, așa că aceeași persoană le păstrează
+fie că intră ca client, ca angajat sau ca proprietar.
+
 \paragraph{Căutarea serviciilor după localitate și dată.} Cazul de utilizare este public
 și pornește de pe prima pagină a aplicației. Clientul poate combina mai multe criterii:
 un text liber căutat în denumirile serviciilor, o categorie, localitatea și, opțional, o
@@ -105,6 +63,17 @@ potrivite criteriilor și al căror program de lucru se suprapune cu fereastra d
 cerută. Căutarea încearcă mai întâi potrivirea exactă pe localitate, iar dacă aceasta nu
 întoarce niciun rezultat, se extinde la localitățile din același județ, astfel încât
 clientul să primească alternative apropiate în loc de o listă goală.
+
+\paragraph{Rafinarea rezultatelor căutării.} Pe pagina de rezultate, clientul poate ordona
+afacerile găsite după mai multe criterii combinabile -- preț crescător sau descrescător,
+nota medie, ordine alfabetică sau distanța până la el -- și le poate vedea totodată marcate
+pe o hartă cu pini pe care poate da click pentru a ajunge la profilul afacerii. Sortarea
+după distanță și afișarea pe hartă se sprijină pe coordonatele fiecărei afaceri, obținute
+prin geocodarea adresei la înscriere: serverul trimite adresa către serviciul OpenStreetMap
+și reține latitudinea și longitudinea întoarse, iar dacă adresa nu este găsită, afacerea
+rămâne fără coordonate și este exclusă de pe hartă. Distanțele propriu-zise se calculează în
+browser, după ce clientul permite accesul la locația sa, astfel încât aplicația poate filtra
+afacerile cele mai apropiate de el.
 
 \paragraph{Vizualizarea profilului unei afaceri.} Tot fără autentificare, clientul poate
 deschide pagina dedicată unei afaceri, care adună într-un singur loc informațiile
@@ -131,13 +100,39 @@ confirmat, numărul rămâne asociat contului și pasul nu se mai repetă la pro
 următoare. Verificarea există pentru ca afacerea să aibă un mijloc real de contact al
 clientului în cazul unei probleme cu programarea.
 
-\paragraph{Gestionarea programărilor proprii.} Clientul își vede toate programările,
-viitoare și trecute, cu detaliile fiecăreia: serviciul, profesionistul, data și starea.
-O programare confirmată poate fi anulată, ceea ce eliberează automat intervalul pentru
-alți clienți, sau reprogramată într-un alt interval liber al aceluiași profesionist.
-Programările al căror interval a trecut sunt marcate automat de sistem ca finalizate,
-fără vreo intervenție manuală, iar din acel moment clientul nu le mai poate modifica,
-dar poate lăsa o recenzie.
+\paragraph{Vizualizarea programărilor proprii.} Clientul are o pagină în care își vede
+toate programările, viitoare și trecute, separate în cele care urmează și un istoric al
+celor încheiate. Fiecare intrare arată serviciul, afacerea și profesionistul, data și
+intervalul orar, prețul și starea programării -- confirmată, anulată sau finalizată --,
+iar lista poate fi restrânsă cu filtre după stare și după perioadă, ca să găsească mai
+ușor o anumită vizită. Programările al căror interval a trecut sunt trecute automat în
+starea finalizată printr-o verificare periodică a sistemului, fără vreo intervenție a
+clientului sau a angajatului.
+
+\paragraph{Consultarea detaliilor unei programări.} Din listă, clientul poate deschide
+pagina de detaliu a unei programări, care strânge într-un singur loc informațiile
+necesare pentru vizita respectivă. Pe lângă serviciu, profesionist și interval, sunt
+afișate datele de contact ale afacerii -- numărul de telefon apelabil direct, adresa și
+un link cu indicații către locație pe hartă. Tot de aici o programare confirmată poate fi
+anulată, ceea ce eliberează automat intervalul pentru alți clienți. Dacă profesionistul
+asignat nu mai face parte din echipa afacerii, clientul este avertizat printr-un marcaj
+pe programare.
+
+\paragraph{Modificarea orei unei programări.} O programare confirmată poate fi mutată
+într-un alt interval, atât timp cât mai sunt cel puțin șase ore până la ora ei. Clientul
+alege o zi și una dintre orele rămase libere la același serviciu și același profesionist,
+intervalul actual fiind păstrat disponibil pe durata alegerii. La confirmare, programarea
+trece în noul interval, iar marcajul unei reamintiri trimise anterior este șters, astfel
+încât angajatul să poată retrimite o reamintire pentru noua oră; atât clientul, cât și
+angajatul sunt anunțați prin e-mail de schimbare.
+
+\paragraph{Reluarea unui serviciu folosit anterior.} Pentru o programare deja finalizată
+sau anulată, clientul poate relua același serviciu fără să îl mai caute de la început.
+Aplicația verifică dacă serviciul și afacerea sunt încă active și, în caz afirmativ,
+oferă un buton care pornește un flux nou de rezervare cu serviciul deja selectat,
+clientul urmând doar să aleagă profesionistul și un interval liber. Spre deosebire de
+mutarea orei, aici programarea veche rămâne neatinsă și se creează una nouă; dacă între
+timp afacerea a fost închisă sau serviciul retras, opțiunea nu mai este disponibilă.
 
 \paragraph{Recenziile și răspunsurile la recenzii.} După ce o programare a fost
 finalizată, clientul îi poate acorda o notă de la 1 la 5 și un comentariu, pe care le
@@ -153,7 +148,7 @@ nomenclator al localităților din România -- și datele de contact. Tot aici �
 și până la zece imagini de prezentare, stocate în serviciul extern Cloudinary, care
 formează galeria afișată pe profilul public. La finalizarea înscrierii, contul primește
 rolul de proprietar, iar afacerea devine imediat vizibilă în căutare, urmând ca
-proprietarul să își definească serviciile și echipa.
+proprietarul să își definească serviciile, programul de funcționare și echipa.
 
 \paragraph{Actualizarea profilului și a galeriei afacerii.} Proprietarul poate modifica
 oricând datele afacerii: descrierea, datele de contact, sigla sau imaginile din galerie,
@@ -163,34 +158,45 @@ ea nu mai apare în căutări, iar rolul contului redevine cel de client la urm�
 autentificare, datele istorice rămânând însă păstrate în sistem.
 
 \paragraph{Gestionarea serviciilor oferite.} Proprietarul își administrează catalogul de
-servicii: adaugă servicii noi cu denumire, categorie, durată și preț, le modifică sau le
-retrage pe cele care nu se mai oferă. Pentru fiecare serviciu stabilește care angajați îl
-pot presta, iar această asignare este cea care determină ce profesioniști îi sunt
-propuși clientului la rezervare și pentru cine se calculează intervalele libere. Un
-serviciu fără niciun angajat asignat rămâne vizibil pe profil, dar nu poate fi rezervat.
+servicii al afacerii: adaugă servicii noi -- fiecare cu denumire, categorie, durată și
+preț --, le modifică atunci când datele se schimbă și le retrage pe cele pe care nu le mai
+oferă. Durata și prețul stabilite aici sunt cele afișate clientului pe profilul afacerii
+și cele folosite la calculul intervalelor și al costului unei programări.
 
-\paragraph{Gestionarea angajaților și înrolarea acestora.} Înrolarea are două capete:
-proprietarul generează un token de invitație pe care i-l transmite angajatului, iar
-angajatul, autentificat cu contul Google, își depune cererea de înrolare pe baza
-token-ului. Cererile ajung în lista de așteptare a afacerii, unde proprietarul le poate
-aproba sau respinge, individual sau în bloc, iar angajatul este anunțat prin e-mail de
-decizie. După aprobare, proprietarul îi definește angajatului programul de lucru
-săptămânal, îi poate actualiza descrierea în cadrul afacerii sau îl poate elimina
-din echipă atunci când colaborarea încetează.
+\paragraph{Înrolarea angajaților.} Înrolarea unui angajat pornește de la proprietar, care
+generează un link de invitație și i-l transmite persoanei dorite. Angajatul, autentificat
+cu contul Google, își depune pe baza acestuia o cerere de înrolare, care ajunge în lista
+de așteptare a afacerii. De aici proprietarul aprobă sau respinge cererile, individual sau
+pe toate deodată, iar angajatul este anunțat prin e-mail de decizie. Pentru fiecare
+angajat aprobat, proprietarul poate completa și actualiza o descriere proprie în cadrul
+afacerii.
 
-\paragraph{Consultarea calendarului angajaților.} Proprietarul poate deschide calendarul
-oricărui angajat al afacerii și vede programările acestuia pe zile, cu clientul,
-serviciul și intervalul fiecăreia. Din același calendar poate reprograma o vizită într-un
-alt interval liber, situație frecventă atunci când clienții cer telefonic mutarea orei
-sau când programul angajatului se schimbă. Regulile de disponibilitate rămân aceleași ca
-la rezervarea făcută de client, astfel încât nici proprietarul să nu poată crea
-suprapuneri.
+\paragraph{Delegarea serviciilor către angajați.} Odată intrat în echipă, angajatul
+primește de la proprietar serviciile pe care le va presta: un serviciu poate fi prestat de
+mai mulți angajați, după cum un angajat poate acoperi mai multe servicii. Această
+atribuire este cea care determină ce profesioniști îi sunt propuși clientului la rezervare
+și pentru cine se calculează intervalele libere, astfel încât un serviciu rămas fără
+niciun angajat rămâne vizibil pe profil, dar nu poate fi rezervat. Tot proprietarul îi
+definește angajatului programul de lucru săptămânal, din care sistemul deduce orele
+disponibile, și poate încheia colaborarea eliminându-l din echipă atunci când aceasta ia
+sfârșit.
+
+\paragraph{Organizarea calendarului afacerii.} Calendarul afacerii îi oferă proprietarului
+o imagine de ansamblu asupra activității echipei. El poate urmări programările fiecărui
+angajat în parte sau, într-o vedere suprapusă, pe ale întregii echipe deodată, comutând
+între afișarea pe o singură zi și cea pe o săptămână întreagă. Pentru fiecare programare
+vede clientul, serviciul și intervalul, astfel încât știe în orice moment cât de ocupat
+este fiecare profesionist. Din același calendar poate reprograma o vizită într-un alt
+interval liber -- situație frecventă atunci când clienții cer telefonic mutarea orei sau
+când programul angajatului se schimbă --, regulile de disponibilitate rămânând aceleași ca
+la rezervarea făcută de client, ca nici proprietarul să nu poată crea suprapuneri.
 
 \paragraph{Panoul angajatului.} Un angajat poate fi membru al uneia sau mai multor
 afaceri, iar panoul propriu îi arată, pentru fiecare, programările din ziua sau perioada
 selectată și programul de lucru stabilit de proprietar. Singura parte a programului pe
 care și-o administrează singur sunt pauzele: își poate adăuga sau șterge intervale de
-indisponibilitate, care sunt scăzute din intervalele oferite clienților la rezervare.
+indisponibilitate, care sunt scăzute din intervalele oferite clienților la rezervare și
+apar totodată proprietarului pe calendarul afacerii.
 Panoul este gândit ca un instrument de lucru zilnic, nu de administrare, așa că restul
 datelor afacerii îi sunt doar vizibile, nu editabile.
 

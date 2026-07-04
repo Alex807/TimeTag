@@ -1,12 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1610" height="1650" viewBox="15 65 1610 1650">
+<svg xmlns="http://www.w3.org/2000/svg" width="1589" height="1624" viewBox="29 78 1589 1624">
   <defs>
     <marker id="arr" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M2,1 L13,7 L2,13" fill="none" stroke="black" stroke-width="2"/>
     </marker>
   </defs>
-
-  <rect x="0" y="0" width="1620" height="1780" fill="white"/>
-
+  <rect x="29" y="78" width="1589" height="1624" fill="white"/>
   <rect x="170" y="80" width="1170" height="1620" fill="white" stroke="black" stroke-width="2.5"/>
   <text x="755" y="136" font-family="Courier New" font-size="41.8" font-weight="bold" text-anchor="middle" fill="black">TimeTag</text>
 
@@ -15,19 +13,16 @@
   <line x1="112" y1="527" x2="221" y2="466" stroke="black" stroke-width="2"/>
   <line x1="112" y1="527" x2="222" y2="714" stroke="black" stroke-width="2"/>
   <line x1="112" y1="527" x2="223" y2="962" stroke="black" stroke-width="2"/>
-
   <line x1="112" y1="1387" x2="222" y2="1152" stroke="black" stroke-width="2"/>
   <line x1="112" y1="1387" x2="221" y2="1388" stroke="black" stroke-width="2"/>
   <line x1="112" y1="1387" x2="222" y2="1502" stroke="black" stroke-width="2"/>
   <line x1="112" y1="1387" x2="223" y2="1618" stroke="black" stroke-width="2"/>
-
   <line x1="1418" y1="500" x2="1288" y2="282" stroke="black" stroke-width="2"/>
   <line x1="1418" y1="500" x2="1289" y2="406" stroke="black" stroke-width="2"/>
   <line x1="1418" y1="500" x2="1290" y2="530" stroke="black" stroke-width="2"/>
   <line x1="1418" y1="500" x2="1289" y2="653" stroke="black" stroke-width="2"/>
   <line x1="1418" y1="500" x2="1288" y2="778" stroke="black" stroke-width="2"/>
   <line x1="1418" y1="500" x2="1286" y2="962" stroke="black" stroke-width="2"/>
-
   <line x1="1418" y1="1200" x2="1290" y2="1208" stroke="black" stroke-width="2"/>
   <line x1="1418" y1="1200" x2="1289" y2="1330" stroke="black" stroke-width="2"/>
 
@@ -113,26 +108,43 @@
   <text x="1130" y="1332" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">Consultă statisticile</text>
   <text x="1130" y="1358" font-family="Courier New" font-size="24.2" font-weight="bold" text-anchor="middle" fill="black">sistemului</text>
 
+  <path d="M562,466 L705,466 L737.28,930.18" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="566" y="458" font-family="Courier New" font-size="18.7" text-anchor="start" fill="black">«include»</text>
+  <path d="M562,722 L691,722 L704.88,932.35" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="566" y="714" font-family="Courier New" font-size="18.7" text-anchor="start" fill="black">«include»</text>
+  <path d="M562,978 L604,978" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="566" y="930" font-family="Courier New" font-size="18.7" text-anchor="start" fill="black">«include»</text>
+  <path d="M562,1146 L643,1146 L647.67,1012.24" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="566" y="1166" font-family="Courier New" font-size="18.7" text-anchor="start" fill="black">«include»</text>
+  <path d="M562,1386 L657,1386 L681.46,1020.38" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="566" y="1406" font-family="Courier New" font-size="18.7" text-anchor="start" fill="black">«include»</text>
+  <path d="M562,1506 L671,1506 L703.67,1023.52" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="566" y="1526" font-family="Courier New" font-size="18.7" text-anchor="start" fill="black">«include»</text>
+  <path d="M562,1626 L685,1626 L736.01,1025.78" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="566" y="1646" font-family="Courier New" font-size="18.7" text-anchor="start" fill="black">«include»</text>
+  <path d="M948,274 L795,274 L762.72,930.18" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="934" y="266" font-family="Courier New" font-size="18.7" text-anchor="end" fill="black">«include»</text>
+  <path d="M948,402 L811,402 L790.24,931.86" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="934" y="394" font-family="Courier New" font-size="18.7" text-anchor="end" fill="black">«include»</text>
+  <path d="M948,530 L827,530 L809.38,934.15" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="934" y="522" font-family="Courier New" font-size="18.7" text-anchor="end" fill="black">«include»</text>
+  <path d="M948,658 L843,658 L827.37,937.29" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="934" y="650" font-family="Courier New" font-size="18.7" text-anchor="end" fill="black">«include»</text>
+  <path d="M948,786 L859,786 L851.42,943.47" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="944" y="778" font-family="Courier New" font-size="18.7" text-anchor="end" fill="black">«include»</text>
+  <path d="M948,978 L896,978" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="860" y="930" font-family="Courier New" font-size="18.7" text-anchor="start" fill="black">«include»</text>
+  <path d="M948,1210 L811,1210 L789.51,1024.21" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="934" y="1202" font-family="Courier New" font-size="18.7" text-anchor="end" fill="black">«include»</text>
+  <path d="M948,1338 L795,1338 L756.88,1025.95" fill="none" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
+  <text x="934" y="1330" font-family="Courier New" font-size="18.7" text-anchor="end" fill="black">«include»</text>
+
   <line x1="380" y1="892" x2="380" y2="930" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
   <text x="398" y="918" font-family="Courier New" font-size="18.7" text-anchor="start" fill="black">«extend»</text>
-
   <line x1="380" y1="552" x2="380" y2="514" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
   <text x="398" y="538" font-family="Courier New" font-size="18.7" text-anchor="start" fill="black">«extend»</text>
-
   <line x1="380" y1="1224" x2="380" y2="1192" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
   <text x="398" y="1214" font-family="Courier New" font-size="18.7" text-anchor="start" fill="black">«extend»</text>
-
-  <line x1="562" y1="978" x2="600" y2="978" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
-  <text x="581" y="962" font-family="Courier New" font-size="18.7" text-anchor="middle" fill="black">«include»</text>
-
-  <line x1="948" y1="978" x2="900" y2="978" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
-  <text x="924" y="962" font-family="Courier New" font-size="18.7" text-anchor="middle" fill="black">«include»</text>
-
-  <line x1="516" y1="1108" x2="662" y2="1020" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
-  <text x="600" y="1082" font-family="Courier New" font-size="18.7" text-anchor="middle" fill="black">«include»</text>
-
-  <line x1="970" y1="1188" x2="876" y2="1004" stroke="black" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#arr)"/>
-  <text x="948" y="1112" font-family="Courier New" font-size="18.7" text-anchor="middle" fill="black">«include»</text>
 
   <circle cx="85" cy="470" r="16" fill="none" stroke="black" stroke-width="2.5"/>
   <line x1="85" y1="486" x2="85" y2="545" stroke="black" stroke-width="2.5"/>
@@ -140,21 +152,18 @@
   <line x1="85" y1="545" x2="63" y2="585" stroke="black" stroke-width="2.5"/>
   <line x1="85" y1="545" x2="107" y2="585" stroke="black" stroke-width="2.5"/>
   <text x="85" y="615" font-family="Courier New" font-size="26.4" font-weight="bold" text-anchor="middle" fill="black">Client</text>
-
   <circle cx="85" cy="1330" r="16" fill="none" stroke="black" stroke-width="2.5"/>
   <line x1="85" y1="1346" x2="85" y2="1405" stroke="black" stroke-width="2.5"/>
   <line x1="60" y1="1365" x2="110" y2="1365" stroke="black" stroke-width="2.5"/>
   <line x1="85" y1="1405" x2="63" y2="1445" stroke="black" stroke-width="2.5"/>
   <line x1="85" y1="1405" x2="107" y2="1445" stroke="black" stroke-width="2.5"/>
   <text x="85" y="1475" font-family="Courier New" font-size="26.4" font-weight="bold" text-anchor="middle" fill="black">Angajat</text>
-
   <circle cx="1445" cy="440" r="16" fill="none" stroke="black" stroke-width="2.5"/>
   <line x1="1445" y1="456" x2="1445" y2="515" stroke="black" stroke-width="2.5"/>
   <line x1="1420" y1="475" x2="1470" y2="475" stroke="black" stroke-width="2.5"/>
   <line x1="1445" y1="515" x2="1423" y2="555" stroke="black" stroke-width="2.5"/>
   <line x1="1445" y1="515" x2="1467" y2="555" stroke="black" stroke-width="2.5"/>
   <text x="1412" y="588" font-family="Courier New" font-size="26.4" font-weight="bold" text-anchor="start" fill="black">Proprietar</text>
-
   <circle cx="1445" cy="1140" r="16" fill="none" stroke="black" stroke-width="2.5"/>
   <line x1="1445" y1="1156" x2="1445" y2="1215" stroke="black" stroke-width="2.5"/>
   <line x1="1420" y1="1175" x2="1470" y2="1175" stroke="black" stroke-width="2.5"/>

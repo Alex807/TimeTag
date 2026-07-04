@@ -123,6 +123,42 @@ class BusinessIntegrationTest {
     }
 
     @Test
+    void registerBusiness_blankName_returnsValidationErrors() throws Exception {
+        BusinessRegistrationRequest invalid = new BusinessRegistrationRequest(
+                "",
+                null,
+                BusinessCategory.BEAUTY,
+                null,
+                null,
+                null,
+                "contact@eleganza.com",
+                "0700000000",
+                new AddressDto("Strada Mare", 10, "Timisoara", "300001", "Timis"));
+
+        mockMvc.perform(post("/api/v1/business")
+                        .header("Authorization", "Bearer " + OWNER_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalid)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.validationErrors[0]")
+                        .value("businessName: Business name is required"));
+
+        assertThat(businessRepository.count()).isZero();
+    }
+
+    @Test
+    void registerBusiness_malformedJson_returnsBadRequest() throws Exception {
+        mockMvc.perform(post("/api/v1/business")
+                        .header("Authorization", "Bearer " + OWNER_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"businessName\": "))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Request body is missing or malformed."));
+
+        assertThat(businessRepository.count()).isZero();
+    }
+
+    @Test
     void updateBusiness_byAnotherUser_returnsForbidden() throws Exception {
         Business business = seedBusiness();
 

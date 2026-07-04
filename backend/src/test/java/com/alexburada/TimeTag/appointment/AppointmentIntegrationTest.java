@@ -234,6 +234,78 @@ class AppointmentIntegrationTest {
     }
 
     @Test
+    void createAppointment_employeeNotQualified_returnsUnprocessableEntity() throws Exception {
+        // A colleague who exists but was never assigned to the service.
+        Employee unqualified = employeeRepository.save(Employee.builder()
+                .businessId(employee.getBusinessId())
+                .pendingRegistrationId(UUID.randomUUID())
+                .name("Ion Ionescu")
+                .email("ion@4am.com")
+                .build());
+
+        Instant chosen = fetchSlots().employees().get(0).slots().get(0);
+        CreateAppointmentRequest request =
+                new CreateAppointmentRequest(service.getId(), unqualified.getId(), chosen, null);
+
+        mockMvc.perform(post("/api/v1/appointments")
+                        .header("Authorization", "Bearer " + CLIENT_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnprocessableEntity());
+
+        assertThat(appointmentRepository.count()).isZero();
+    }
+
+    @Test
+    void createAppointment_clientAlreadyBookedElsewhere_returnsConflict() throws Exception {
+        // A second qualified colleague, on the same schedule that day.
+        Employee colleague = employeeRepository.save(Employee.builder()
+                .businessId(employee.getBusinessId())
+                .pendingRegistrationId(UUID.randomUUID())
+                .name("Ioana Radu")
+                .email("ioana@4am.com")
+                .build());
+        employeeServiceRepository.save(EmployeeService.builder()
+                .employee(colleague).service(service).build());
+        workingHoursRepository.save(WorkingHours.builder()
+                .employee(colleague)
+                .dayOfWeek(targetDate.getDayOfWeek())
+                .startTime(LocalTime.of(9, 0))
+                .endTime(LocalTime.of(17, 0))
+                .build());
+
+        // The client books a slot with the first employee...
+        Instant chosen = fetchSlots().employees().stream()
+                .filter(slots -> slots.employeeId().equals(employee.getId()))
+                .findFirst().orElseThrow()
+                .slots().get(0);
+        mockMvc.perform(post("/api/v1/appointments")
+                        .header("Authorization", "Bearer " + CLIENT_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new CreateAppointmentRequest(service.getId(), employee.getId(), chosen, null))))
+                .andExpect(status().isCreated());
+
+        // ...so the same time is still free for the colleague, but not for this client.
+        mockMvc.perform(post("/api/v1/appointments")
+                        .header("Authorization", "Bearer " + CLIENT_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new CreateAppointmentRequest(service.getId(), colleague.getId(), chosen, null))))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void reschedule_unknownAppointment_returnsNotFound() throws Exception {
+        mockMvc.perform(patch("/api/v1/appointments/{id}/reschedule", UUID.randomUUID())
+                        .header("Authorization", "Bearer " + CLIENT_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new RescheduleRequest(Instant.now().plus(Duration.ofDays(1))))))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void reschedule_lessThanSixHoursBeforeStart_returnsUnprocessableEntity() throws Exception {
         // Seed a confirmed appointment starting in two hours — inside the client cutoff window.
         Instant soonStart = Instant.now().plus(Duration.ofHours(2));

@@ -57,7 +57,12 @@ serviciul de notificare a fost apelat o singură dată.
 În aceeași manieră sunt verificate și situațiile de eșec. Un test confirmă, de pildă, că o
 cerere de aprobare venită din partea cuiva care nu este proprietarul afacerii este respinsă
 printr-o excepție specifică, iar un altul, că o invitație al cărei număr de utilizări a fost
-epuizat nu mai poate fi folosită pentru o nouă înscriere. Dincolo de logica izolată a
+epuizat nu mai poate fi folosită pentru o nouă înscriere. Tot la nivel unitar este verificată
+și componenta care compune notificările prin e-mail ale aplicației: pentru fiecare tip de
+mesaj -- aprobarea sau respingerea unei cereri, confirmarea, anularea ori mutarea unei
+programări, reamintirea trimisă clientului -- testele controlează destinatarul, subiectul și
+conținutul construit, precum și faptul că un destinatar fără adresă de e-mail este sărit
+fără eroare. Dincolo de logica izolată a
 fiecărei componente, corectitudinea legăturii reale dintre controller, serviciu,
 \emph{repository} și baza de date este confirmată de testele de integrare.
 
@@ -103,12 +108,16 @@ potrivirea după text liber și categorie, filtrarea după localitate și fereas
 extinderea căutării la nivel de județ și accesul anonim -- și programările, unde, pe lângă
 rezervarea prezentată în detaliu în subsecțiunea următoare, sunt parcurse reprogramarea și
 trimiterea reamintirii prin e-mail. Suite dedicate verifică apoi autentificarea și
-derivarea rolului, verificarea numărului de telefon cu codul primit prin SMS, înscrierea
-afacerii cu siglă, galerie și geocodare -- inclusiv refuzul cu \texttt{403~Forbidden} al
-modificărilor venite de la alt cont și dispariția din căutarea publică a unei afaceri
-închise --, definirea programului de lucru și a pauzelor, panoul angajatului, întregul
-ciclu al recenziilor și, la final, pagina de administrare, unde testele confirmă că
-statisticile și ștergerea datelor sistemului sunt accesibile doar contului de
+derivarea rolului, verificarea numărului de telefon cu codul primit prin SMS -- împreună cu
+refuzul codului expirat, blocarea codului după epuizarea încercărilor permise și limita de
+retrimitere --, înscrierea afacerii cu siglă, galerie și geocodare -- inclusiv respingerea
+datelor incomplete sau a unui corp de cerere malformat cu \texttt{400~Bad~Request}, refuzul
+cu \texttt{403~Forbidden} al modificărilor venite de la alt cont și dispariția din căutarea
+publică a unei afaceri închise --, gestiunea catalogului de servicii de către proprietar,
+de la creare și modificare până la dezactivarea cu păstrarea istoricului și atribuirea
+angajaților pe servicii, definirea programului de lucru și a pauzelor, panoul angajatului,
+întregul ciclu al recenziilor și, la final, pagina de administrare, unde testele confirmă
+că statisticile și ștergerea datelor sistemului sunt accesibile doar contului de
 administrator.
 
 \subsection{Studiu de caz: testarea creării unei programări}
@@ -154,7 +163,11 @@ programarea și verifică, la final, că intervalul a redevenit disponibil. Acel
 îi aparțin și parcursul de reprogramare -- programarea este mutată pe un alt interval
 liber, vechiul interval reapare în ofertă, iar noul interval dispare -- și verificarea
 regulii de timp: o mutare încercată cu mai puțin de șase ore înainte de început este
-respinsă cu \texttt{422~Unprocessable~Entity}. Teste separate confirmă că, fără jeton de
+respinsă cu \texttt{422~Unprocessable~Entity}. Tot aici, rezervarea către un angajat care
+nu este calificat pentru serviciul cerut este refuzată cu \texttt{422}, clientul care are
+deja o programare confirmată în același interval -- chiar și la o altă afacere -- primește
+\texttt{409~Conflict}, iar mutarea unei programări inexistente întoarce
+\texttt{404~Not~Found}. Teste separate confirmă că, fără jeton de
 autentificare, cererea de rezervare este respinsă cu \texttt{401~Unauthorized}, iar
 reamintirea trimisă de angajat ajunge la expeditorul de e-mail cu adresa angajatului
 setată pentru răspuns și lasă în urmă momentul trimiterii.
@@ -172,21 +185,22 @@ setată pentru răspuns și lasă în urmă momentul trimiterii.
 Ca metrică pentru cât de bine acoperă testele aplicația s-a folosit \textbf{acoperirea
 codului} (\textit{code coverage}) la nivel de linie: procentul de linii de cod executate
 de cel puțin un test din suita completă. Măsurătoarea a fost făcută cu instrumentul
-JaCoCo, rulat peste toate cele 230 de teste ale proiectului -- 184 unitare, 45 de
+JaCoCo, rulat peste toate cele 260 de teste ale proiectului -- 202 unitare, 57 de
 integrare și un test de bază care verifică pornirea întregului context al aplicației.
 
-Pe ansamblul serverului, testele acoperă 76\% din liniile de cod, adică 1.476 din cele
+Pe ansamblul serverului, testele acoperă 83\% din liniile de cod, adică 1.612 din cele
 1.940 de linii executabile. Distribuția efortului rămâne deliberată: stratul de servicii,
 acolo unde trăiesc regulile afacerii, este acoperit în proporție de peste 93\%, cu
 serviciile din nucleul aplicației aproape integral verificate -- 98,7\% pentru
 programări, 99\% pentru disponibilitate, 100\% pentru serviciile oferite --, iar testele
 de integrare, trecând prin controllere și prin maparea răspunsurilor, ridică și
 acoperirea straturilor pe care testele unitare le ocolesc.
-Procentele rămân scăzute doar în adaptoarele către serviciile externe -- trimiterea reală
+Procentele rămân scăzute în adaptoarele către serviciile externe -- trimiterea reală
 de e-mailuri, SMS-uri, încărcarea în Cloudinary și geocodarea --, care împachetează
-biblioteci terțe și nu pot fi verificate cinstit fără serviciul real de partea cealaltă.
-Acestea sunt excluse conștient din testare și înlocuite în teste de variantele lor de
-dezvoltare sau de obiecte simulate.
+biblioteci terțe și nu pot fi verificate cinstit fără serviciul real de partea cealaltă,
+precum și în componenta centralizată de tratare a erorilor, unde ramurile rezervate
+excepțiilor mai rare nu sunt toate atinse. Adaptoarele sunt excluse conștient din testare
+și înlocuite în teste de variantele lor de dezvoltare sau de obiecte simulate.
 
 Pentru o imagine de ansamblu asupra felului în care se distribuie testele, fiecare caz de
 utilizare principal al aplicației este prezentat mai jos cu numărul lui de teste unitare
@@ -199,17 +213,17 @@ utilizare principal al aplicației este prezentat mai jos cu numărul lui de tes
 		\textbf{Caz de utilizare} & \textbf{Teste unitare} & \textbf{Teste de integrare} & \textbf{Acoperire} \\
 		\hline
 		Autentificarea și gestiunea contului & 8 & 3 & 79\% \\
-		Verificarea numărului de telefon & 10 & 2 & 75\% \\
-		Înscrierea și administrarea afacerii & 14 & 3 & 90\% \\
-		Serviciile oferite și căutarea publică & 29 & 13 & 85\% \\
-		Înrolarea angajaților & 37 & 8 & 72\% \\
+		Verificarea numărului de telefon & 10 & 5 & 75\% \\
+		Înscrierea și administrarea afacerii & 14 & 5 & 90\% \\
+		Serviciile oferite și căutarea publică & 29 & 17 & 96\% \\
+		Înrolarea angajaților & 55 & 8 & 91\% \\
 		Programul de lucru și pauzele & 16 & 2 & 98\% \\
-		Programările și reamintirile & 48 & 6 & 96\% \\
+		Programările și reamintirile & 48 & 9 & 96\% \\
 		Panoul angajatului & 4 & 2 & 75\% \\
 		Recenziile & 16 & 3 & 85\% \\
 		Administrarea sistemului & 2 & 3 & 100\% \\
 		\hline
-		\textbf{Total aplicație} & \textbf{184} & \textbf{45} & \textbf{76\%} \\
+		\textbf{Total aplicație} & \textbf{202} & \textbf{57} & \textbf{83\%} \\
 		\hline
 	\end{tabular}
 	\caption{Testele unitare, testele de integrare și acoperirea de linii pentru

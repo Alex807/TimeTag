@@ -5,6 +5,8 @@ import com.alexburada.TimeTag.account.enums.UserRole;
 import com.alexburada.TimeTag.account.repository.UserAccountRepository;
 import com.alexburada.TimeTag.phoneverification.dto.ConfirmPhoneCodeRequest;
 import com.alexburada.TimeTag.phoneverification.dto.SetPhoneNumberRequest;
+import com.alexburada.TimeTag.phoneverification.entity.PhoneVerificationCode;
+import com.alexburada.TimeTag.phoneverification.repository.PhoneVerificationCodeRepository;
 import com.alexburada.TimeTag.phoneverification.sms.SmsSender;
 import com.alexburada.TimeTag.security.AuthenticatedUser;
 import com.alexburada.TimeTag.security.GoogleTokenVerifier;
@@ -20,9 +22,12 @@ import org.springframework.test.context.TestConstructor;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.test.web.servlet.RequestBuilder;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.Instant;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
@@ -46,6 +51,7 @@ class PhoneVerificationIntegrationTest {
     private final MockMvc mockMvc;
     private final ObjectMapper objectMapper;
     private final UserAccountRepository accountRepository;
+    private final PhoneVerificationCodeRepository codeRepository;
 
     @MockitoBean
     private GoogleTokenVerifier googleTokenVerifier;
@@ -81,6 +87,13 @@ class PhoneVerificationIntegrationTest {
         return text.substring(text.lastIndexOf(' ') + 1);
     }
 
+    private RequestBuilder confirmRequest(String code) {
+        return post("/api/v1/accounts/me/phone/verification/confirm")
+                .header("Authorization", "Bearer " + CLIENT_TOKEN)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new ConfirmPhoneCodeRequest(code)));
+    }
+
     @Test
     void phoneVerification_endToEnd_requestCodeThenConfirm() throws Exception {
         String code = requestCodeAndCapture("0712 345 678", "+40712345678");
@@ -111,5 +124,53 @@ class PhoneVerificationIntegrationTest {
 
         UserAccount account = accountRepository.findByEmailIgnoreCase(CLIENT_EMAIL).orElseThrow();
         assertThat(account.isPhoneVerified()).isFalse();
+    }
+
+    @Test
+    void confirm_expiredCode_returnsGoneAndStaysUnverified() throws Exception {
+        String code = requestCodeAndCapture("0712345678", "+40712345678");
+
+        // Age the code artificially: push its expiry into the past straight in the database.
+        UUID accountId = accountRepository.findByEmailIgnoreCase(CLIENT_EMAIL).orElseThrow().getId();
+        PhoneVerificationCode stored = codeRepository
+                .findFirstByAccount_IdAndConsumedFalseOrderByCreatedAtDesc(accountId).orElseThrow();
+        stored.setExpiresAt(Instant.now().minusSeconds(1));
+        codeRepository.save(stored);
+
+        mockMvc.perform(confirmRequest(code))
+                .andExpect(status().isGone());
+
+        UserAccount account = accountRepository.findByEmailIgnoreCase(CLIENT_EMAIL).orElseThrow();
+        assertThat(account.isPhoneVerified()).isFalse();
+    }
+
+    @Test
+    void confirm_tooManyWrongAttempts_locksTheCode() throws Exception {
+        String code = requestCodeAndCapture("0712345678", "+40712345678");
+        String wrongCode = code.equals("000000") ? "111111" : "000000";
+
+        // The default limit allows 5 submissions; each wrong one is a plain 400.
+        for (int attempt = 0; attempt < 5; attempt++) {
+            mockMvc.perform(confirmRequest(wrongCode))
+                    .andExpect(status().isBadRequest());
+        }
+
+        // From here the code is locked outright: even the correct code is refused.
+        mockMvc.perform(confirmRequest(code))
+                .andExpect(status().isTooManyRequests());
+
+        UserAccount account = accountRepository.findByEmailIgnoreCase(CLIENT_EMAIL).orElseThrow();
+        assertThat(account.isPhoneVerified()).isFalse();
+    }
+
+    @Test
+    void requestCode_repeatedImmediately_hitsTheResendCooldown() throws Exception {
+        requestCodeAndCapture("0712345678", "+40712345678");
+
+        mockMvc.perform(post("/api/v1/accounts/me/phone/verification")
+                        .header("Authorization", "Bearer " + CLIENT_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new SetPhoneNumberRequest("0712345678"))))
+                .andExpect(status().isTooManyRequests());
     }
 }
