@@ -4,7 +4,7 @@ Online appointment scheduling platform. Monorepo with two independently-run apps
 
 - **`backend/`** — Spring Boot 4 (Java 21) REST API, PostgreSQL, Cloudinary uploads.
 - **`frontend/`** — React 19 SPA (Vite, Tailwind, React Router, Google OAuth).
-`documentation/` holds the LaTeX thesis.
+- **`documentation/`** holds the LaTeX thesis.
 
 ## Authentication (overview)
 
