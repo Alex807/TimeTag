@@ -2,9 +2,8 @@
 
 Online appointment scheduling platform. Monorepo with two independently-run apps:
 
-- **`backend/`** — Spring Boot 4 (Java 21) REST API, PostgreSQL, Cloudinary uploads. See [backend/CLAUDE.md](backend/CLAUDE.md).
-- **`frontend/`** — React 19 SPA (Vite, Tailwind, React Router, Google OAuth). See [frontend/CLAUDE.md](frontend/CLAUDE.md).
-
+- **`backend/`** — Spring Boot 4 (Java 21) REST API, PostgreSQL, Cloudinary uploads.
+- **`frontend/`** — React 19 SPA (Vite, Tailwind, React Router, Google OAuth).
 `documentation/` holds the LaTeX thesis.
 
 ## Authentication (overview)
