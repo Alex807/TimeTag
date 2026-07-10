@@ -62,9 +62,9 @@ export default function DateTimePicker({ value, onChange, onClose }) {
   const canGoPrevMonth = toIsoDate(monthStart) > toIsoDate(startOfMonth(today));
 
   return (
-    <div className="w-[20rem] sm:w-[22rem] p-4 text-slate-800">
+    <div className="w-[20rem] sm:w-[22rem] px-4 py-3 text-slate-800">
       {/* Quick day chips */}
-      <div className="flex gap-2 mb-4">
+      <div className="flex gap-2 mb-3">
         <DayChip selected={!!date && isSameDay(date, today)} onClick={() => setDate(today)} title={t("datetime.today")} sub={dayLabel(today, language)} />
         <DayChip selected={!!date && isSameDay(date, tomorrow)} onClick={() => setDate(tomorrow)} title={t("datetime.tomorrow")} sub={dayLabel(tomorrow, language)} />
       </div>
@@ -99,7 +99,7 @@ export default function DateTimePicker({ value, onChange, onClose }) {
       </div>
 
       {/* Day grid */}
-      <div className="grid grid-cols-7 gap-1 mb-4">
+      <div className="grid grid-cols-7 gap-0.5 mb-2">
         {cells.map((cell, i) => {
           if (!cell) return <div key={`blank-${i}`} />;
           const past = toIsoDate(cell) < toIsoDate(today);
@@ -110,7 +110,7 @@ export default function DateTimePicker({ value, onChange, onClose }) {
               type="button"
               disabled={past}
               onClick={() => setDate(cell)}
-              className={`h-9 rounded-full text-sm transition-colors ${
+              className={`h-8 rounded-full text-sm transition-colors ${
                 selected
                   ? "bg-indigo-600 text-white"
                   : past
@@ -126,7 +126,7 @@ export default function DateTimePicker({ value, onChange, onClose }) {
 
       {/* Time period */}
       <p className="text-sm font-semibold mb-2">{t("datetime.selectTime")}</p>
-      <div className="flex flex-wrap gap-2 mb-3">
+      <div className="flex flex-wrap gap-2 mb-2">
         {PERIOD_KEYS.map((key) => {
           const hint = PERIODS_WITH_HINT.includes(key) ? t(`periodHint.${key}`) : "";
           return (
@@ -192,7 +192,7 @@ function DayChip({ selected, onClick, title, sub }) {
     <button
       type="button"
       onClick={onClick}
-      className={`flex-1 rounded-xl border px-3 py-2 text-left transition-colors ${
+      className={`flex-1 rounded-xl border px-3 py-1.5 text-left transition-colors ${
         selected ? "border-indigo-500 bg-indigo-50" : "border-slate-200 hover:border-indigo-300"
       }`}
     >

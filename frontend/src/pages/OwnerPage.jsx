@@ -90,11 +90,14 @@ export default function OwnerPage() {
     if (!token) navigate("/");
   }, [token, navigate]);
 
-  // The owner workspace isn't for employees or admins — send them to their own home.
+  // The owner workspace isn't for employees, admins, or clients — send each to their own home.
+  // A client keeps only the register section: that's how a client creates a first business and
+  // becomes an owner; every other section bounces them to the simple business page.
   useEffect(() => {
     if (account?.role === "EMPLOYEE") navigate("/employee", { replace: true });
     else if (account?.role === "ADMIN") navigate("/admin", { replace: true });
-  }, [account?.role, navigate]);
+    else if (account?.role === "CLIENT" && section !== "register") navigate("/business", { replace: true });
+  }, [account?.role, section, navigate]);
 
   // Editing needs a business picked from the list; a direct hit on /owner/edit falls back to the list.
   useEffect(() => {

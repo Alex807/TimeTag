@@ -207,7 +207,7 @@ export default function SearchBar({ initial, onSubmit }) {
         {timeOpen && (
           <>
             <div className="fixed inset-0 z-40" onClick={() => setTimeOpen(false)} />
-            <div className="absolute right-0 top-full mt-1 bg-white border border-slate-200 rounded-2xl shadow-xl z-50">
+            <div className="absolute right-0 top-full mt-1 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 max-h-[80vh] overflow-y-auto">
               <DateTimePicker value={time} onChange={setTime} onClose={() => setTimeOpen(false)} />
             </div>
           </>

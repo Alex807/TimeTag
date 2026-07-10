@@ -29,19 +29,20 @@ public class EmailNotificationService {
     private static final DateTimeFormatter RO_DATE_TIME =
             DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm", Locale.of("ro")).withZone(ZONE);
 
-    /** English rendering of an appointment time, for the staff-facing notifications below. */
-    private static final DateTimeFormatter EN_DATE_TIME =
-            DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH).withZone(ZONE);
-
     private final EmailSender emailSender;
 
     /**
      * Notify the business owner that a new employee registration is awaiting approval.
      */
     public void notifyOwnerPendingRegistration(String ownerEmail, String businessName, String employeeName) {
-        String subject = "New employee registration pending approval";
-        String body = "Employee '" + employeeName + "' has submitted a registration for '"
-                + businessName + "' and is awaiting your approval.";
+        String subject = "Înregistrare nouă de angajat, în așteptarea aprobării";
+        String body = """
+                Bună, \n\n
+
+                Angajatul '%s' a trimis o cerere de înregistrare pentru '%s' și așteaptă aprobarea ta. \n\n
+
+                Numai bine, \n
+                Echipa TimeTag""".formatted(employeeName, businessName);
         emailSender.send(new EmailMessage(ownerEmail, subject, body, null, null));
     }
 
@@ -53,9 +54,14 @@ public class EmailNotificationService {
             log.debug("[EMAIL] Approval notification skipped – no email provided for employee '{}'", employeeName);
             return;
         }
-        String subject = "Your registration at " + businessName + " has been approved";
-        String body = "Hi " + employeeName + ", your employee registration at '" + businessName
-                + "' has been approved. Welcome aboard!";
+        String subject = "Înregistrarea ta la " + businessName + " a fost aprobată";
+        String body = """
+                Bună, %s, \n
+
+                Înregistrarea ta ca angajat la '%s' a fost aprobată. Bine ai venit în echipă! \n\n
+
+                Numai bine, \n
+                Echipa TimeTag""".formatted(employeeName, businessName);
         emailSender.send(new EmailMessage(employeeEmail, subject, body, null, null));
     }
 
@@ -67,9 +73,14 @@ public class EmailNotificationService {
             log.debug("[EMAIL] Rejection notification skipped – no email provided for employee '{}'", employeeName);
             return;
         }
-        String subject = "Your registration at " + businessName + " was not approved";
-        String body = "Hi " + employeeName + ", unfortunately your employee registration at '"
-                + businessName + "' was not approved.";
+        String subject = "Înregistrarea ta la " + businessName + " nu a fost aprobată";
+        String body = """
+                Bună, %s,  \n\n
+
+                Din păcate, înregistrarea ta ca angajat la '%s' nu a fost aprobată. \n\n
+
+                Numai bine, \n
+                Echipa TimeTag""".formatted(employeeName, businessName);
         emailSender.send(new EmailMessage(employeeEmail, subject, body, null, null));
     }
 
@@ -80,8 +91,14 @@ public class EmailNotificationService {
         if (clientEmail == null || clientEmail.isBlank()) {
             return;
         }
-        String subject = "Booking confirmed at " + businessName;
-        String body = "Your '" + serviceName + "' on " + startTime + " is confirmed.";
+        String subject = "Programare confirmată la " + businessName;
+        String body = """
+                Bună, \n\n
+
+                Programarea ta la '%s' din data de %s este confirmată. \n
+
+                Numai bine, \n
+                Echipa TimeTag""".formatted(serviceName, RO_DATE_TIME.format(startTime));
         emailSender.send(new EmailMessage(clientEmail, subject, body, null, null));
     }
 
@@ -92,8 +109,14 @@ public class EmailNotificationService {
         if (clientEmail == null || clientEmail.isBlank()) {
             return;
         }
-        String subject = "Booking cancelled at " + businessName;
-        String body = "Your '" + serviceName + "' on " + startTime + " was cancelled.";
+        String subject = "Programare anulată la " + businessName;
+        String body = """
+                Bună, \n\n
+
+                Programarea ta la '%s' din data de %s a fost anulată. \n\n
+
+                Numai bine, \n
+                Echipa TimeTag""".formatted(serviceName, RO_DATE_TIME.format(startTime));
         emailSender.send(new EmailMessage(clientEmail, subject, body, null, null));
     }
 
@@ -106,10 +129,15 @@ public class EmailNotificationService {
         if (employeeEmail == null || employeeEmail.isBlank()) {
             return;
         }
-        String who = (clientName == null || clientName.isBlank()) ? "A client" : clientName;
-        String subject = "New booking: " + serviceName + " on " + EN_DATE_TIME.format(startTime);
-        String body = "Hi " + employeeName + ", " + who + " booked '" + serviceName + "' with you at '"
-                + businessName + "' on " + EN_DATE_TIME.format(startTime) + " (Romania time).";
+        String who = (clientName == null || clientName.isBlank()) ? "Un client" : clientName;
+        String subject = "Programare nouă: " + serviceName + " pe " + RO_DATE_TIME.format(startTime);
+        String body = """
+                Bună, %s, \n\n
+
+                %s a făcut o programare la '%s' cu tine, ce începe la '%s', pe %s. \n\n
+
+                Numai bine, \n
+                Echipa TimeTag""".formatted(employeeName, who, serviceName, businessName, RO_DATE_TIME.format(startTime));
         emailSender.send(new EmailMessage(employeeEmail, subject, body, null, null));
     }
 
@@ -122,10 +150,15 @@ public class EmailNotificationService {
         if (employeeEmail == null || employeeEmail.isBlank()) {
             return;
         }
-        String who = (clientName == null || clientName.isBlank()) ? "A client" : clientName;
-        String subject = "Cancelled: " + serviceName + " on " + EN_DATE_TIME.format(startTime);
-        String body = "Hi " + employeeName + ", " + who + " cancelled their '" + serviceName + "' at '"
-                + businessName + "' on " + EN_DATE_TIME.format(startTime) + " (Romania time).";
+        String who = (clientName == null || clientName.isBlank()) ? "Un client" : clientName;
+        String subject = "Programare anulată: " + serviceName + " pe " + RO_DATE_TIME.format(startTime);
+        String body = """
+                Bună, %s, \n\n
+
+                %s a anulat programarea ta de la '%s', la '%s', de pe %s. \n\n
+
+                Numai bine, \n
+                Echipa TimeTag""".formatted(employeeName, who, serviceName, businessName, RO_DATE_TIME.format(startTime));
         emailSender.send(new EmailMessage(employeeEmail, subject, body, null, null));
     }
 
@@ -148,16 +181,16 @@ public class EmailNotificationService {
 
         String subject = "Reminder: programarea ta la " + serviceName + ", " + businessName;
         String body = """
-                %s
+                %s \n\n
 
-                Îți reamintim de programarea ta:
-                  • Serviciu: %s
-                  • Afacerea: %s
-                  • Data: %s (ora României)
+                Îți reamintim de programarea ta: \n
+                  • Serviciu: %s \n
+                  • Afacerea: %s \n
+                  • Data: %s \n\n
 
-                Dacă nu mai poți ajunge, te rugăm să anulezi din contul tău TimeTag.
+                Dacă nu mai poți ajunge, te rugăm să anulezi din contul tău TimeTag. \n\n
 
-                Numai bine,
+                Numai bine, \n
                 %s""".formatted(greeting, serviceName, businessName, RO_DATE_TIME.format(startTime), signature);
 
         emailSender.send(new EmailMessage(clientEmail, subject, body, replyToEmail, fromName));
@@ -171,9 +204,14 @@ public class EmailNotificationService {
         if (clientEmail == null || clientEmail.isBlank()) {
             return;
         }
-        String subject = "Booking rescheduled at " + businessName;
-        String body = "Your '" + serviceName + "' has been moved from " + EN_DATE_TIME.format(previousStartTime)
-                + " to " + EN_DATE_TIME.format(newStartTime) + " (Romania time).";
+        String subject = "Programare reprogramată la " + businessName;
+        String body = """
+                Bună, \n\n
+
+                Programarea ta la '%s' a fost mutată de pe data %s pe %s. \n\n
+
+                Numai bine, \n
+                Echipa TimeTag""".formatted(serviceName, RO_DATE_TIME.format(previousStartTime), RO_DATE_TIME.format(newStartTime));
         emailSender.send(new EmailMessage(clientEmail, subject, body, null, null));
     }
 
@@ -187,11 +225,16 @@ public class EmailNotificationService {
         if (employeeEmail == null || employeeEmail.isBlank()) {
             return;
         }
-        String who = (clientName == null || clientName.isBlank()) ? "A client" : clientName;
-        String subject = "Rescheduled: " + serviceName + " on " + EN_DATE_TIME.format(newStartTime);
-        String body = "Hi " + employeeName + ", " + who + "'s '" + serviceName + "' at '" + businessName
-                + "' was moved from " + EN_DATE_TIME.format(previousStartTime) + " to "
-                + EN_DATE_TIME.format(newStartTime) + " (Romania time).";
+        String who = (clientName == null || clientName.isBlank()) ? "Un client" : clientName;
+        String subject = "Programare reprogramată: " + serviceName + " pe " + RO_DATE_TIME.format(newStartTime);
+        String body = """
+                Bună, %s, \n\n\
+
+                %s a mutat programarea de la '%s', la '%s', de pe %s pe %s. \n\n
+
+                Numai bine, \n
+                Echipa TimeTag""".formatted(employeeName, who, serviceName, businessName,
+                        RO_DATE_TIME.format(previousStartTime), RO_DATE_TIME.format(newStartTime));
         emailSender.send(new EmailMessage(employeeEmail, subject, body, null, null));
     }
 }
